@@ -5,16 +5,6 @@ import { isAdmin } from "@/lib/auth/profile";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  // Keep the OAuth redirect host and the session cookie on the same local origin.
-  if (
-    request.headers.get("host") === "127.0.0.1:3000" &&
-    process.env.BETTER_AUTH_URL === "http://localhost:3000"
-  ) {
-    const local = request.nextUrl.clone();
-    local.hostname = "localhost";
-    return NextResponse.redirect(local);
-  }
-  if (path === "/") return NextResponse.next();
   if (path === "/api/auth" || path.startsWith("/api/auth/")) return NextResponse.next();
 
   const api = path === "/api" || path.startsWith("/api/");
@@ -39,7 +29,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
     "/sign-in",
     "/sign-up",
     "/play/:path*",
