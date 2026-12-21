@@ -13,18 +13,23 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:generate": "node scripts/database-pending.mjs 2",
-    "db:migrate": "node scripts/database-pending.mjs 2",
-    "db:seed": "node scripts/database-pending.mjs 3"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
+    "db:seed": "node scripts/database-pending.mjs"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.31",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "1.7.31",
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,11 +38,13 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

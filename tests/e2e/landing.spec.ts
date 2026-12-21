@@ -77,7 +77,7 @@ for (const [width, height] of sizes) {
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/sign-up$/);
       await expect(page.getByText(/Stratum II · Core · Medium/)).toBeVisible();
-      await capture(page, "sign-up");
+      await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
       await page.getByRole("link", { name: "Back to levels" }).click();
       await expect(core).toHaveAttribute("aria-pressed", "true");
       await page.mouse.move(0, 0);
@@ -105,7 +105,7 @@ test("Mouse selection persists on refresh and can be replaced", async ({ page, c
       sameSite: "Lax",
     });
     await page.reload();
-    await expect(page.getByText(new RegExp(name))).toBeVisible();
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     await page.getByRole("link", { name: "Back to levels" }).click();
     await expect(target).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { pressed: true })).toHaveCount(1);
@@ -120,7 +120,7 @@ test("A direct sign-up visit with an invalid cookie is recoverable", async ({
   await context.addCookies([{ name: "sz_level", value: "invalid", url: baseURL! }]);
   await page.goto("/sign-up");
   await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
-  await expect(page.getByText(/Your level is saved/)).toHaveCount(0);
+  await expect(page.getByText(/Stratum (I|II|III) /)).toHaveCount(0);
   await page.getByRole("link", { name: "Back to levels" }).click();
   await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
 });

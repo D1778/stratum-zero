@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getSession } from "@/lib/auth/session";
+import { syncProfile } from "@/lib/db/queries/profiles";
 import { LEVEL_COOKIE, levels } from "@/lib/game/levels";
 
 const levelInput = z.enum(levels.map((level) => String(level.id)));
@@ -12,6 +14,12 @@ export async function chooseLevel(formData: FormData) {
   if (!level.success) redirect("/");
 
   const jar = await cookies();
+  const session = await getSession();
+  if (session) {
+    await syncProfile(session.user, level.data);
+    jar.delete(LEVEL_COOKIE);
+    redirect("/play");
+  }
   jar.set(LEVEL_COOKIE, level.data, {
     httpOnly: true,
     sameSite: "lax",

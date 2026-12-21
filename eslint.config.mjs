@@ -7,6 +7,7 @@ export default defineConfig([
   ...nextTypescript,
   globalIgnores([
     ".next/**",
+    ".pnpm-store/**",
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",

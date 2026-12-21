@@ -1,10 +1,17 @@
 import { CodeXml, Heart, Timer } from "lucide-react";
+import { getSession } from "@/lib/auth/session";
+import { findProfile } from "@/lib/db/queries/profiles";
 import { cookies } from "next/headers";
 import { LevelPicker } from "@/components/level-picker";
 import { LEVEL_COOKIE, readLevel } from "@/lib/game/levels";
 
 export default async function Home() {
-  const current = readLevel((await cookies()).get(LEVEL_COOKIE)?.value);
+  const session = await getSession();
+  const current = readLevel(
+    session
+      ? String((await findProfile(session.user.id))?.selectedLevel)
+      : (await cookies()).get(LEVEL_COOKIE)?.value,
+  );
   return (
     <main className="landing">
       <div className="hero">

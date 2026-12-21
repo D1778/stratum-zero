@@ -224,8 +224,7 @@ body:has(dialog[open]) {
 }
 
 /* Landing */
-.landing,
-.signup {
+.landing {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -472,23 +471,6 @@ body:has(dialog[open]) {
   stroke-width: 1.8;
   color: #94a5b2;
 }
-.signup-card {
-  width: min(100%, 420px);
-  text-align: center;
-}
-.signup-content {
-  padding: 28px;
-}
-.signup-content h1 {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  margin: 4px 0 8px;
-}
-.signup-content .button {
-  margin-top: 24px;
-  width: 100%;
-}
 @media (max-width: 930px) {
   .level-grid {
     gap: 12px;
@@ -546,8 +528,7 @@ body:has(dialog[open]) {
     gap: 6px;
     padding-inline: 12px;
   }
-  .landing,
-  .signup {
+  .landing {
     padding-block: clamp(24px, 4.8svh, 48px) max(32px, 5svh, env(safe-area-inset-bottom));
   }
   .hero h1 {

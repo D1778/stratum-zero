@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 · Phase 2
+
+- Added all eleven authentication and game tables with Drizzle migrations on Neon PostgreSQL.
+- Added email and password registration, sign-in, sign-out and optional GitHub and Google OAuth.
+- Created profiles automatically, applied the chosen difficulty at sign-in and remembered changes across sessions.
+- Protected private pages and API routes. Admin access requires a verified email listed in the server configuration.
+- Added responsive authentication screens, a signed-in level preview, inline errors and browser checks.
+
 ## 2026-12-21 · Phase 1
 
 - Set up the Next.js App Router, strict TypeScript, Tailwind CSS, ESLint, Prettier, Vitest and Playwright.

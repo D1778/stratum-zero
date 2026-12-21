@@ -7,3 +7,5 @@ next-env.d.ts
 pnpm-lock.yaml
 AGENTS.md
 docs/
+drizzle/
+.pnpm-store/
