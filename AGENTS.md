@@ -52,7 +52,7 @@ short random **mini-game** to redeem a life. Finishing sprints earns **badges**.
 | Mini-games | React + Canvas 2D / DOM, one module per game. No game engine in V1 |
 | Code highlighting | Shiki (server-rendered, per-line spans so lines can be tapped) |
 | Auth | Better Auth: email + password, GitHub OAuth, Google OAuth, Drizzle adapter |
-| Database | PostgreSQL 16+ (local Docker in dev, Neon in prod) + Drizzle ORM + drizzle-kit migrations |
+| Database | PostgreSQL 16+ on Neon (separate development and production databases) + Drizzle ORM + drizzle-kit migrations |
 | Validation | Zod |
 | Sound | Web Audio API, procedurally synthesized effects (no audio files). Mute toggle saved per user |
 | Icons | lucide-react |
@@ -72,7 +72,6 @@ stratum-zero/
 ├─ CHANGELOG.md
 ├─ docs/ (PROMPTS.md, SETUP.md, DECISIONS.md)
 ├─ .env.example
-├─ docker-compose.yml              # local Postgres
 ├─ drizzle.config.ts
 ├─ content/questions/              # seed question packs (JSON)
 ├─ scripts/seed.ts
@@ -476,6 +475,10 @@ export interface MiniGameProps {
 ---
 
 ## 12. Data model (Drizzle, Postgres)
+
+Use hosted Neon PostgreSQL from Phase 2 onward. Run Next.js locally without a local database
+server. Read `DATABASE_URL` from `.env.local` for development, including migrations and seeding.
+Keep production credentials separate. See [the database decision](docs/DECISIONS.md).
 
 Better Auth owns its own tables (`user`, `session`, `account`, `verification`). Generate them
 with its Drizzle adapter. The app tables are:

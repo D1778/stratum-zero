@@ -43,7 +43,7 @@ Follow AGENTS.md. Phase 1: scaffold and landing page.
   - the subtle animated background from §5
   - three level cards (§6) with hover, focus and selected states
   - choosing a card sets the sz_level cookie and routes to /sign-up (a stub page for now)
-- Add docker-compose.yml for local Postgres and an .env.example. Don't connect to the database yet.
+- Add .env.example with a blank DATABASE_URL for Neon and ignore .env.local in Git. The landing page and Phase 1 tests must work without a database or any local database services.
 
 Verify: lint, typecheck, a placeholder unit test, and Playwright screenshots of / at 360×740, 390×844, 768×1024 and 1440×900. Look at the screenshots and fix anything that looks off. Commit as "feat: scaffold and landing page".
 ```
@@ -55,6 +55,7 @@ Verify: lint, typecheck, a placeholder unit test, and Playwright screenshots of 
 ```
 Follow AGENTS.md. Phase 2: authentication and database.
 
+- Connect to the Neon development database using DATABASE_URL in .env.local. Load the same configuration for migrations and seeding, respecting explicit environment overrides for deployment.
 - Set up Drizzle with the full schema in §12 (Better Auth tables + app tables), migrations and a server-only db client. Add the db:generate and db:migrate scripts.
 - Set up Better Auth with email + password, GitHub and Google (§3). Build /sign-in and /sign-up in the dark theme, with inline validation and clear error messages.
 - After sign-in:

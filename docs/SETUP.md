@@ -1,6 +1,6 @@
 # Stratum Zero V1 — Setup Guide
 
-Follow these steps once before Prompt 0. Steps 5–6 can wait until just before Phase 2.
+Complete steps 1–3 before Prompt 0. The landing page in Phase 1 runs without a database. Complete steps 4–6 before Phase 2.
 
 ---
 
@@ -11,14 +11,10 @@ Follow these steps once before Prompt 0. Steps 5–6 can wait until just before 
 | Node.js        | Current LTS (22 or 24) | `node -v`                                             |
 | pnpm           | Latest                 | `corepack enable` then `pnpm -v` (or `npm i -g pnpm`) |
 | Git            | Any recent             | `git --version`                                       |
-| Docker Desktop | Latest                 | `docker -v` (runs the local Postgres)                 |
 | VS Code        | Optional               | For reading and editing code yourself                 |
 | Chrome or Edge | Any                    | For testing; also try a real phone later              |
 
-**On Windows:**
-
-- Docker Desktop needs WSL2 turned on.
-- If the Codex CLI gives you trouble, run it inside WSL2 (Ubuntu) and keep the project folder inside the WSL file system (e.g. `~/projects/stratum-zero`). That's also faster.
+On Windows, use PowerShell in the project folder. The web app runs locally and the database runs on Neon.
 
 ---
 
@@ -80,17 +76,17 @@ git push -u origin main
 
 ---
 
-## 4. Local database
+## 4. Neon PostgreSQL for development (before Phase 2)
 
-Phase 1 creates `docker-compose.yml`. After Phase 1:
+PostgreSQL runs on Neon, so you can start the web app without running a database server on your laptop. Features that use the database need internet access.
 
-```bash
-docker compose up -d       # starts Postgres in the background
-```
+1. After Phase 1, check that `.env.local` is ignored with `git check-ignore .env.local`. Copy `.env.example` to `.env.local` if the file does not already exist.
+2. Create a development project in the [Neon console](https://console.neon.tech/) with PostgreSQL 16 or later.
+3. Select **Connect** and choose your development branch, database and role. Turn off **Connection pooling** to get a direct connection for development and migrations.
+4. Paste the complete connection string into `DATABASE_URL` in `.env.local`. Keep the connection parameters Neon supplies. Leave `DATABASE_URL` blank in the committed `.env.example`.
+5. When Phase 2 adds the migration script, run `pnpm db:migrate`. Run `pnpm db:seed` once Phase 3 adds the seed data.
 
-Copy `.env.example` to `.env.local`. The `DATABASE_URL` for local Docker will already be in `.env.example`.
-
-**No Docker?** Create a free project at Neon (neon.tech) and paste its connection string into `DATABASE_URL` instead.
+Keep development and test data separate from production. See [Neon's connection guide](https://neon.com/docs/connect/connect-from-any-app).
 
 ---
 
@@ -153,9 +149,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 ```bash
 pnpm install
-docker compose up -d
-pnpm db:migrate
-pnpm db:seed
+pnpm db:migrate                    # after schema changes
+pnpm db:seed                       # when loading or updating seed data
 pnpm dev                          # http://localhost:3000
 pnpm test                         # unit tests
 pnpm exec playwright install      # first time only
@@ -183,15 +178,25 @@ After Phase 7, the README Codex writes is the up-to-date reference for these com
 
 ## 9. Deploying (after Phase 7)
 
-1. **Neon:** create a project and copy the pooled connection string.
+1. Create a separate production database on Neon. Use its pooled connection string for the deployed app and its direct connection string for migrations.
 2. **Vercel:** import the GitHub repo (framework: Next.js) and add every env variable with production values (`BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` = your Vercel URL).
-3. **Run migrations and the seed against Neon** from your laptop:
-   ```bash
-   # macOS / Linux / WSL
-   DATABASE_URL="<neon-url>" pnpm db:migrate && DATABASE_URL="<neon-url>" pnpm db:seed
-   # Windows PowerShell
-   $env:DATABASE_URL="<neon-url>"; pnpm db:migrate; pnpm db:seed
+3. In a temporary terminal session, set `DATABASE_URL` to the direct production connection string. Keep the development value in `.env.local` unchanged. Run the commands below, then close that session so subsequent local work uses development data.
+
+   In Windows PowerShell
+
+   ```powershell
+   if (-not $env:DATABASE_URL) { throw "Set the production DATABASE_URL for this session first" }
+   pnpm db:migrate
+   if ($LASTEXITCODE -eq 0) { pnpm db:seed }
    ```
+
+   On macOS or Linux
+
+   ```bash
+   : "${DATABASE_URL:?Set the production DATABASE_URL for this session first}"
+   pnpm db:migrate && pnpm db:seed
+   ```
+
 4. Add the production callback URLs to your GitHub and Google OAuth apps.
 5. Test on a real phone, especially the portal and the type-sprint game with the keyboard open.
 
@@ -199,10 +204,11 @@ After Phase 7, the README Codex writes is the up-to-date reference for these com
 
 ## 10. Checklist
 
-- [ ] Node, pnpm, Git and Docker installed
+- [ ] Node, pnpm and Git installed
 - [ ] Codex signed in, Astra selected
 - [ ] Repo created with `AGENTS.md` in the root and `docs/PROMPTS.md` + `docs/SETUP.md`
 - [ ] Prompt 0 run, and its questions answered
+- [ ] Neon development connection saved in `.env.local` as `DATABASE_URL` (before Phase 2)
 - [ ] GitHub and Google OAuth apps created (before Phase 2)
 - [ ] `.env.local` filled in and git-ignored
 - [ ] Admin email set
