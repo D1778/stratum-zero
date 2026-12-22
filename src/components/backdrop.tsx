@@ -115,7 +115,7 @@ function Rotor({ side }: { side: "port" | "starboard" }) {
   return (
     <svg
       className={"rotor " + side}
-      viewBox="-250 -250 500 500"
+      viewBox="0 0 500 500"
       fill="none"
       stroke="currentColor"
       aria-hidden="true"
@@ -128,41 +128,43 @@ function Rotor({ side }: { side: "port" | "starboard" }) {
           <stop offset="1" stopColor="#00E0B8" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle r="228" strokeDasharray="96 12 6 8" strokeOpacity=".35" />
-      <circle r="214" strokeOpacity=".2" />
-      <g className="orbit">
-        {ticks.map((a) => (
-          <path
-            key={a}
-            transform={"rotate(" + a + ")"}
-            d={a % 30 === 0 ? "M0 -214v20" : "M0 -214v6"}
-            strokeWidth={a % 30 === 0 ? 3 : 1}
-          />
-        ))}
-        <circle r="182" strokeWidth="5" strokeDasharray="80 6 8 4 22 44" strokeOpacity=".48" />
-        <path d="M0 -222a222 222 0 0 1 157 65" strokeWidth="3" />
-        <circle cy="-222" r="5" fill="currentColor" />
-      </g>
-      <g className="orbit reverse">
-        {ticks
-          .filter((a) => a % 30 === 0)
-          .map((a) => (
-            <g key={a} transform={"rotate(" + a + ")"}>
-              <path
-                d="M-8 -169 35 -165 59 -127 25 -111 0 -142Z"
-                fill="currentColor"
-                fillOpacity=".075"
-                strokeOpacity=".4"
-              />
-              <path d="M1 -158 28 -155 34 -145" strokeWidth="3" />
-            </g>
+      <g transform="translate(250 250)">
+        <circle r="228" strokeDasharray="96 12 6 8" strokeOpacity=".35" />
+        <circle r="214" strokeOpacity=".2" />
+        <g className="orbit">
+          {ticks.map((a) => (
+            <path
+              key={a}
+              transform={"rotate(" + a + ")"}
+              d={a % 30 === 0 ? "M0 -214v20" : "M0 -214v6"}
+              strokeWidth={a % 30 === 0 ? 3 : 1}
+            />
           ))}
-        <circle r="103" strokeDasharray="15 4 2 4" />
+          <circle r="182" strokeWidth="5" strokeDasharray="80 6 8 4 22 44" strokeOpacity=".48" />
+          <path d="M0 -222a222 222 0 0 1 157 65" strokeWidth="3" />
+          <circle cy="-222" r="5" fill="currentColor" />
+        </g>
+        <g className="orbit reverse">
+          {ticks
+            .filter((a) => a % 30 === 0)
+            .map((a) => (
+              <g key={a} transform={"rotate(" + a + ")"}>
+                <path
+                  d="M-8 -169 35 -165 59 -127 25 -111 0 -142Z"
+                  fill="currentColor"
+                  fillOpacity=".075"
+                  strokeOpacity=".4"
+                />
+                <path d="M1 -158 28 -155 34 -145" strokeWidth="3" />
+              </g>
+            ))}
+          <circle r="103" strokeDasharray="15 4 2 4" />
+        </g>
+        <circle r="90" strokeWidth="9" strokeOpacity=".13" />
+        <circle r="76" strokeWidth="2" strokeOpacity=".45" />
+        <circle r="92" className="pulse-lens" stroke="none" fill={"url(#lens-" + side + ")"} />
+        <Iris side={side} />
       </g>
-      <circle r="90" strokeWidth="9" strokeOpacity=".13" />
-      <circle r="76" strokeWidth="2" strokeOpacity=".45" />
-      <circle r="92" className="pulse-lens" stroke="none" fill={"url(#lens-" + side + ")"} />
-      <Iris side={side} />
     </svg>
   );
 }
