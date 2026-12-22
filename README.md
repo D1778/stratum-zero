@@ -31,6 +31,8 @@ Select an option with 1–4, press Enter to submit, H to use a hint or Esc for t
 
 ## Motion
 
+[Desktop portal at 700 ms](tests/e2e/__screenshots__/portal-1440x900-0700.jpg) · [Mobile portal at 700 ms](tests/e2e/__screenshots__/portal-390x844-0700.jpg) · [Card face](tests/e2e/__screenshots__/portal-390x844-face.jpg) · [Reduced motion](tests/e2e/__screenshots__/portal-390x844-reduced.jpg)
+
 On `/play`, switch levels to compare timers and badges. The sound button saves your preference to your profile. Begin Descent opens the Arena on the same page. Tap, click or press Space to skip the card deal. The visible countdown starts when the question appears. Refreshing an open question resumes its server clock without replaying the deal.
 
 Turn on reduced motion in your system settings for a short cross-fade and immediate category chips. In development the browser console logs `[portal]` with the quality tier and average and worst frame times. The renderer lowers its particle budget after ten consecutive frames over 22 ms.
