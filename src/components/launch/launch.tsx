@@ -43,7 +43,9 @@ function Descent({
     };
     function move(event: PointerEvent) {
       if (!media.matches || event.pointerType === "touch") return reset();
-      const rect = anchor.current!.getBoundingClientRect();
+      const element = anchor.current;
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
       const a = event.clientX - rect.left - rect.width / 2;
       const b = event.clientY - rect.top - rect.height / 2;
       const distance = Math.hypot(a, b);

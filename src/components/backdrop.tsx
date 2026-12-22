@@ -72,7 +72,7 @@ function Iris({ side }: { side: string }) {
 function Rail({ side }: { side: string }) {
   return (
     <svg
-      className={"robot-rail " + side}
+      className={"robot-rail rail-" + side}
       viewBox="0 0 112 580"
       fill="none"
       stroke="currentColor"

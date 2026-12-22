@@ -85,6 +85,8 @@ export function bugStream(seed: number) {
     slots.splice(Math.floor(rng() * 3), 1);
     for (let j = 0; j < 4; j++) flags.push(slots.includes(j));
   }
+  // Leave time to read the first bug before its row scrolls away.
+  flags.splice(0, 4, false, false, true, true);
   return rows.map(({ lang, pair }, i) => ({
     lang: lang === "Python" ? "PY" : "JS",
     bug: flags[i],

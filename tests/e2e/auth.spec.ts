@@ -66,7 +66,9 @@ for (const [width, height] of [
       expect((await page.request.get("/api/admin/questions")).status()).toBe(403);
       await page.reload();
       await page.getByRole("link", { name: "Change level" }).click();
+      await expect(page).toHaveURL(/\/$/);
       await page.getByRole("button", { name: /Abyss/ }).click();
+      await expect(page).toHaveURL(/\/play$/);
       await expect(page.getByText("Level 3 · Hard")).toBeVisible();
       await page.getByRole("button", { name: "Sign out" }).click();
       await expect(page).toHaveURL(/\/sign-in$/);

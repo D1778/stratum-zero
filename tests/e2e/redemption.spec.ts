@@ -20,7 +20,8 @@ function cleanup(info: TestInfo) {
   users.delete(info.testId);
 }
 test.beforeEach(async ({ page, baseURL }, info) => {
-  test.setTimeout(300000);
+  test.setTimeout(120000);
+  page.setDefaultTimeout(18000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
   users.set(info.testId, email);
   const signup = await page.request.post("/api/auth/sign-up/email", {
@@ -224,7 +225,10 @@ async function fixture(page: Page, key: GameKey) {
 for (const key of gameKeys)
   test("real controls and viewport checks for " + key, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
+    if (key === "bug-smash") await page.clock.install();
     await fixture(page, key);
+    // Keep the live stream still while taking the two screenshots.
+    if (key === "bug-smash") await page.clock.pauseAt(new Date(Date.now() + 400));
     await capture(page, key);
     for (const width of [320, 360]) {
       await page.setViewportSize({ width, height: 740 });
@@ -257,9 +261,16 @@ for (const key of gameKeys)
       const rows = bugStream(42);
       for (const row of rows.filter((v) => v.bug).slice(0, 9)) {
         const button = page.locator(".bug-feed button").filter({ hasText: row.text });
+        for (let i = 0; i < 25; i++) {
+          if ((await button.count()) && (await button.isEnabled())) break;
+          await page.clock.runFor(200);
+        }
         await expect(button).toBeEnabled();
-        await button.evaluate((el) => (el as HTMLButtonElement).click());
+        await page.keyboard.press(await button.locator("kbd").innerText());
+        await page.clock.runFor(100);
       }
+      await page.clock.runFor(500);
+
     }
     expect((await sent).postDataJSON()).toMatchObject({ won: true });
   });

@@ -112,7 +112,7 @@
   color: #3ce3cf;
   transform: translateY(-50%);
 }
-.backdrop .robot-rail.right {
+.backdrop .robot-rail.rail-right {
   left: auto;
   right: 0;
   transform: translateY(-50%) scaleX(-1);
@@ -172,7 +172,7 @@
   .piston {
     animation: piston 8s ease-in-out infinite alternate;
   }
-  .right .piston {
+  .rail-right .piston {
     animation-delay: -4s;
   }
 }
