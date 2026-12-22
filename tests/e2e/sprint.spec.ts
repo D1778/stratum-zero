@@ -74,6 +74,7 @@ test("A complete sprint protects the answer key and resumes after refresh", asyn
         await expect(page.locator(".hint-text")).toBeVisible();
       }
       await expect(page.locator(".arena h1")).toHaveText(original.prompt);
+      await expect(page.getByRole("timer")).toBeVisible();
       if (!captures.has(original.type)) {
         await capture(page, original.type);
         captures.add(original.type);

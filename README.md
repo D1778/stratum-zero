@@ -4,7 +4,7 @@ A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neo
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Phase 4
+## Run Phase 5
 
 Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --no-frozen-lockfile`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
@@ -27,7 +27,15 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). Choose a level and register or sign in.
 The level is saved to your profile when you authenticate. Choose Begin Descent to enter the Arena. Refreshing restores the question, server clock and feedback.
-Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. In Phase 4 a wrong answer immediately costs one life. Mini-game redemption is scheduled for Phase 6. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. A wrong answer immediately costs one life. Mini-game redemption is scheduled for Phase 6. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+
+## Motion
+
+On `/play`, switch levels to compare timers and badges. The sound button saves your preference to your profile. Begin Descent opens the Arena on the same page. Tap, click or press Space to skip the card deal. The visible countdown starts when the question appears. Refreshing an open question resumes its server clock without replaying the deal.
+
+Turn on reduced motion in your system settings for a short cross-fade and immediate category chips. In development the browser console logs `[portal]` with the quality tier and average and worst frame times. The renderer lowers its particle budget after ten consecutive frames over 22 ms.
+
+Run `pnpm test:e2e motion.spec.ts` with the test database configured below. The test uses a temporary account and intercepts sprint requests with fixed sample questions. It logs real-time measurements separately from the controlled screenshots at 0, 300, 700, 1100 and 1500 ms. Look for `portal-*.jpg` under `tests/e2e/__screenshots__/`.
 
 ## Question bank
 

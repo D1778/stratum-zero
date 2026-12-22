@@ -1,11 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowRight,
   Check,
-  ChevronLeft,
   Flame,
   Lightbulb,
   Pause,
@@ -13,8 +11,10 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { SignOut } from "../auth/sign-out";
-import { Card } from "../ui/card";
+import { setSoundPreference } from "@/app/actions";
+import { Launch } from "../launch/launch";
+import { Portal } from "../portal/portal";
+import { CardBack, CardReveal, CategoryFace } from "./card-reveal";
 import { LifeHexagon } from "../ui/life-hexagon";
 import { levels, type Level } from "@/lib/game/levels";
 import {
@@ -25,7 +25,7 @@ import {
   type Round,
   type Choice,
 } from "@/lib/game/sprint";
-import { REVEAL_ALLOWANCE_MS, GRACE_MS, SPRINT_LENGTH, timeLimit } from "@/lib/game/rules";
+import { REVEAL_ALLOWANCE_MS, GRACE_MS, SPRINT_LENGTH, INITIAL_LIVES } from "@/lib/game/rules";
 
 type Props = {
   level: Level;
@@ -40,14 +40,6 @@ const names = {
   output_prediction: "Predict the output",
   case_study: "Case study",
   debugging: "Debug",
-};
-const categories = {
-  tech_gk: "Tech GK",
-  current_affairs: "Current affairs",
-  concepts: "Concepts",
-  output: "Predict the output",
-  debug: "Debug",
-  case_study: "Case study",
 };
 async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch("/api/sprints" + path, {
@@ -85,16 +77,18 @@ function chime(ctx: AudioContext | null, correct: boolean) {
 }
 function Clock({
   round,
+  receivedAt,
   paused,
   onTimeout,
 }: {
   round: Round;
+  receivedAt: number;
   paused: boolean;
   onTimeout: () => void;
 }) {
   const [deadline] = useState(
     () =>
-      performance.now() +
+      receivedAt +
       round.servedAt +
       REVEAL_ALLOWANCE_MS +
       round.timeLimitMs -
@@ -136,7 +130,22 @@ function Clock({
   );
 }
 
-export function Arena({ level, name, admin, sound, initialId, active }: Props) {
+export function Arena({ level: initialLevel, name, admin, sound, initialId, active }: Props) {
+  const [level, setLevel] = useState(initialLevel);
+  const [entry, setEntry] = useState<"ready" | "press" | "portal" | "inside">(
+    initialId ? "inside" : "ready",
+  );
+  const [revealing, setRevealing] = useState(false);
+  const [receivedAt, setReceivedAt] = useState(0);
+  const [soundError, setSoundError] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const chip = useRef<HTMLSpanElement>(null);
+  const target = useRef<HTMLDivElement>(null);
+  const preference = useRef(Promise.resolve());
+  const finishPortal = useCallback(() => setEntry("inside"), []);
+  const finishReveal = useCallback(() => setRevealing(false), []);
+  const locked = revealing || entry !== "inside";
+  const portal = entry === "portal";
   const [game, setGame] = useState<State | null>(null);
   const [busy, setBusy] = useState(!!initialId);
   const [selected, setSelected] = useState<Choice | null>(null);
@@ -154,6 +163,18 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
     q = current?.question;
   const waiting = !!current && !feedback;
   const sid = game?.sprintId;
+  function toggleSound() {
+    const enabled = mute;
+    setMute(!enabled);
+    // Serialize rapid toggles so a slow response cannot restore the earlier setting.
+    preference.current = preference.current.then(async () => {
+      try {
+        setSoundError(!(await setSoundPreference(enabled)));
+      } catch {
+        setSoundError(true);
+      }
+    });
+  }
   function unlock() {
     if (mute || !window.AudioContext) return;
     try {
@@ -176,7 +197,7 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
     }
   }, []);
   const load = useCallback(
-    (id: string | null, advance = false) =>
+    (id: string | null, advance = false, dealAfter = 0) =>
       run(async () => {
         const sprint = id ?? (await request<Stats>("", { level: level.id })).sprintId;
         restoreId.current = sprint;
@@ -187,16 +208,39 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
           return;
         }
         if (!state?.current) {
+          // Keep the server's reveal allowance for the cards, even with a fast connection.
+          const wait = dealAfter - performance.now();
+          if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
           const data = await request<Round & Stats>("/" + sprint + "/next", {});
           state = { ...data, current: data, feedback: null };
+          setRevealing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+        } else {
+          setRevealing(false);
         }
+        setReceivedAt(performance.now());
         setHint("");
         setSelected(state.feedback?.submission ?? null);
         setGame(state);
-        window.scrollTo({ top: 0 });
+        if (!dealAfter) window.scrollTo({ top: 0 });
       }),
     [level.id, run],
   );
+  function launch() {
+    if (entry !== "ready" || inFlight.current) return;
+    unlock();
+    setEntry("press");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const resume = active?.level === level.id ? active.sprintId : null;
+    void load(resume, false, performance.now() + (reduced ? 0 : 1500));
+  }
+  useEffect(() => {
+    if (entry !== "press") return;
+    const id = window.setTimeout(() => setEntry("portal"), 120);
+    return () => clearTimeout(id);
+  }, [entry]);
+  useEffect(() => {
+    if (entry === "inside") window.scrollTo({ top: 0 });
+  }, [entry]);
   useEffect(() => {
     if (initialId && !started.current) {
       started.current = true;
@@ -210,11 +254,11 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
     [],
   );
   useEffect(() => {
-    if (!feedback) return;
+    if (!feedback || locked) return;
     dialog.current?.close();
     result.current?.focus({ preventScroll: true });
     result.current?.scrollIntoView({ block: "nearest" });
-  }, [feedback]);
+  }, [feedback, locked]);
   const submit = useCallback(
     (choice: Choice | null) => {
       if (!sid || !current || feedback) return;
@@ -248,6 +292,7 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
     function key(e: KeyboardEvent) {
       if (
         !current ||
+        locked ||
         busy ||
         e.repeat ||
         e.ctrlKey ||
@@ -287,65 +332,57 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const warning = error && (
+  const warning = error ? (
     <div role="alert" className="game-error">
-      {error} <button onClick={() => void load(restoreId.current)}>Reconnect</button> ·{" "}
+      {error} <button disabled={busy || portal} onClick={() => void load(restoreId.current)}>Reconnect</button> ·{" "}
       <Link href="/">Levels</Link>
     </div>
-  );
-  if (!game || !q || !current)
+  ) : soundError ? (
+    <p role="status">Sound changed for this visit. Could not save the preference.</p>
+  ) : null;
+
+  function scene(content: ReactNode) {
     return (
-      <main className="access">
-        <Card className="player-card launcher" data-level={level.id}>
-          <div className="art" aria-hidden="true">
-            <span />
-          </div>
-          <div className="player-content">
-            <span className="stratum-label">
-              Level {level.id} · {level.difficulty}
-            </span>
-            <h1>{level.name}</h1>
-            <p>
-              Signed in as <strong>{name}</strong>
-            </p>
-            <div className="launch-details">
-              <strong>10 questions · 3 lives</strong>
-              <span>
-                {timeLimit(level.id, "mcq") / 1000}–{timeLimit(level.id, "case_study") / 1000}s
-                per question
-              </span>
-            </div>
-            {active && active.level !== level.id && (
-              <p>Starting here ends your active sprint on {levels[active.level - 1].name}.</p>
-            )}
-            {warning}
-            <button
-              className="button primary launch-start"
-              disabled={busy}
-              onClick={() => {
-                unlock();
-                void load(null);
-              }}
-            >
-              {busy ? "Connecting…" : "Begin Descent"}
-              <ArrowDown size={18} />
-            </button>
-            <div className="player-actions">
-              <Link className="button" href="/">
-                <ChevronLeft size={18} />
-                Change level
-              </Link>
-              <SignOut />
-            </div>
-            {admin && (
-              <Link className="inline-block mt-3 p-3 text-portal-cyan" href="/admin/questions">
-                Manage questions
-              </Link>
-            )}
-          </div>
-        </Card>
-      </main>
+      <>
+        {entry !== "inside" && (
+          <Launch name={name} admin={admin} active={active} level={level} select={setLevel}
+            muted={mute} toggleSound={toggleSound} pressed={entry !== "ready"} portal={portal}
+            start={launch} warning={warning} />
+        )}
+        <div ref={target} className={"arena-stage" + (portal ? " entering" : "")}>
+          {content}
+        </div>
+        {portal && <Portal destination={target} audio={soundCtx} muted={mute} finish={finishPortal} />}
+      </>
     );
+  }
+  if (!game || !q || !current) {
+    if (entry === "ready" || entry === "press") return scene(null);
+    return scene(
+      <main className="arena awaiting" data-level={level.id}>
+        <header className="flight">
+          <div className="flight-top">
+            <strong>{level.name} · {level.difficulty}</strong>
+            <span className="life-row" aria-hidden="true">
+              {Array.from({ length: INITIAL_LIVES }, (_, i) => <LifeHexagon key={i} filled />)}
+            </span>
+          </div>
+          <div className="metrics">
+            <div><small>Question</small><strong>– <span>/ {SPRINT_LENGTH}</span></strong></div>
+            <div><small>Score</small><strong>–</strong></div>
+            <div><small>Streak</small><strong>–</strong></div>
+            <div className="time-ring">–</div>
+          </div>
+        </header>
+        {error ? warning : (
+          <div className="pending-deal" role="status">
+            <span className="deck-stack" aria-hidden="true"><CardBack /></span>
+            <span>Drawing question…</span>
+          </div>
+        )}
+      </main>,
+    );
+  }
   const stratum = levels[game.level - 1];
   const chosen = choiceIndex(selected),
     right = choiceIndex(feedback?.correctAnswer);
@@ -360,9 +397,9 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
       <X aria-label="Incorrect" size={18} />
     ) : null;
   }
-  return (
+  return scene(
     <main className="arena" data-level={game.level} onPointerDown={unlock} onKeyDown={unlock}>
-      <header className="flight">
+      <header className="flight" inert={locked}>
         <div className="flight-top">
           <strong>
             {stratum.name} · {stratum.difficulty}
@@ -377,7 +414,7 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
           <div className="flight-controls">
             <button
               aria-label={mute ? "Enable sound" : "Mute sound"}
-              onClick={() => setMute(!mute)}
+              onClick={toggleSound}
             >
               {mute ? <VolumeX /> : <Volume2 />}
             </button>
@@ -404,12 +441,13 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
               {game.streak}
             </strong>
           </div>
-          <Clock
+          {locked ? <div className="time-ring" aria-hidden="true">–</div> : <Clock
             key={current.itemId}
             round={current}
-            paused={!!feedback || busy}
+            receivedAt={receivedAt}
+            paused={!!feedback || busy || !!error}
             onTimeout={timeout}
-          />
+          />}
         </div>
         <div className="progress-strip">
           {Array.from({ length: 10 }, (_, i) => (
@@ -422,13 +460,19 @@ export function Arena({ level, name, admin, sound, initialId, active }: Props) {
           ))}
         </div>
       </header>
+      {revealing && (
+        <CardReveal key={current.itemId} category={q.category} chip={chip}
+          panel={panel} finish={finishReveal} />
+      )}
       <section
+        ref={panel}
+        inert={locked}
         className={"console-panel" + (feedback && !feedback.correct ? " shake" : "")}
         data-type={q.type}
         key={current.itemId}
       >
         <div className="question-top">
-          <span>{categories[q.category]}</span>
+          <span ref={chip} className="category-chip" data-category={q.category}><CategoryFace category={q.category} /></span>
           {q.code && <small>{q.code.language}</small>}
         </div>
         <h1>{q.prompt}</h1>

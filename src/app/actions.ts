@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
-import { syncProfile } from "@/lib/db/queries/profiles";
+import { saveSound, syncProfile } from "@/lib/db/queries/profiles";
 import { LEVEL_COOKIE, levels } from "@/lib/game/levels";
 
 const levelInput = z.enum(levels.map((level) => String(level.id)));
@@ -28,4 +28,11 @@ export async function chooseLevel(formData: FormData) {
     secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
   });
   redirect("/sign-up");
+}
+
+export async function setSoundPreference(enabled: boolean) {
+  const session = await getSession();
+  if (!session || typeof enabled !== "boolean") return false;
+  await saveSound(session.user.id, enabled);
+  return true;
 }

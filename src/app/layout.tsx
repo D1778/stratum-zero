@@ -9,6 +9,7 @@ import "./globals.css";
 import "./access.css";
 import "./machine.css";
 import "./arena.css";
+import "./motion.css";
 
 const space = localFont({
   src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",

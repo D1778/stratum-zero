@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 · Phase 5
+
+- Added a launch screen with a level switcher, timings, badge targets, typing animation and magnetic Begin Descent button.
+- Added a transparent Canvas portal with adaptive particle budgets, a synchronized circular Arena reveal and synthesized sound. Sound preferences are saved per player.
+- Added skippable category cards before each new question and a reduced-motion path. The visible clock waits for the reveal and respects the original server deadline.
+
 ## 2026-12-22 · Phase 4
 
 - Added a ten-question Arena with server-controlled scoring, lives, hints, resume and badges.
