@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -49,7 +50,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
     cache: "no-store",
   });
   if (response.status === 401) {
-    location.assign("/sign-in");
+    window.location.replace("/sign-in");
     throw Error("Please sign in again.");
   }
   const data = await response.json();
@@ -131,6 +132,7 @@ function Clock({
 }
 
 export function Arena({ level: initialLevel, name, admin, sound, initialId, active }: Props) {
+  const router = useRouter();
   const [level, setLevel] = useState(initialLevel);
   const [entry, setEntry] = useState<"ready" | "press" | "portal" | "inside">(
     initialId ? "inside" : "ready",
@@ -285,7 +287,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   }
   function proceed() {
     if (!game || !feedback) return;
-    if (feedback.sprintEnded) location.assign("/sprint/" + game.sprintId + "/summary");
+    if (feedback.sprintEnded) router.push("/sprint/" + game.sprintId + "/summary");
     else void load(game.sprintId, true);
   }
   useEffect(() => {
@@ -460,10 +462,6 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           ))}
         </div>
       </header>
-      {revealing && (
-        <CardReveal key={current.itemId} category={q.category} chip={chip}
-          panel={panel} finish={finishReveal} />
-      )}
       <section
         ref={panel}
         inert={locked}
@@ -586,6 +584,10 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           </div>
         )}
       </section>
+      {revealing && (
+        <CardReveal key={"deal-" + current.itemId} category={q.category} chip={chip}
+          panel={panel} finish={finishReveal} />
+      )}
       <dialog ref={dialog} className="pause-menu">
         <h2>Sprint menu</h2>
         <p>The clock keeps running. Your progress is saved automatically.</p>
