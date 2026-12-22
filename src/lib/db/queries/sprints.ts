@@ -1,5 +1,14 @@
 import "server-only";
 import { and, eq, desc, sql } from "drizzle-orm";
+import {
+  difficultyFor,
+  gameKeys,
+  RUN_WINDOW,
+  redemption,
+  validateResult,
+  winningScore,
+  type GameResult,
+} from "../../game/minigame-rules";
 import { randomInt } from "node:crypto";
 import { database } from "../client";
 import {
@@ -69,20 +78,28 @@ async function owned(tx: Tx, userId: string, id: string) {
   return s;
 }
 
-export async function activeSprint(userId: string) {
-  const [s] = await database()
+async function active(tx: Tx, userId: string) {
+  const [s] = await tx
     .select()
     .from(sprints)
     .where(and(eq(sprints.userId, userId), eq(sprints.status, "active")));
-  return s ? stats(s) : null;
+  return s;
+}
+
+export function activeSprint(userId: string) {
+  return locked(userId, async (tx) => {
+    const current = await active(tx, userId);
+    if (!current) return null;
+    const { s } = await reconcile(tx, current);
+    return s.status === "active" ? stats(s) : null;
+  });
 }
 
 export function start(userId: string, level: Question["level"]) {
   return locked(userId, async (tx) => {
-    const [s] = await tx
-      .select()
-      .from(sprints)
-      .where(and(eq(sprints.userId, userId), eq(sprints.status, "active")));
+    const current = await active(tx, userId);
+    const resolved = current ? (await reconcile(tx, current, current.level !== level)).s : null;
+    const s = resolved?.status === "active" ? resolved : null;
     if (s?.level === level) return stats(s);
     if (s)
       await tx
@@ -137,7 +154,12 @@ function feedback(s: Sprint, item: Item, run?: Run): Feedback {
           gameKey: run.gameKey,
           seed: run.seed,
           difficulty: run.difficulty,
-          won: false,
+          startedAt: run.startedAt.getTime(),
+          serverNow: Date.now(),
+          won: run.finishedAt ? !!run.won : null,
+          redemptionPoints: run.won
+            ? redemption(s.level, item.position, s.lives, true).points
+            : 0,
         }
       : undefined,
   };
@@ -155,13 +177,7 @@ async function latest(tx: Tx, id: string) {
 
 export async function resume(userId: string, id: string): Promise<State> {
   const { s, item, run } = await locked(userId, async (tx) => {
-    const s = await owned(tx, userId, id);
-    const item = await latest(tx, id);
-    const [run] =
-      item?.isCorrect === false
-        ? await tx.select().from(minigameRuns).where(eq(minigameRuns.sprintItemId, item.id))
-        : [];
-    return { s, item, run };
+    return reconcile(tx, await owned(tx, userId, id));
   });
   return {
     ...stats(s),
@@ -171,18 +187,11 @@ export async function resume(userId: string, id: string): Promise<State> {
 }
 
 export async function next(userId: string, id: string) {
-  const { item, s } = await locked(userId, async (tx) => {
-    const s = await owned(tx, userId, id);
-    if (s.status !== "active") throw new GameError("Sprint ended.");
-    const last = await latest(tx, id);
+  const result = await locked(userId, async (tx) => {
+    const { s, item: last, run } = await reconcile(tx, await owned(tx, userId, id));
+    if (s.status !== "active") return null;
+    if (run && !run.finishedAt) throw new GameError("Finish the mini-game first.");
     if (last && !last.answeredAt) return { item: last, s };
-    if (last?.isCorrect === false) {
-      const [run] = await tx
-        .select()
-        .from(minigameRuns)
-        .where(eq(minigameRuns.sprintItemId, last.id));
-      if (run && !run.finishedAt) throw new GameError("Finish the mini-game first.");
-    }
     const pool = await tx
       .select()
       .from(questions)
@@ -229,7 +238,8 @@ export async function next(userId: string, id: string) {
       .returning();
     return { item, s };
   });
-  return { ...stats(s), ...(await publicRound(item)) };
+  if (!result) throw new GameError("Sprint ended.");
+  return { ...stats(result.s), ...(await publicRound(result.item)) };
 }
 
 async function pending(tx: Tx, userId: string, id: string, itemId: string) {
@@ -326,7 +336,10 @@ export function answer(
       item.timeLimitMs,
       item.hintUsed,
     );
-    const { lives, status } = outcome(item.position, s.lives, correct, false);
+    // A wrong answer stays unresolved until the single redemption attempt is settled.
+    const { lives, status } = correct
+      ? outcome(item.position, s.lives, true, false)
+      : { lives: s.lives, status: "active" as const };
     const correctCount = s.correctCount + Number(correct);
     const [marked] = await tx
       .update(sprintItems)
@@ -342,18 +355,14 @@ export function answer(
       .returning();
     let run: Run | undefined;
     if (!correct) {
-      // TODO Phase 6: start a playable redemption run. Phase 4 immediately resolves it as a loss.
-      const games = ["binary-blitz", "bug-smash", "type-sprint"] as const;
       [run] = await tx
         .insert(minigameRuns)
         .values({
           sprintItemId: item.id,
-          gameKey: games[randomInt(3)],
-          difficulty: "easy",
+          gameKey: gameKeys[randomInt(gameKeys.length)],
+          difficulty: difficultyFor(s.level, randomInt(100)),
           seed: randomInt(2147483647),
-          startedAt: new Date(received),
-          finishedAt: new Date(received),
-          won: false,
+          startedAt: new Date(),
         })
         .returning();
     }
@@ -383,9 +392,9 @@ export function answer(
 }
 
 export function summary(userId: string, id: string) {
-  return database().transaction(async (tx) => {
-    const s = await owned(tx, userId, id);
-    if (s.status === "active") throw new GameError("Sprint is still active.");
+  return locked(userId, async (tx) => {
+    const { s } = await reconcile(tx, await owned(tx, userId, id));
+    if (s.status === "active") return null;
     const results = await tx
       .select({ correct: sprintItems.isCorrect, position: sprintItems.position })
       .from(sprintItems)
@@ -404,5 +413,104 @@ export function summary(userId: string, id: string) {
       results,
       accuracy: results.length ? Math.round((100 * s.correctCount) / results.length) : 0,
     };
+  }).then((value) => {
+    if (!value) throw new GameError("Sprint is still active.");
+    return value;
   });
+}
+
+// Call only under the player's profile lock. A result, expiry and level change share one write path.
+async function settle(
+  tx: Tx,
+  s: Sprint,
+  item: Item,
+  run: Run,
+  result: GameResult,
+  at: number,
+  reason: "played" | "expired" | "abandoned",
+) {
+  const { lives, status, points } = redemption(s.level, item.position, s.lives, result.won);
+  const [closed] = await tx
+    .update(minigameRuns)
+    .set({
+      won: result.won,
+      finishedAt: new Date(at),
+      data: { score: result.score, durationMs: result.durationMs, reason },
+    })
+    .where(eq(minigameRuns.id, run.id))
+    .returning();
+  const [updated] = await tx
+    .update(sprints)
+    .set({
+      lives,
+      status,
+      score: s.score + points,
+      streak: 0,
+      minigamesWon: s.minigamesWon + Number(result.won),
+      endedAt: status === "active" ? null : new Date(at),
+      badgeTier: tier(status === "completed", s.correctCount),
+    })
+    .where(eq(sprints.id, s.id))
+    .returning();
+  if (points)
+    await tx
+      .update(profiles)
+      .set({ totalPoints: sql`${profiles.totalPoints} + ${points}` })
+      .where(eq(profiles.userId, s.userId));
+  if (status !== "active" || updated.minigamesWon === 3) await award(tx, updated);
+  return { s: updated, item, run: closed };
+}
+
+// Lazy expiry needs no cron process. Commit the loss before reporting a conflict to a late client.
+async function reconcile(tx: Tx, s: Sprint, abandon = false, now = Date.now()) {
+  const item = await latest(tx, s.id);
+  const [run] =
+    item?.isCorrect === false
+      ? await tx.select().from(minigameRuns).where(eq(minigameRuns.sprintItemId, item.id))
+      : [];
+  if (s.status === "active" && run && !run.finishedAt) {
+    const elapsed = now - run.startedAt.getTime();
+    if (abandon || elapsed >= RUN_WINDOW)
+      return settle(
+        tx,
+        s,
+        item,
+        run,
+        { won: false, score: 0, durationMs: Math.min(RUN_WINDOW, Math.max(0, elapsed)) },
+        Math.min(now, run.startedAt.getTime() + RUN_WINDOW),
+        elapsed >= RUN_WINDOW ? "expired" : "abandoned",
+      );
+  }
+  return { s, item, run };
+}
+
+export async function finishGame(
+  userId: string,
+  id: string,
+  result: GameResult,
+  received: number,
+) {
+  const resolved = await locked(userId, async (tx) => {
+    const [row] = await tx
+      .select({ s: sprints })
+      .from(minigameRuns)
+      .innerJoin(sprintItems, eq(sprintItems.id, minigameRuns.sprintItemId))
+      .innerJoin(sprints, eq(sprints.id, sprintItems.sprintId))
+      .where(and(eq(minigameRuns.id, id), eq(sprints.userId, userId)));
+    if (!row) throw new GameError("Run not found.", 404);
+    const { s, item, run } = await reconcile(tx, row.s, false, received);
+    if (s.status !== "active" || !run || run.id !== id || run.finishedAt) return null;
+    const elapsed = received - run.startedAt.getTime();
+    const target = winningScore(run.gameKey, run.difficulty, run.seed);
+    if (
+      !validateResult(result, elapsed, false) ||
+      result.score > target ||
+      result.won !== (result.score === target)
+    )
+      throw new GameError("Invalid result or elapsed time.", 400);
+    const done = await settle(tx, s, item, run, result, received, "played");
+    return { ...feedback(done.s, item, done.run), redemptionPoints: done.s.score - s.score };
+  });
+  if (!resolved) throw new GameError("This run has ended. Reload to see your result.");
+  return resolved;
 }

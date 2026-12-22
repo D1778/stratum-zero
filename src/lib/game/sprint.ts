@@ -1,3 +1,4 @@
+import type { GameRun } from "./minigame-rules";
 import type { playerQuestion } from "./check-answer";
 import type { Question } from "./question";
 
@@ -31,7 +32,7 @@ export type Feedback = Stats & {
   points: number;
   timedOut: boolean;
   sprintEnded: boolean;
-  minigame?: { runId: string; gameKey: string; difficulty: string; seed: number; won: false };
+  minigame?: GameRun;
 };
 export type State = Stats & { current: Round | null; feedback: Feedback | null };
 export function choiceIndex(v?: Choice | null) {

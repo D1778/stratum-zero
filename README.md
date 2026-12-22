@@ -4,7 +4,7 @@ A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neo
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Phase 5
+## Run Phase 6
 
 Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --no-frozen-lockfile`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
@@ -27,7 +27,17 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). Choose a level and register or sign in.
 The level is saved to your profile when you authenticate. Choose Begin Descent to enter the Arena. Refreshing restores the question, server clock and feedback.
-Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. A wrong answer immediately costs one life. Mini-game redemption is scheduled for Phase 6. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. A wrong answer or timeout opens a chance to redeem one life. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+
+## Mini-games
+
+Choose **Redeem your life** to spin the reel. Wait for the countdown or press Start. Win to keep your life and earn 5, 10 or 15 points according to level. Losing, forfeiting or leaving a run unresolved for 90 seconds costs one life. The 90 seconds begin when the server creates the run and include reading the explanation. The next server interaction settles an expired run. A same-tab refresh restores the board without resetting the deadline.
+
+- **Binary Blitz** uses the bit buttons or number keys to match three targets.
+- **Bug Smash** uses taps or the numbered shortcuts to catch JavaScript and Python syntax errors. Three misses or three wrong taps end the game.
+- **Type Sprint** checks each character, including indentation and capitalization. Tap the snippet to reopen the keyboard.
+
+No migration is needed for an existing Phase 5 database. The result score and duration use the existing JSON data column. Run `pnpm test:e2e redemption.spec.ts` with a disposable test database. The forced outcome controls are available only in development on `/play?sz_test=1` while a mini-game is running.
 
 ## Motion
 

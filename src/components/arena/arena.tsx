@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Flame, Lightbulb, Pause, Volume2, VolumeX, X } from "lucide-react";
 import { setSoundPreference } from "@/app/actions";
+import { Expiry, Redemption } from "../minigames/redemption";
+import type { GameResult } from "@/lib/game/minigame-rules";
 import { Launch } from "../launch/launch";
 import { Portal } from "../portal/portal";
 import { CardBack, CardReveal, CategoryFace } from "./card-reveal";
@@ -150,6 +152,21 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   const current = game?.current,
     feedback = game?.feedback,
     q = current?.question;
+  const [playing, setPlaying] = useState(false);
+  const [origin, setOrigin] = useState(0);
+  const mini = feedback?.minigame;
+  const pending = mini?.won === null;
+  function restoreRun(reply: Feedback | null) {
+    const gameRun = reply?.minigame;
+    let resume = false;
+    if (gameRun?.won === null) {
+      setOrigin(Date.now() - (gameRun.serverNow - gameRun.startedAt));
+      try {
+        resume = !!sessionStorage.getItem("sz:" + gameRun.runId + ":board");
+      } catch {}
+    }
+    setPlaying(resume);
+  }
   const waiting = !!current && !feedback;
   const sid = game?.sprintId;
   function toggleSound() {
@@ -190,7 +207,14 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       run(async () => {
         const sprint = id ?? (await request<Stats>("", { level: level.id })).sprintId;
         restoreId.current = sprint;
-        window.history.replaceState(null, "", "/play?run=" + sprint);
+        const test =
+          process.env.NODE_ENV !== "production" &&
+          new URLSearchParams(location.search).get("sz_test") === "1";
+        window.history.replaceState(
+          null,
+          "",
+          "/play?run=" + sprint + (test ? "&sz_test=1" : ""),
+        );
         let state = id && !advance ? await request<State>("/" + sprint) : null;
         if (state && state.status !== "active") {
           location.replace("/sprint/" + sprint + "/summary");
@@ -209,6 +233,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         setReceivedAt(performance.now());
         setHint("");
         setSelected(state.feedback?.submission ?? null);
+        restoreRun(state.feedback);
         setGame(state);
         if (!dealAfter) window.scrollTo({ top: 0 });
       }),
@@ -256,6 +281,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           itemId: current.itemId,
           submission: choice,
         });
+        restoreRun(reply);
         setGame({ ...reply, current, feedback: reply });
         setSelected(choice);
         if (!mute) chime(soundCtx.current, reply.correct);
@@ -274,6 +300,10 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   }
   function proceed() {
     if (!game || !feedback) return;
+    if (pending) {
+      setPlaying(true);
+      return;
+    }
     if (feedback.sprintEnded) router.push("/sprint/" + game.sprintId + "/summary");
     else void load(game.sprintId, true);
   }
@@ -281,6 +311,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
     function key(e: KeyboardEvent) {
       if (
         !current ||
+        playing ||
         locked ||
         busy ||
         e.repeat ||
@@ -406,6 +437,40 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       </main>,
     );
   }
+  if (playing && mini && pending) {
+    const reconnect = () => {
+      setPlaying(false);
+      void load(game.sprintId);
+    };
+    function saveResult(result: GameResult) {
+      void run(async () => {
+        const response = await fetch("/api/minigames/" + mini!.runId + "/result", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(result),
+        });
+        const reply = await response.json();
+        if (!response.ok) throw Error(reply.error || "Could not save result.");
+        try {
+          sessionStorage.removeItem("sz:" + mini!.runId + ":board");
+        } catch {}
+        setPlaying(false);
+        setGame({ ...reply, current, feedback: reply });
+        if (!mute) chime(soundCtx.current, !!reply.minigame?.won);
+      });
+    }
+    return (
+      <Redemption
+        key={mini.runId}
+        run={mini}
+        origin={origin}
+        busy={busy}
+        error={error}
+        expire={reconnect}
+        save={saveResult}
+      />
+    );
+  }
   const stratum = levels[game.level - 1];
   const chosen = choiceIndex(selected),
     right = choiceIndex(feedback?.correctAnswer);
@@ -489,7 +554,9 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       <section
         ref={panel}
         inert={locked}
-        className={"console-panel" + (feedback && !feedback.correct ? " shake" : "")}
+        className={
+          "console-panel" + (feedback && !feedback.correct && !mini?.won ? " shake" : "")
+        }
         data-type={q.type}
         key={current.itemId}
       >
@@ -561,7 +628,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         {warning}
         {feedback ? (
           <div
-            className={"verdict " + (feedback.correct ? "win" : "loss")}
+            className={"verdict " + (feedback.correct || mini?.won ? "win" : "loss")}
             role="status"
             tabIndex={-1}
             ref={result}
@@ -572,20 +639,29 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
                   <Check />
                   Correct <span>+{feedback.points} points</span>
                 </>
+              ) : mini?.won ? (
+                <>
+                  <Check /> Life kept <span>+{mini.redemptionPoints} points</span>
+                </>
               ) : (
                 <>
                   <X />
                   {feedback.timedOut ? "Time’s up" : "Incorrect"}
-                  <span>−1 life</span>
+                  <span>{pending ? "Life at risk" : "−1 life"}</span>
                 </>
               )}
             </h2>
             <p>{feedback.explanation}</p>
-            {!feedback.correct && (
-              <small>Life redemption is unavailable in this preview.</small>
+            {mini && pending && (
+              <Expiry key={mini.runId} run={mini} onExpire={() => void load(game.sprintId)} />
             )}
+            {mini?.won === false && <small>Life lost · {game.livesLeft} remaining</small>}
             <button className="button primary" disabled={busy} onClick={proceed}>
-              {feedback.sprintEnded ? "View summary" : "Next question"}
+              {pending
+                ? "Redeem your life"
+                : feedback.sprintEnded
+                  ? "View summary"
+                  : "Next question"}
               <ArrowRight size={17} />
             </button>
           </div>

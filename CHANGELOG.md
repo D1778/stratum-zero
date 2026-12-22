@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 · Phase 6
+
+- Replaced the automatic life loss with roulette, Binary Blitz, Bug Smash and Type Sprint.
+- Added weighted difficulty, resumable seeded games, expiry and single-use scoring inside the sprint transaction.
+- Upgraded the mechanical backdrop with tracking lenses, scanner arcs, animated rails and a perspective grid. Motion pauses during active mini-games.
+
 ## 2026-12-22 · Phase 5
 
 - Added a launch screen with a level switcher, timings, badge targets, typing animation and magnetic Begin Descent button.
