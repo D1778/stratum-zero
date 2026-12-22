@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  serverExternalPackages: [
+    "quickjs-emscripten-core",
+    "@jitl/quickjs-singlefile-cjs-release-sync",
+  ],
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
   async headers() {

@@ -34,13 +34,13 @@
     "zod": "^4.6.7",
     "quickjs-emscripten-core": "0.32.0",
     "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
-    "@uiw/react-codemirror": "latest",
-    "@codemirror/lang-javascript": "latest",
-    "@codemirror/lang-python": "latest",
-    "@codemirror/lang-cpp": "latest",
-    "@codemirror/lang-java": "latest",
-    "@codemirror/lang-go": "latest",
-    "@codemirror/lang-sql": "latest",
+    "@uiw/react-codemirror": "4.25.15",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-java": "6.0.3",
+    "@codemirror/lang-go": "6.0.1",
+    "@codemirror/lang-sql": "6.10.0",
     "sql.js": "1.13.0"
   },
   "devDependencies": {
@@ -58,6 +58,6 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
-    "@types/sql.js": "latest"
+    "@types/sql.js": "1.16.1"
   }
 }

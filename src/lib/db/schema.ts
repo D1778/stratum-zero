@@ -196,3 +196,71 @@ export const userBadges = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.badgeKey] })],
 );
+
+// V2 keeps ranked sprint scores separate from practice progress.
+export const work = pgTable(
+  "studio_work",
+  {
+    userId: userId(),
+    kind: text("kind").notNull(),
+    slug: text("slug").notNull(),
+    points: integer("points").notNull().default(0),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+    updatedAt: time("updated_at")
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.kind, t.slug] }),
+    index("studio_by_task").on(t.kind, t.slug, t.createdAt),
+  ],
+);
+export const attempts = pgTable(
+  "code_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    problem: text("problem").notNull(),
+    language: text("language").notNull(),
+    source: text("source").notNull(),
+    verdict: text("verdict").notNull(),
+    passed: integer("passed").notNull(),
+    total: integer("total").notNull(),
+    ms: integer("ms").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attempt_history").on(t.userId, t.problem, t.createdAt)],
+);
+export const rooms = pgTable(
+  "battle_rooms",
+  {
+    code: text("code").primaryKey(),
+    userId: userId(),
+    opponent: text("opponent").references(() => user.id, { onDelete: "cascade" }),
+    mode: text("mode").notNull(),
+    level: smallint("level").notNull(),
+    tasks: jsonb("tasks").$type<string[]>().notNull(),
+    hostAnswers: jsonb("host_answers").$type<number[]>().notNull().default([]),
+    guestAnswers: jsonb("guest_answers").$type<number[]>().notNull().default([]),
+    hostScore: integer("host_score").default(0).notNull(),
+    guestScore: integer("guest_score").default(0).notNull(),
+    createdAt: createdAt(),
+    startedAt: time("started_at"),
+    endedAt: time("ended_at"),
+  },
+  (t) => [index("room_lobby").on(t.mode, t.level, t.createdAt)],
+);
+export const posts = pgTable(
+  "studio_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    topic: text("topic").notNull(),
+    body: text("body").notNull(),
+    parent: uuid("parent").references((): AnyPgColumn => posts.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("topic_feed").on(t.topic, t.createdAt)],
+);

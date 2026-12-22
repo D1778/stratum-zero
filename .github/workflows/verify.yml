@@ -1,12 +1,16 @@
-name: Resolve V2 packages
+name: Studio verification
 on:
   push:
     branches: [v2-verification]
 permissions:
   contents: read
 jobs:
-  lock:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BETTER_AUTH_TELEMETRY: "0"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -15,17 +19,6 @@ jobs:
         with:
           node-version: "24"
       - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --ignore-scripts --no-frozen-lockfile
-      - run: |
-          node <<'NODE'
-          const fs=require('fs'),pkg=require('./package.json');
-          for (const set of [pkg.dependencies,pkg.devDependencies]) for(const [name,v] of Object.entries(set))if(v==='latest')set[name]=JSON.parse(fs.readFileSync('node_modules/'+name+'/package.json')).version;
-          fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
-          NODE
-          pnpm install --lockfile-only --no-frozen-lockfile
-          node <<'NODE'
-          for (const f of ['package.json','pnpm-lock.yaml']) {
-           const s=require('fs').readFileSync(f,'utf8');
-           for(let i=0;i<s.length;i+=1400)console.log('V2FILE',f,encodeURIComponent(s.slice(i,i+1400)));
-          }
-          NODE
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm test
