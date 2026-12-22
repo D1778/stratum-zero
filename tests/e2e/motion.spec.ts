@@ -3,9 +3,20 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 const sprintId = "32e4eff6-2c29-4914-a238-14c07ce4af3b";
-const stats = { sprintId, level: 1, score: 0, livesLeft: 3, streak: 0, correctCount: 0, status: "active" };
+const stats = {
+  sprintId,
+  level: 1,
+  score: 0,
+  livesLeft: 3,
+  streak: 0,
+  correctCount: 0,
+  status: "active",
+};
 const fixture = process.env.SZ_MOTION_FIXTURE === "1";
-const sizes = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
+const sizes = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
 
 async function capture(page: Page, name: string) {
   const { width, height } = page.viewportSize()!;
@@ -14,7 +25,8 @@ async function capture(page: Page, name: string) {
 }
 
 test("portal frames, keyboard, pointer, reduced motion and timer", async ({
-  page, baseURL,
+  page,
+  baseURL,
 }) => {
   test.setTimeout(300000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
@@ -23,12 +35,12 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
   const samples: string[] = [];
   let starts = 0;
   let position = 0;
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => {
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
     if (message.text().includes("[portal]")) samples.push(message.text());
   });
   // Keep all runs deterministic and leave the real question bank untouched.
-  await page.route("**/api/sprints**", async route => {
+  await page.route("**/api/sprints**", async (route) => {
     const url = route.request().url();
     if (url.endsWith("/api/sprints")) {
       starts++;
@@ -36,19 +48,39 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       return route.fulfill({ json: stats });
     }
     if (url.endsWith("/answer")) {
-      return route.fulfill({ json: { ...stats, correct: true, correctAnswer: { optionIndex: 0 },
-        points: 10, explanation: "A stack is last in, first out.", sprintEnded: false } });
+      return route.fulfill({
+        json: {
+          ...stats,
+          correct: true,
+          correctAnswer: { optionIndex: 0 },
+          points: 10,
+          explanation: "A stack is last in, first out.",
+          sprintEnded: false,
+        },
+      });
     }
     if (!url.endsWith("/next")) return route.abort();
     position++;
     const now = Date.now();
-    await route.fulfill({ json: {
-      ...stats, position, itemId: String(position), serverNow: now, servedAt: now,
-      timeLimitMs: 30000, hasClue: false, hintUsed: false,
-      question: { id: "test", type: "mcq", category: "concepts",
-        prompt: "Which structure removes the newest item first?",
-        options: ["Stack", "Queue", "Set", "Tree"] },
-    } });
+    await route.fulfill({
+      json: {
+        ...stats,
+        position,
+        itemId: String(position),
+        serverNow: now,
+        servedAt: now,
+        timeLimitMs: 30000,
+        hasClue: false,
+        hintUsed: false,
+        question: {
+          id: "test",
+          type: "mcq",
+          category: "concepts",
+          prompt: "Which structure removes the newest item first?",
+          options: ["Stack", "Queue", "Set", "Tree"],
+        },
+      },
+    });
   });
 
   const start = page.getByRole("button", { name: "Begin Descent" });
@@ -64,13 +96,15 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       art.src = "/strata.webp";
       await art.decode();
     });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBe(page.viewportSize()!.width);
   };
   try {
     if (!fixture) {
       const signup = await page.request.post("/api/auth/sign-up/email", {
-        headers: { Origin: baseURL! }, data: { email, name: "Demo Player", password: randomUUID() },
+        headers: { Origin: baseURL! },
+        data: { email, name: "Demo Player", password: randomUUID() },
       });
       expect(signup.ok()).toBe(true);
     }
@@ -82,7 +116,10 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       await expect(page.getByText("Level 2 · Medium")).toBeVisible();
       await page.getByRole("button", { name: /Surface/ }).click();
       const n = starts;
-      await start.evaluate((element: HTMLElement) => { element.click(); element.click(); });
+      await start.evaluate((element: HTMLElement) => {
+        element.click();
+        element.click();
+      });
       await expect(skip).toBeVisible();
       expect(starts).toBe(n + 1);
       await expect(timer).toHaveCount(0);
@@ -130,16 +167,19 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       for (const ms of [0, 300, 700, 1100, 1500]) {
         if (ms > last) await page.clock.runFor(ms - last);
         last = ms;
-        await page.evaluate(time => {
+        await page.evaluate((time) => {
           for (const animation of document.getAnimations()) {
             animation.pause();
             const target = (animation.effect as KeyframeEffect).target;
-            animation.currentTime = target?.closest(".deal") ? Math.max(0, time - 1380) :
-              target?.matches(".collapse-point") ? time : time + 1420;
+            animation.currentTime = target?.closest(".deal")
+              ? Math.max(0, time - 1380)
+              : target?.matches(".collapse-point")
+                ? time
+                : time + 1420;
           }
         }, ms);
         if (ms === 700) {
-          const clip = await page.locator(".arena-stage").evaluate(e => e.style.clipPath);
+          const clip = await page.locator(".arena-stage").evaluate((e) => e.style.clipPath);
           expect(clip).toContain("circle(");
           expect(parseFloat(clip.slice(7))).toBeGreaterThan(100);
           await expect(page.locator(".arena")).toBeAttached();
@@ -150,10 +190,12 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       await canvas.waitFor({ state: "detached" });
       await skip.waitFor({ state: "attached" });
       await expect(timer).toHaveCount(0);
-      await page.evaluate(() => document.getAnimations().forEach(a => {
-        a.pause();
-        a.currentTime = 1500;
-      }));
+      await page.evaluate(() =>
+        document.getAnimations().forEach((a) => {
+          a.pause();
+          a.currentTime = 1500;
+        }),
+      );
       await capture(page, "face");
       await page.clock.runFor(2050);
       await expect(timer).toHaveText("30");
@@ -162,9 +204,11 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
     expect(errors).toEqual([]);
   } finally {
     if (!fixture) {
-      execFileSync(process.execPath,
+      execFileSync(
+        process.execPath,
         ["--conditions=react-server", "--import", "tsx", "tests/e2e/cleanup.ts", email],
-        { timeout: 45000 });
+        { timeout: 45000 },
+      );
     }
   }
 });

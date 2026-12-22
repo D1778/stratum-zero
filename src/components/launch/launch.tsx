@@ -17,21 +17,30 @@ const timings = [
 ] as const;
 const spring = { stiffness: 150, damping: 15 };
 
-function Descent({ start, pressed, portal }: {
+function Descent({
+  start,
+  pressed,
+  portal,
+}: {
   start: () => void;
   pressed: boolean;
   portal: boolean;
 }) {
   const anchor = useRef<HTMLDivElement>(null);
-  const dx = useMotionValue(0), dy = useMotionValue(0);
-  const x = useSpring(dx, spring), y = useSpring(dy, spring);
-  const labelX = useTransform(x, v => v * 6 / 14);
-  const labelY = useTransform(y, v => v * 6 / 14);
+  const dx = useMotionValue(0),
+    dy = useMotionValue(0);
+  const x = useSpring(dx, spring),
+    y = useSpring(dy, spring);
+  const labelX = useTransform(x, (v) => (v * 6) / 14);
+  const labelY = useTransform(y, (v) => (v * 6) / 14);
 
   useEffect(() => {
     if (pressed) return;
     const media = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
-    const reset = () => { dx.set(0); dy.set(0); };
+    const reset = () => {
+      dx.set(0);
+      dy.set(0);
+    };
     function move(event: PointerEvent) {
       if (!media.matches || event.pointerType === "touch") return reset();
       const rect = anchor.current!.getBoundingClientRect();
@@ -93,23 +102,44 @@ type Props = {
   warning: ReactNode;
 };
 
-export function Launch({ name, admin, level, active, select, muted, toggleSound,
-  pressed, portal, start, warning }: Props) {
+export function Launch({
+  name,
+  admin,
+  level,
+  active,
+  select,
+  muted,
+  toggleSound,
+  pressed,
+  portal,
+  start,
+  warning,
+}: Props) {
   return (
     <main className="launch" data-level={level.id} inert={pressed}>
       <div className="launch-account">
-        <Link href="/"><ChevronLeft size={16} />Change level</Link>
-        <span>Signed in as <strong>{name}</strong></span>
+        <Link href="/">
+          <ChevronLeft size={16} />
+          Change level
+        </Link>
+        <span>
+          Signed in as <strong>{name}</strong>
+        </span>
         <button aria-label={muted ? "Enable sound" : "Mute sound"} onClick={toggleSound}>
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
         <SignOut />
       </div>
       <div className="level-rail" role="group" aria-label="Choose difficulty">
-        {levels.map(item => (
-          <button key={item.id} data-level={item.id} aria-pressed={item.id === level.id}
-            onClick={() => select(item)}>
-            <span>{item.numeral}</span>{item.name}
+        {levels.map((item) => (
+          <button
+            key={item.id}
+            data-level={item.id}
+            aria-pressed={item.id === level.id}
+            onClick={() => select(item)}
+          >
+            <span>{item.numeral}</span>
+            {item.name}
           </button>
         ))}
       </div>
@@ -117,12 +147,16 @@ export function Launch({ name, admin, level, active, select, muted, toggleSound,
         <div className="art">
           <span key={level.id} aria-hidden="true" />
           <div>
-            <p className="stratum-label">Level {level.id} · {level.difficulty}</p>
+            <p className="stratum-label">
+              Level {level.id} · {level.difficulty}
+            </p>
             <h1>{level.name}</h1>
           </div>
         </div>
         <div className="briefing-data">
-          <h2>{SPRINT_LENGTH} questions <i>·</i> {INITIAL_LIVES} lives</h2>
+          <h2>
+            {SPRINT_LENGTH} questions <i>·</i> {INITIAL_LIVES} lives
+          </h2>
           <dl>
             {timings.map(([type, title]) => (
               <div key={type}>
@@ -133,8 +167,11 @@ export function Launch({ name, admin, level, active, select, muted, toggleSound,
           </dl>
           <p>Badges by correct answers</p>
           <div className="badge-key">
-            {["Bronze 5+", "Silver 7+", "Gold 9+"].map(label => (
-              <span key={label}><Hexagon size={15} />{label}</span>
+            {["Bronze 5+", "Silver 7+", "Gold 9+"].map((label) => (
+              <span key={label}>
+                <Hexagon size={15} />
+                {label}
+              </span>
             ))}
           </div>
         </div>
@@ -143,9 +180,15 @@ export function Launch({ name, admin, level, active, select, muted, toggleSound,
         <p>Starting here ends your active sprint on {levels[active.level - 1].name}.</p>
       )}
       {warning}
-      <p className="launch-tag"><span>Descend. Decode. Demonstrate.</span></p>
+      <p className="launch-tag">
+        <span>Descend. Decode. Demonstrate.</span>
+      </p>
       <Descent start={start} pressed={pressed} portal={portal} />
-      {admin && <Link className="manage-launch" href="/admin/questions">Manage questions</Link>}
+      {admin && (
+        <Link className="manage-launch" href="/admin/questions">
+          Manage questions
+        </Link>
+      )}
     </main>
   );
 }

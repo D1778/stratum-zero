@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  budgets, edge, frameBudget, geometry, quality, sparkColor, type Tier,
+  budgets,
+  edge,
+  frameBudget,
+  geometry,
+  quality,
+  sparkColor,
+  type Tier,
 } from "@/components/portal/physics";
 
 describe("portal", () => {
-  it.each([[1440, 900], [390, 844]])("shares the radius at %i × %i", (w, h) => {
+  it.each([
+    [1440, 900],
+    [390, 844],
+  ])("shares the radius at %i × %i", (w, h) => {
     const end = Math.hypot(w, h) / 2 + 40;
     expect(geometry(0, w, h).clip).toBe(0);
     expect(geometry(250, w, h).radius).toBe(8);
@@ -17,7 +26,7 @@ describe("portal", () => {
       const { radius, clip } = geometry(t, w, h);
       expect(clip).toBeCloseTo(radius - 6);
       expect(radius).toBeGreaterThanOrEqual(last);
-      expect(Math.abs(edge(radius, t / 10, t) / radius - 1)).toBeLessThanOrEqual(.025);
+      expect(Math.abs(edge(radius, t / 10, t) / radius - 1)).toBeLessThanOrEqual(0.025);
       last = radius;
     }
   });
@@ -42,7 +51,8 @@ describe("portal", () => {
 
   it("reserves 45, 35, 15 and 5 percent of spawns for each colour", () => {
     const colours = Array.from({ length: 100 }, (_, i) => sparkColor(i / 100));
-    expect([...new Set(colours)].map(c => colours.filter(v => c === v).length))
-      .toEqual([45, 35, 15, 5]);
+    expect([...new Set(colours)].map((c) => colours.filter((v) => c === v).length)).toEqual([
+      45, 35, 15, 5,
+    ]);
   });
 });

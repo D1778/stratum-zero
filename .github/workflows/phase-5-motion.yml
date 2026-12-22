@@ -34,6 +34,10 @@ jobs:
       - run: pnpm test
         id: unit
         continue-on-error: true
+      - name: Verify production compilation before using test data
+        run: pnpm build
+        id: build
+        continue-on-error: true
       - run: pnpm exec playwright install chromium
       - name: Exercise the real Arena in an isolated runner with fixed data
         run: |
@@ -71,6 +75,16 @@ jobs:
             await browser.close();
           }
           JS
+      - name: Collect fixture frames for review
+        run: |
+          node --input-type=module <<'JS'
+          import { readdirSync, readFileSync } from "node:fs";
+          const dir = "tests/e2e/__screenshots__/";
+          for (const name of readdirSync(dir).filter(n => /^portal-(1440x900|390x844)-(0000|0300|0700|1100|1500|reduced|face)\.jpg$/.test(n))) {
+            const data = readFileSync(dir+name).toString("base64");
+            for (let i=0;i<data.length;i+=3000) console.log("MotionJPG",name,data.slice(i,i+3000));
+          }
+          JS
       - name: Check all outcomes
-        if: steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.unit.outcome == 'failure'
+        if: steps.build.outcome == 'failure' || steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.unit.outcome == 'failure'
         run: exit 1

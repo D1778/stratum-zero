@@ -2,16 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Check,
-  Flame,
-  Lightbulb,
-  Pause,
-  Volume2,
-  VolumeX,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, Flame, Lightbulb, Pause, Volume2, VolumeX, X } from "lucide-react";
 import { setSoundPreference } from "@/app/actions";
 import { Launch } from "../launch/launch";
 import { Portal } from "../portal/portal";
@@ -89,11 +80,7 @@ function Clock({
 }) {
   const [deadline] = useState(
     () =>
-      receivedAt +
-      round.servedAt +
-      REVEAL_ALLOWANCE_MS +
-      round.timeLimitMs -
-      round.serverNow,
+      receivedAt + round.servedAt + REVEAL_ALLOWANCE_MS + round.timeLimitMs - round.serverNow,
   );
   const [until] = useState(() => Math.min(performance.now() + round.timeLimitMs, deadline));
   const [ms, setMs] = useState(() => Math.max(0, until - performance.now()));
@@ -212,7 +199,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         if (!state?.current) {
           // Keep the server's reveal allowance for the cards, even with a fast connection.
           const wait = dealAfter - performance.now();
-          if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+          if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
           const data = await request<Round & Stats>("/" + sprint + "/next", {});
           state = { ...data, current: data, feedback: null };
           setRevealing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -336,8 +323,11 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   });
   const warning = error ? (
     <div role="alert" className="game-error">
-      {error} <button disabled={busy || portal} onClick={() => void load(restoreId.current)}>Reconnect</button> ·{" "}
-      <Link href="/">Levels</Link>
+      {error}{" "}
+      <button disabled={busy || portal} onClick={() => void load(restoreId.current)}>
+        Reconnect
+      </button>{" "}
+      · <Link href="/">Levels</Link>
     </div>
   ) : soundError ? (
     <p role="status">Sound changed for this visit. Could not save the preference.</p>
@@ -347,14 +337,26 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
     return (
       <>
         {entry !== "inside" && (
-          <Launch name={name} admin={admin} active={active} level={level} select={setLevel}
-            muted={mute} toggleSound={toggleSound} pressed={entry !== "ready"} portal={portal}
-            start={launch} warning={warning} />
+          <Launch
+            name={name}
+            admin={admin}
+            active={active}
+            level={level}
+            select={setLevel}
+            muted={mute}
+            toggleSound={toggleSound}
+            pressed={entry !== "ready"}
+            portal={portal}
+            start={launch}
+            warning={warning}
+          />
         )}
         <div ref={target} className={"arena-stage" + (portal ? " entering" : "")}>
           {content}
         </div>
-        {portal && <Portal destination={target} audio={soundCtx} muted={mute} finish={finishPortal} />}
+        {portal && (
+          <Portal destination={target} audio={soundCtx} muted={mute} finish={finishPortal} />
+        )}
       </>
     );
   }
@@ -364,21 +366,40 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       <main className="arena awaiting" data-level={level.id}>
         <header className="flight">
           <div className="flight-top">
-            <strong>{level.name} · {level.difficulty}</strong>
+            <strong>
+              {level.name} · {level.difficulty}
+            </strong>
             <span className="life-row" aria-hidden="true">
-              {Array.from({ length: INITIAL_LIVES }, (_, i) => <LifeHexagon key={i} filled />)}
+              {Array.from({ length: INITIAL_LIVES }, (_, i) => (
+                <LifeHexagon key={i} filled />
+              ))}
             </span>
           </div>
           <div className="metrics">
-            <div><small>Question</small><strong>– <span>/ {SPRINT_LENGTH}</span></strong></div>
-            <div><small>Score</small><strong>–</strong></div>
-            <div><small>Streak</small><strong>–</strong></div>
+            <div>
+              <small>Question</small>
+              <strong>
+                – <span>/ {SPRINT_LENGTH}</span>
+              </strong>
+            </div>
+            <div>
+              <small>Score</small>
+              <strong>–</strong>
+            </div>
+            <div>
+              <small>Streak</small>
+              <strong>–</strong>
+            </div>
             <div className="time-ring">–</div>
           </div>
         </header>
-        {error ? warning : (
+        {error ? (
+          warning
+        ) : (
           <div className="pending-deal" role="status">
-            <span className="deck-stack" aria-hidden="true"><CardBack /></span>
+            <span className="deck-stack" aria-hidden="true">
+              <CardBack />
+            </span>
             <span>Drawing question…</span>
           </div>
         )}
@@ -414,10 +435,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
             ))}
           </span>
           <div className="flight-controls">
-            <button
-              aria-label={mute ? "Enable sound" : "Mute sound"}
-              onClick={toggleSound}
-            >
+            <button aria-label={mute ? "Enable sound" : "Mute sound"} onClick={toggleSound}>
               {mute ? <VolumeX /> : <Volume2 />}
             </button>
             <button aria-label="Pause menu" onClick={() => dialog.current?.showModal()}>
@@ -443,13 +461,19 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
               {game.streak}
             </strong>
           </div>
-          {locked ? <div className="time-ring" aria-hidden="true">–</div> : <Clock
-            key={current.itemId}
-            round={current}
-            receivedAt={receivedAt}
-            paused={!!feedback || busy || !!error}
-            onTimeout={timeout}
-          />}
+          {locked ? (
+            <div className="time-ring" aria-hidden="true">
+              –
+            </div>
+          ) : (
+            <Clock
+              key={current.itemId}
+              round={current}
+              receivedAt={receivedAt}
+              paused={!!feedback || busy || !!error}
+              onTimeout={timeout}
+            />
+          )}
         </div>
         <div className="progress-strip">
           {Array.from({ length: 10 }, (_, i) => (
@@ -470,7 +494,9 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         key={current.itemId}
       >
         <div className="question-top">
-          <span ref={chip} className="category-chip" data-category={q.category}><CategoryFace category={q.category} /></span>
+          <span ref={chip} className="category-chip" data-category={q.category}>
+            <CategoryFace category={q.category} />
+          </span>
           {q.code && <small>{q.code.language}</small>}
         </div>
         <h1>{q.prompt}</h1>
@@ -585,8 +611,13 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         )}
       </section>
       {revealing && (
-        <CardReveal key={"deal-" + current.itemId} category={q.category} chip={chip}
-          panel={panel} finish={finishReveal} />
+        <CardReveal
+          key={"deal-" + current.itemId}
+          category={q.category}
+          chip={chip}
+          panel={panel}
+          finish={finishReveal}
+        />
       )}
       <dialog ref={dialog} className="pause-menu">
         <h2>Sprint menu</h2>
@@ -598,6 +629,6 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           Leave Arena
         </Link>
       </dialog>
-    </main>
+    </main>,
   );
 }

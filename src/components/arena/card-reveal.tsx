@@ -16,7 +16,12 @@ const faces = {
 
 export function CategoryFace({ category }: { category: Category }) {
   const [Icon, title] = faces[category];
-  return <><Icon aria-hidden="true" />{title}</>;
+  return (
+    <>
+      <Icon aria-hidden="true" />
+      {title}
+    </>
+  );
 }
 
 export function CardBack() {
@@ -24,8 +29,11 @@ export function CardBack() {
     <span className="strata-back">
       <svg viewBox="0 0 108 154" aria-hidden="true">
         {Array.from({ length: 22 }, (_, i) => (
-          <path key={i} transform={"translate(0 " + (i * 8 - 16) + ")"}
-            d="M-8 20 Q20 -5 48 8 T116 -2" />
+          <path
+            key={i}
+            transform={"translate(0 " + (i * 8 - 16) + ")"}
+            d="M-8 20 Q20 -5 48 8 T116 -2"
+          />
         ))}
       </svg>
       <b>0</b>
@@ -71,25 +79,32 @@ export function CardReveal({ category, chip, panel, finish }: Props) {
       const pick = i === 2;
       const frames = [
         { offset: 0, transform: slot(0), opacity: 1, easing },
-        { offset: .15, transform: slot(positions[i]), easing },
-        { offset: .275, transform: slot(passOne[i]), easing },
-        { offset: .4, transform: slot(passTwo[i]), opacity: 1, easing },
-        { offset: .55, transform: pick ? chosen : slot(passTwo[i]), opacity: pick ? 1 : 0 },
-        { offset: .875, transform: chosen, opacity: pick ? 1 : 0, easing },
+        { offset: 0.15, transform: slot(positions[i]), easing },
+        { offset: 0.275, transform: slot(passOne[i]), easing },
+        { offset: 0.4, transform: slot(passTwo[i]), opacity: 1, easing },
+        { offset: 0.55, transform: pick ? chosen : slot(passTwo[i]), opacity: pick ? 1 : 0 },
+        { offset: 0.875, transform: chosen, opacity: pick ? 1 : 0, easing },
         { offset: 1, transform: intoChip, opacity: 0 },
       ];
       animations.push(card.animate(frames, { duration, fill: "both" }));
       if (pick) {
         // Overlap the last 150 ms of travel with the flip to fit the two-second budget.
-        animations.push(card.firstElementChild!.animate(
-          [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }],
-          { delay: 950, duration: 450, easing: "ease-in-out", fill: "both" },
-        ));
+        animations.push(
+          card.firstElementChild!.animate(
+            [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }],
+            { delay: 950, duration: 450, easing: "ease-in-out", fill: "both" },
+          ),
+        );
       }
     });
-    animations.push(panel.current!.animate([{ opacity: 0 }, { opacity: 1 }], {
-      delay: 1750, duration: 250, fill: "both", easing,
-    }));
+    animations.push(
+      panel.current!.animate([{ opacity: 0 }, { opacity: 1 }], {
+        delay: 1750,
+        duration: 250,
+        fill: "both",
+        easing,
+      }),
+    );
     const timer = window.setTimeout(finish, duration);
     function skip(event: KeyboardEvent) {
       if (event.code !== "Space" || document.querySelector("dialog[open]")) return;
@@ -101,7 +116,7 @@ export function CardReveal({ category, chip, panel, finish }: Props) {
     window.addEventListener("resize", finish);
     return () => {
       clearTimeout(timer);
-      animations.forEach(animation => animation.cancel());
+      animations.forEach((animation) => animation.cancel());
       reduce.removeEventListener("change", finish);
       window.removeEventListener("keydown", skip);
       window.removeEventListener("resize", finish);
@@ -109,13 +124,23 @@ export function CardReveal({ category, chip, panel, finish }: Props) {
   }, [chip, panel, finish]);
 
   return (
-    <button type="button" ref={deck} className="deal" data-category={category}
-      onClick={finish} aria-label="Skip card reveal">
-      {positions.map(i => (
+    <button
+      type="button"
+      ref={deck}
+      className="deal"
+      data-category={category}
+      onClick={finish}
+      aria-label="Skip card reveal"
+    >
+      {positions.map((i) => (
         <span key={i} className="deal-card" aria-hidden="true">
           <span className="turn-card">
             <CardBack />
-            {i === 0 && <span className="strata-face"><CategoryFace category={category} /></span>}
+            {i === 0 && (
+              <span className="strata-face">
+                <CategoryFace category={category} />
+              </span>
+            )}
           </span>
         </span>
       ))}
