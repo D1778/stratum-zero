@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { withAuthCooldown } from "./auth-cooldown";
+import { playerQuestion } from "../../src/lib/game/check-answer";
+import { packSchema } from "../../src/lib/game/question";
+import pack from "../../content/questions/level-1.json";
 
 async function checkSizes(page: Page, name: string) {
   for (const [width, height] of [
@@ -59,6 +62,7 @@ test("Public recovery page and response headers", async ({ page }) => {
 
 test("Profile privacy, edits, level filters and empty states", async ({ page, baseURL }) => {
   test.setTimeout(180000);
+  page.setDefaultTimeout(25000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
   const headers = { Origin: baseURL! };
   const request = page.request;
@@ -109,6 +113,58 @@ test("Profile privacy, edits, level filters and empty states", async ({ page, ba
     await page.getByRole("link", { name: "Play", exact: true }).click();
     await expect(page.getByRole("button", { name: "Enable sound" })).toBeVisible();
     await expect(page.getByText("Level 2 · Medium")).toBeVisible();
+    // An actual random sprint may not include all four question types.
+    // Use fixed public payloads to check each layout independently of the draw.
+    const questions = packSchema.parse(pack);
+    for (const type of ["mcq", "debugging", "output_prediction", "case_study"]) {
+      const q = questions.find((item) => item.type === type && item.status === "published")!;
+      const sprintId = randomUUID();
+      const lines = q.code
+        ? JSON.parse(
+            execFileSync(
+              process.execPath,
+              [
+                "--conditions=react-server",
+                "--import",
+                "tsx",
+                "-e",
+                "require('./src/lib/game/highlight.ts').highlight(JSON.parse(process.argv[1])).then(lines=>console.log(JSON.stringify(lines)))",
+                JSON.stringify(q.code),
+              ],
+              { encoding: "utf8" },
+            ),
+          )
+        : undefined;
+      await page.route("**/api/sprints/" + sprintId, (route) => {
+        const now = Date.now();
+        return route.fulfill({
+          json: {
+            sprintId,
+            status: "active",
+            level: 1,
+            score: 0,
+            streak: 0,
+            livesLeft: 3,
+            correctCount: 0,
+            feedback: null,
+            current: {
+              position: 1,
+              itemId: randomUUID(),
+              servedAt: now,
+              serverNow: now,
+              timeLimitMs: 30000,
+              hintUsed: false,
+              hasClue: true,
+              lines,
+              question: playerQuestion(q, [0, 1, 2, 3]),
+            },
+          },
+        });
+      });
+      await page.goto("/play?run=" + sprintId);
+      await expect(page.locator(".arena h1")).toHaveText(q.prompt);
+      await checkSizes(page, type);
+    }
   } finally {
     execFileSync(
       process.execPath,

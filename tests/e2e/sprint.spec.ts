@@ -32,6 +32,7 @@ test("A complete sprint protects the answer key and resumes after refresh", asyn
   baseURL,
 }) => {
   test.setTimeout(600000);
+  page.setDefaultTimeout(25000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
   const headers = { Origin: baseURL! };
   const request = page.request;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 · 2026-12-22 · Phase 7
+
+- Added profile settings, lifetime totals, medals, special badges, paginated sprint history and resume links.
+- Added weekly and all-time leaderboards with level filters, shared ranks and a personal row outside the top 50.
+- Connected launch, sprint menu and results. Excluded unanswered questions from abandoned sprint accuracy.
+- Added recovery and loading screens, social preview artwork, response headers, deployment instructions and browser coverage from redemption through ranking.
+
 ## 2026-12-22 · Phase 6
 
 - Replaced the automatic life loss with roulette, Binary Blitz, Bug Smash and Type Sprint.

@@ -4,9 +4,9 @@ A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neo
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Phase 6
+## Run Stratum Zero V1
 
-Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --no-frozen-lockfile`.
+Use Node.js 24, pnpm 11 and hosted Neon PostgreSQL. From the project root, run `pnpm install`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
 
 1. For a new checkout, copy `.env.example` to `.env.local`. Preserve an existing local file.
@@ -29,6 +29,34 @@ Open [localhost:3000](http://localhost:3000). Choose a level and register or sig
 The level is saved to your profile when you authenticate. Choose Begin Descent to enter the Arena. Refreshing restores the question, server clock and feedback.
 Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. A wrong answer or timeout opens a chance to redeem one life. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
 
+## Your results
+
+Open **Profile** from the launch screen, sprint menu or results. Change your display name, preferred level or sound settings. Resume an active sprint or open a previous result. The cabinet shows every special badge and how to earn it. Completing a sprint with 5–6 correct answers earns bronze, 7–8 earns silver and 9–10 earns gold.
+
+Profile totals include points earned during unfinished attempts. The **Leaderboard** ranks completed sprint points at each level. Tied scores share a rank. Weekly results start Monday at 00:00 UTC and use the sprint finish time. Your own row stays visible even outside the first 50. Other players see your display name, completed count, points and rank.
+
+| Screen        | Phone                                                                | Desktop                                                                |
+| ------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Launch        | [390 × 844](tests/e2e/__screenshots__/release-launch-390x844.jpg)    | [1440 × 900](tests/e2e/__screenshots__/release-launch-1440x900.jpg)    |
+| Sprint result | [390 × 844](tests/e2e/__screenshots__/arena-summary-390x844.jpg)     | [1440 × 900](tests/e2e/__screenshots__/arena-summary-1440x900.jpg)     |
+| Profile       | [390 × 844](tests/e2e/__screenshots__/arena-profile-390x844.jpg)     | [1440 × 900](tests/e2e/__screenshots__/arena-profile-1440x900.jpg)     |
+| Leaderboard   | [390 × 844](tests/e2e/__screenshots__/arena-leaderboard-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/arena-leaderboard-1440x900.jpg) |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Browser["Browser · React, Motion, Canvas and Web Audio"] --> App["Next.js App Router on Vercel"]
+    App --> Auth["Better Auth · email, GitHub and Google"]
+    App --> API["Session checks and Zod validation"]
+    API --> Rules["Question selection, scoring and badges"]
+    API --> Data["Drizzle queries and transactions"]
+    Auth --> Data
+    Data --> Neon["Neon PostgreSQL"]
+```
+
+The browser receives a shuffled question without the answer key. Server transactions lock the player profile before changing a sprint. The server checks deadlines and awards points. The rate limiter for answers, hints and new questions is per server instance. Mini-game outcomes receive timing and score plausibility checks.
+
 ## Mini-games
 
 Choose **Redeem your life** to spin the reel. Wait for the countdown or press Start. Win to keep your life and earn 5, 10 or 15 points according to level. Losing, forfeiting or leaving a run unresolved for 90 seconds costs one life. The 90 seconds begin when the server creates the run and include reading the explanation. The next server interaction settles an expired run. A same-tab refresh restores the board without resetting the deadline.
@@ -39,15 +67,15 @@ Choose **Redeem your life** to spin the reel. Wait for the countdown or press St
 
 The animated scanners pause during mini-games. If you prefer a still background, enable reduced motion in your device settings.
 
-| Preview | Phone | Desktop |
-| --- | --- | --- |
-| Roulette | [390 × 844](tests/e2e/__screenshots__/mini-roulette-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-roulette-1440x900.jpg) |
+| Preview      | Phone                                                                | Desktop                                                                |
+| ------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Roulette     | [390 × 844](tests/e2e/__screenshots__/mini-roulette-390x844.jpg)     | [1440 × 900](tests/e2e/__screenshots__/mini-roulette-1440x900.jpg)     |
 | Binary Blitz | [390 × 844](tests/e2e/__screenshots__/mini-binary-blitz-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-binary-blitz-1440x900.jpg) |
-| Bug Smash | [390 × 844](tests/e2e/__screenshots__/mini-bug-smash-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-bug-smash-1440x900.jpg) |
-| Type Sprint | [390 × 844](tests/e2e/__screenshots__/mini-type-sprint-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-type-sprint-1440x900.jpg) |
-| Out of lives | [390 × 844](tests/e2e/__screenshots__/mini-collapsed-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-collapsed-1440x900.jpg) |
+| Bug Smash    | [390 × 844](tests/e2e/__screenshots__/mini-bug-smash-390x844.jpg)    | [1440 × 900](tests/e2e/__screenshots__/mini-bug-smash-1440x900.jpg)    |
+| Type Sprint  | [390 × 844](tests/e2e/__screenshots__/mini-type-sprint-390x844.jpg)  | [1440 × 900](tests/e2e/__screenshots__/mini-type-sprint-1440x900.jpg)  |
+| Out of lives | [390 × 844](tests/e2e/__screenshots__/mini-collapsed-390x844.jpg)    | [1440 × 900](tests/e2e/__screenshots__/mini-collapsed-1440x900.jpg)    |
 
-No migration is needed for an existing Phase 5 database. The result score and duration use the existing JSON data column. Run `pnpm test:e2e redemption.spec.ts` with a disposable test database. The forced outcome controls are available only in development on `/play?sz_test=1` while a mini-game is running.
+Run `pnpm test:e2e redemption.spec.ts` with a disposable test database. The forced outcome controls are available only in development on `/play?sz_test=1` while a mini-game is running.
 
 ## Motion
 
@@ -70,6 +98,45 @@ Each level has 27 published multiple-choice questions, 12 output predictions, 12
 ## Database
 
 The Drizzle migrations in `drizzle/` are versioned. Use `pnpm db:generate` after schema edits, review the SQL, then run `pnpm db:migrate`. The migration runner respects explicitly supplied environment variables. Keep development and production databases separate. Use a direct URL for migrations and a pooled URL for the deployed app.
+
+## Production checklist
+
+- [ ] Select the verified V1 revision in Vercel and use the Next.js preset. Use a separate Neon production database. Keep previews connected to a non-production database.
+- [ ] Set the following variables for the production environment. Keep private values out of source control, client code and screenshots.
+
+| Variable                                      | Production value                                       |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `DATABASE_URL`                                | Pooled Neon production URL for the app                 |
+| `BETTER_AUTH_SECRET`                          | Unique secret generated with `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`                             | Public HTTPS origin without a trailing slash           |
+| `NEXT_PUBLIC_APP_URL`                         | The same HTTPS origin                                  |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Separate production GitHub OAuth app                   |
+| `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | Google web client with the public origin registered    |
+| `ADMIN_EMAILS`                                | Comma-separated verified administrator email addresses |
+
+- [ ] Register the two callback paths above on the production origin. Configure the matching site origin in each provider.
+- [ ] Set `DATABASE_URL` to the **direct production URL** in a temporary shell using your secret manager. Confirm the target, back up existing data, and run the migration from the release checkout. Close the temporary shell when finished.
+
+```powershell
+if (-not $env:DATABASE_URL) { throw "Set the direct production URL first" }
+pnpm.cmd db:migrate
+if ($LASTEXITCODE -ne 0) { throw "Migration failed" }
+```
+
+On macOS or Linux, use `DATABASE_URL="${PRODUCTION_DIRECT_URL:?Missing production URL}" pnpm db:migrate`. Only for a fresh database, run `pnpm db:seed` with the same direct connection after migration. Seeding updates existing question IDs and can overwrite edits.
+
+- [ ] Deploy, then verify both sign-in providers, administrator access, a complete sprint, profile and leaderboard. Check the portal and typing game with the keyboard open on a physical phone. Confirm the HTTPS response headers. Keep current-affairs drafts unpublished until reviewed.
+
+## Scripts
+
+| Command                                               | Purpose                                          |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| `pnpm dev`                                            | Start development on port 3000                   |
+| `pnpm build`, `pnpm start`                            | Build and serve the production app               |
+| `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed` | Generate SQL, apply migrations or load seed data |
+| `pnpm format`, `pnpm format:check`                    | Format files or check formatting                 |
+| `pnpm lint`, `pnpm typecheck`                         | Check source and TypeScript types                |
+| `pnpm test`, `pnpm test:e2e`                          | Run unit or browser tests                        |
 
 ## Verify
 

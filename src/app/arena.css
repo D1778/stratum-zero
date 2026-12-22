@@ -334,7 +334,7 @@
   font-weight: 700;
   font-size: 20px;
 }
-.verdict h2 span {
+.verdict h2 > span {
   margin-left: auto;
   font: 500 16px var(--font-mono);
   animation: points-in 0.3s var(--ease);
