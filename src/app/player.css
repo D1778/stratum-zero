@@ -1,3 +1,31 @@
+.studio-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px auto;
+}
+.studio-invite a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--portal-cyan);
+  border: 1px solid #225249;
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: #071f1d;
+  font-weight: 600;
+  font-size: 14px;
+}
+.studio-invite a:first-child,
+.studio-invite a:hover {
+  background: var(--portal-cyan);
+  color: #061814;
+}
+.player-nav {
+  flex-wrap: wrap;
+}
 .player,
 .status-screen {
   width: min(940px, 100% - 32px);

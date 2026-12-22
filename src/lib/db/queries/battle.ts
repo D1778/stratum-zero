@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
-import { and, eq, ne, isNull, gt, or, sql } from "drizzle-orm";
+import { and, eq, isNull, gt, or, sql } from "drizzle-orm";
 import { rooms, work } from "../schema";
 import { database } from "../client";
 import { drill } from "../../studio/drills";
