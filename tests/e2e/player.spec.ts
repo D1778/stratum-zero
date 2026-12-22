@@ -36,7 +36,7 @@ async function checkSizes(page: Page, name: string) {
       await page.screenshot({
         path: "tests/e2e/__screenshots__/release-" + name + "-" + width + "x" + height + ".jpg",
         quality: 83,
-        fullPage: true,
+        fullPage: name !== "settings",
         animations: "disabled",
       });
     }

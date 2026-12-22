@@ -140,7 +140,12 @@ function Rotor({ side }: { side: "port" | "starboard" }) {
               strokeWidth={a % 30 === 0 ? 3 : 1}
             />
           ))}
-          <circle r="182" strokeWidth="5" strokeDasharray="80 6 8 4 22 44" strokeOpacity=".48" />
+          <circle
+            r="182"
+            strokeWidth="5"
+            strokeDasharray="80 6 8 4 22 44"
+            strokeOpacity=".48"
+          />
           <path d="M0 -222a222 222 0 0 1 157 65" strokeWidth="3" />
           <circle cy="-222" r="5" fill="currentColor" />
         </g>

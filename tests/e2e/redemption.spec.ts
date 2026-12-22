@@ -234,14 +234,15 @@ for (const key of gameKeys)
     if (key === "bug-smash") await page.clock.pauseAt(new Date(Date.now() + 400));
     await capture(page, key);
     // Moving rings and shutters must pivot around the lens even mid-animation.
-    for (const offset of await page.locator(".rotor :is(.aperture, .orbit, .sweep)").evaluateAll(
-      (parts) =>
+    for (const offset of await page
+      .locator(".rotor :is(.aperture, .orbit, .sweep)")
+      .evaluateAll((parts) =>
         parts.map((part) => {
           const matrix = (part as SVGGraphicsElement).getCTM()!;
           const center = (part.parentNode as SVGGraphicsElement).getCTM()!;
           return Math.hypot(matrix.e - center.e, matrix.f - center.f);
         }),
-    )) {
+      )) {
       expect(offset).toBeLessThan(0.1);
     }
     for (const width of [320, 360]) {

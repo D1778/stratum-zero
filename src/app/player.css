@@ -28,6 +28,8 @@
   flex-wrap: wrap;
 }
 .player-nav a {
+  min-width: 44px;
+  justify-content: center;
   color: #b7c5ce;
   font-size: 14px;
   font-weight: 600;

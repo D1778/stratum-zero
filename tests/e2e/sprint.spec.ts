@@ -20,7 +20,7 @@ async function capture(page: Page, name: string) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.screenshot({
       path: "tests/e2e/__screenshots__/arena-" + name + "-" + width + "x" + height + ".jpg",
-      fullPage: true,
+      fullPage: name !== "pause",
       quality: 90,
       animations: "disabled",
     });
