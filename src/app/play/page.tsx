@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
+import { isAdmin } from "@/lib/auth/profile";
 import { findProfile, syncProfile } from "@/lib/db/queries/profiles";
 import { readLevel, levels } from "@/lib/game/levels";
 import { SignOut } from "@/components/auth/sign-out";
@@ -37,6 +38,11 @@ export default async function Play() {
             </Link>
             <SignOut />
           </div>
+          {isAdmin(user, process.env.ADMIN_EMAILS) && (
+            <Link className="inline-block mt-4 p-3 text-portal-cyan" href="/admin/questions">
+              Manage questions
+            </Link>
+          )}
         </div>
       </Card>
     </main>

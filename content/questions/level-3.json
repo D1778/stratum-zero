@@ -1,0 +1,1128 @@
+[
+  {
+    "id": "l3-mcq-sql-plan",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which PostgreSQL command runs a SELECT and reports actual execution statistics?",
+    "options": ["EXPLAIN without ANALYZE", "VACUUM", "SHOW ALL", "EXPLAIN ANALYZE"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "ANALYZE executes the query, so use care with statements that modify data.",
+    "tags": ["sql-plan"],
+    "status": "published",
+    "hint": "You need measured execution, not estimates."
+  },
+  {
+    "id": "l3-mcq-composite",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "For WHERE tenant = ? ORDER BY created DESC LIMIT 20, which B-tree directly supports both needs?",
+    "options": ["created, title", "title, tenant", "tenant, created DESC", "tenant alone"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "An equality prefix places one tenant’s rows together in the desired time order.",
+    "tags": ["composite"],
+    "status": "published",
+    "hint": "Lead with the equality predicate."
+  },
+  {
+    "id": "l3-mcq-snapshot",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "In PostgreSQL READ COMMITTED, when does an ordinary SELECT acquire its snapshot?",
+    "options": [
+      "Only at login",
+      "Start of each statement",
+      "Only at commit",
+      "Once per database lifetime"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Consecutive statements can see different committed versions.",
+    "tags": ["snapshot"],
+    "status": "published",
+    "hint": "Think about two queries in one transaction."
+  },
+  {
+    "id": "l3-mcq-constraint",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "What ensures two workers cannot commit the same non-null order reference?",
+    "options": [
+      "A unique constraint",
+      "Checking first in JavaScript",
+      "Random sleeps",
+      "A read replica"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The database enforces uniqueness across competing inserts.",
+    "tags": ["constraint"],
+    "status": "published",
+    "hint": "Enforce the invariant at the shared store."
+  },
+  {
+    "id": "l3-mcq-xss",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which DOM property displays untrusted input as plain text in a div?",
+    "options": ["innerHTML", "outerHTML", "insertAdjacentHTML", "textContent"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Text content avoids passing the input through the HTML parser.",
+    "tags": ["xss"],
+    "status": "published",
+    "hint": "The input should never be parsed as markup."
+  },
+  {
+    "id": "l3-mcq-bind",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "How should an SQL query accept a user-supplied search value?",
+    "options": [
+      "Concatenate raw input",
+      "Remove spaces only",
+      "Convert it to lowercase",
+      "Bind a parameter"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Binding separates the value from SQL syntax.",
+    "tags": ["bind"],
+    "status": "published",
+    "hint": "Keep values separate from syntax."
+  },
+  {
+    "id": "l3-mcq-cookie",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which cookie attribute blocks ordinary JavaScript access through document.cookie?",
+    "options": ["Path", "Domain", "HttpOnly", "Max-Age"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "HttpOnly keeps the cookie out of script-readable cookie values.",
+    "tags": ["cookie"],
+    "status": "published",
+    "hint": "Look for the flag restricting script access."
+  },
+  {
+    "id": "l3-mcq-event",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "After the current JavaScript task ends, what normally runs before the next timer task in a browser?",
+    "options": [
+      "Another timer callback",
+      "Queued microtasks",
+      "An unrelated click handler",
+      "A new page load"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The browser drains the microtask queue before taking another task.",
+    "tags": ["event"],
+    "status": "published",
+    "hint": "Promise callbacks use this queue."
+  },
+  {
+    "id": "l3-mcq-c-size",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "In C, what does sizeof p measure when p is an int pointer?",
+    "options": [
+      "Size of the pointer object",
+      "Allocated buffer length",
+      "Number of initialized elements",
+      "Size of every pointed-to object"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "A pointer type carries no information about a dynamic allocation’s length.",
+    "tags": ["c-size"],
+    "status": "published",
+    "hint": "The expression measures the declared variable."
+  },
+  {
+    "id": "l3-mcq-c-alloc",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which C operation allocates an array with every byte initialized to zero?",
+    "options": ["malloc", "free", "sizeof", "calloc"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "calloc reserves space for elements and zeroes its bytes.",
+    "tags": ["c-alloc"],
+    "status": "published",
+    "hint": "Look for allocation with zero initialization."
+  },
+  {
+    "id": "l3-mcq-lru",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which pair supports expected constant-time LRU lookup and eviction?",
+    "options": [
+      "Sorted array and stack",
+      "Two unsorted arrays",
+      "Single binary search tree",
+      "Hash map and doubly linked list"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "A map locates nodes and a linked list maintains recency with constant-time moves.",
+    "tags": ["lru"],
+    "status": "published",
+    "hint": "Find a node quickly and move it cheaply."
+  },
+  {
+    "id": "l3-mcq-flow",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which stream mechanism tells a fast producer to slow down for a slow consumer?",
+    "options": ["Eager loading", "Speculative execution", "Backpressure", "Static linking"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Backpressure bounds queued work as downstream capacity changes.",
+    "tags": ["flow"],
+    "status": "published",
+    "hint": "Look for feedback from the consumer."
+  },
+  {
+    "id": "l3-mcq-retry",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which response header can suggest how long to wait after HTTP 429?",
+    "options": ["Vary", "Retry-After", "Accept", "Allow"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Retry-After can specify a delay or an HTTP date.",
+    "tags": ["retry"],
+    "status": "published",
+    "hint": "The server can suggest a delay."
+  },
+  {
+    "id": "l3-mcq-window",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which SQL expression ranks ties equally without skipping subsequent ranks?",
+    "options": [
+      "DENSE_RANK() OVER (ORDER BY score DESC)",
+      "ROW_NUMBER() OVER ()",
+      "RANK() OVER (ORDER BY score DESC)",
+      "COUNT(*) OVER ()"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Dense ranking advances once for each distinct ordered score.",
+    "tags": ["window"],
+    "status": "published",
+    "hint": "Ties should occupy a single rank."
+  },
+  {
+    "id": "l3-mcq-join-plan",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which join can build a lookup structure on a smaller unsorted input for equality matches?",
+    "options": [
+      "Cross join",
+      "Plain nested loop without a lookup",
+      "Merge join without sorting or indexes",
+      "Hash join"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The build phase hashes keys and the probe phase searches matching buckets.",
+    "tags": ["join-plan"],
+    "status": "published",
+    "hint": "Equality keys can be mapped to buckets."
+  },
+  {
+    "id": "l3-mcq-gc",
+    "level": 3,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "What keeps an otherwise unused object reachable in a tracing garbage collector?",
+    "options": [
+      "A past allocation count",
+      "Its original variable name",
+      "A removed source file",
+      "A strong reference from a live root"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Tracing follows live references from roots such as global objects.",
+    "tags": ["gc"],
+    "status": "published",
+    "hint": "Trace a path from the roots."
+  },
+  {
+    "id": "l3-mcq-deadlock",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What strategy removes circular wait for locks acquired together?",
+    "options": [
+      "Longer timeouts only",
+      "More worker threads",
+      "One global lock order",
+      "Higher CPU priority"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A consistent acquisition order prevents cycles in the wait graph.",
+    "tags": ["deadlock"],
+    "status": "published",
+    "hint": "Prevent cycles in acquisition order."
+  },
+  {
+    "id": "l3-mcq-starve",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What can an endlessly replenished JavaScript microtask queue delay?",
+    "options": [
+      "Only code compilation",
+      "Timers and rendering",
+      "Only local variable creation",
+      "Only JSON parsing"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The event loop must finish the microtask checkpoint before other work proceeds.",
+    "tags": ["starve"],
+    "status": "published",
+    "hint": "Consider what must empty before a new task starts."
+  },
+  {
+    "id": "l3-mcq-cache",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What avoids many requests rebuilding the same expired cache key simultaneously?",
+    "options": [
+      "Coalescing in-flight loads per key",
+      "Deleting all keys",
+      "Removing request limits",
+      "Retrying immediately in a loop"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Concurrent callers can share one computation and its result.",
+    "tags": ["cache"],
+    "status": "published",
+    "hint": "Can callers share one result?"
+  },
+  {
+    "id": "l3-mcq-heap",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which structure tracks the largest k values in a stream using O(k) space with O(log k) updates?",
+    "options": [
+      "Unbounded sorted list",
+      "FIFO queue of size k",
+      "Stack of the first k values",
+      "Min heap of size k"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The smallest retained value is the threshold for accepting a new candidate.",
+    "tags": ["heap"],
+    "status": "published",
+    "hint": "Keep the smallest accepted element accessible."
+  },
+  {
+    "id": "l3-mcq-queue",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What should a consumer expect with at-least-once delivery?",
+    "options": [
+      "Exactly one delivery forever",
+      "Strict global ordering",
+      "No retry after failure",
+      "Duplicate deliveries"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "A lost acknowledgement can cause a completed message to be delivered again.",
+    "tags": ["queue"],
+    "status": "published",
+    "hint": "An acknowledgement can be lost."
+  },
+  {
+    "id": "l3-mcq-quorum",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "With five replicas, what minimum write quorum intersects every read quorum of three?",
+    "options": ["1", "2", "3", "0"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Two sets of three cannot be disjoint in a set of five.",
+    "tags": ["quorum"],
+    "status": "published",
+    "hint": "The sum of quorum sizes must exceed five."
+  },
+  {
+    "id": "l3-mcq-stale",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Why might a replica omit a just-committed write?",
+    "options": [
+      "A larger primary key",
+      "Asynchronous replication lag",
+      "A unique index",
+      "A narrower response body"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A replica can serve reads before applying the latest log records.",
+    "tags": ["stale"],
+    "status": "published",
+    "hint": "Consider a gap between commit and replay."
+  },
+  {
+    "id": "l3-mcq-growth",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What is the amortized append cost of a dynamic array that doubles when full?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The geometric series of copied elements is linear across n appends.",
+    "tags": ["growth"],
+    "status": "published",
+    "hint": "Spread resizing work over many insertions."
+  },
+  {
+    "id": "l3-mcq-memory",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What is false sharing between CPU cores?",
+    "options": [
+      "Two names refer to one immutable value",
+      "Two tasks wait on a network socket",
+      "The compiler inlines a function",
+      "Writes to different data on the same cache line trigger coherence traffic"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Coherence works at cache-line granularity even when fields are logically independent.",
+    "tags": ["memory"],
+    "status": "published",
+    "hint": "The hardware tracks more than one variable at a time."
+  },
+  {
+    "id": "l3-mcq-isolation",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which anomaly occurs when transactions read a shared condition and update different rows, jointly violating it?",
+    "options": ["Dirty read", "Packet loss", "Stack overflow", "Write skew"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Snapshot isolation can permit disjoint writes based on the same earlier snapshot.",
+    "tags": ["isolation"],
+    "status": "published",
+    "hint": "Different rows are changed under one invariant."
+  },
+  {
+    "id": "l3-mcq-outbox",
+    "level": 3,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What makes an outbox record atomic with a business update?",
+    "options": [
+      "Publish first and hope the update succeeds",
+      "Increase the polling interval",
+      "Write both in one database transaction",
+      "Send two independent requests"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A committed update then always has a matching event available for delivery.",
+    "tags": ["outbox"],
+    "status": "published",
+    "hint": "Both records should survive the same failures."
+  },
+  {
+    "id": "l3-mcq-node-context",
+    "level": 3,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which mechanism became the default behind AsyncLocalStorage in Node.js 24?",
+    "options": [
+      "A global JSON file",
+      "AsyncContextFrame",
+      "Browser localStorage",
+      "A SQL savepoint"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Node 24 switched the default implementation for carrying context across asynchronous operations. (Owner: verify before publishing)",
+    "tags": ["node-context"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Look for the context frame abstraction."
+  },
+  {
+    "id": "l3-mcq-py-thread",
+    "level": 3,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "What status did the free-threaded CPython build reach with Python 3.14?",
+    "options": [
+      "Official support as an optional build",
+      "Mandatory for every install",
+      "Removal from CPython",
+      "Available only inside a browser"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The optional build allows parallel Python threads without relying on the usual global interpreter lock. (Owner: verify before publishing)",
+    "tags": ["py-thread"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Optional features can be supported."
+  },
+  {
+    "id": "l3-mcq-pg-io",
+    "level": 3,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which PostgreSQL 18 change lets supported scans issue multiple reads concurrently?",
+    "options": [
+      "A new string collation",
+      "Virtual column syntax",
+      "A new timestamp format",
+      "Asynchronous I/O"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Overlapping reads can reduce time spent waiting for storage. (Owner: verify before publishing)",
+    "tags": ["pg-io"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Think of overlapping storage requests."
+  },
+  {
+    "id": "l3-output-js-1",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["123", "312", "321", "132"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The second promise handler is queued after the already waiting microtask.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const a=[];\nPromise.resolve().then(()=>a.push(1)).then(()=>a.push(2));\nqueueMicrotask(()=>a.push(3));\nsetTimeout(()=>console.log(a.join(\"\")),0)"
+    },
+    "hint": "The second handler needs the first to finish."
+  },
+  {
+    "id": "l3-output-py-2",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["[0, 1, 2]", "[3, 3, 3]", "[2, 2, 2]", "[1, 1, 1]"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Each function looks up the same final loop binding when called.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "fs = [lambda: i for i in range(3)]\nprint([f() for f in fs])"
+    },
+    "hint": "When is the captured name read?"
+  },
+  {
+    "id": "l3-output-js-3",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["1:1:1", ":1:", "1", "0:1:0"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Map skips holes and join still inserts separators.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const a = Array(3);\na[1]=5;\nconsole.log(a.map(()=>1).join(\":\"))"
+    },
+    "hint": "A hole still occupies an index."
+  },
+  {
+    "id": "l3-output-py-4",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["3", "6", "5", "1"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The first sum consumes the remaining item and the second sees exhaustion.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def g():\n    yield 1\n    yield 2\nit = g()\nprint(next(it) + sum(it) + sum(it))"
+    },
+    "hint": "An iterator does not reset after a sum."
+  },
+  {
+    "id": "l3-output-js-5",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["9", "undefined", "ReferenceError", "1"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The parameter initializer cannot see bindings declared in the function body.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let x=1;\nfunction f(a=()=>x){\n let x=9;\n return a();\n}\nconsole.log(f())"
+    },
+    "hint": "Consider the scope of a default argument."
+  },
+  {
+    "id": "l3-output-py-6",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["7", "14", "0", "21"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "All three entries reference the same nested list.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "a = [[0]] * 3\na[1][0] = 7\nprint(sum(r[0] for r in a))"
+    },
+    "hint": "Count distinct inner lists."
+  },
+  {
+    "id": "l3-output-js-7",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["1234", "1432", "1423", "4123"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The call runs through the first await immediately and queues its continuation before the later promise handler.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const x=[];\nasync function f(){x.push(1); await 0; x.push(2)}\nf();\nPromise.resolve().then(()=>x.push(3));\nx.push(4);\nsetTimeout(()=>console.log(x.join(\"\")),0)"
+    },
+    "hint": "The first part of the async call runs immediately."
+  },
+  {
+    "id": "l3-output-py-8",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["[] [2]", "[1] [1, 2]", "[1, 2] [1, 2]", "[] [1, 2]"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "In-place addition mutates the shared list while ordinary addition creates a new list.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "class A:\n    xs = []\na, b = A(), A()\na.xs += [1]\nb.xs = b.xs + [2]\nprint(A.xs, b.xs)"
+    },
+    "hint": "Compare in-place mutation with reassignment."
+  },
+  {
+    "id": "l3-output-js-9",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["4", "6", "5", "3"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Sets merge the two NaNs and the signed zeros while keeping distinct object identities.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const s=new Set([NaN,NaN,-0,+0,{},{}]);\nconsole.log(s.size)"
+    },
+    "hint": "Check identity for objects and equality for NaN."
+  },
+  {
+    "id": "l3-output-py-10",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["9", "50", "30", "15"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The outer range is made immediately, but the multiplier is read during iteration.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "x = 3\nit = (x*i for i in range(x))\nx = 5\nprint(sum(it))"
+    },
+    "hint": "Separate creation of the range from generation of values."
+  },
+  {
+    "id": "l3-output-js-11",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["3", "6", "5", "4"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Spread evaluates the getter once and stores its returned value in the copy.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let count = 0;\nconst obj={get n(){return ++count}};\nconst copy={...obj};\nconsole.log(copy.n + copy.n + obj.n)"
+    },
+    "hint": "Count accesses to the original getter."
+  },
+  {
+    "id": "l3-output-py-12",
+    "level": 3,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["[]", "None", "[8]", "8"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The returned reference remains live while finally mutates the list.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def f():\n    x = []\n    try:\n        return x\n    finally:\n        x.append(8)\nprint(f())"
+    },
+    "hint": "The pending result refers to a mutable list."
+  },
+  {
+    "id": "l3-debug-c-1",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return the caller-provided element count, not the pointer size. Which line needs fixing?",
+    "explanation": "The array has decayed to a pointer, so return n.",
+    "tags": ["c", "debug"],
+    "status": "published",
+    "code": {
+      "language": "c",
+      "source": "#include <stddef.h>\nsize_t count(int *p, size_t n) {\n return sizeof(p) / sizeof(*p);\n}\nint main(void) {\n int a[5] = {0};\n return count(a, 5) != 5;\n}"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "A parameter declared as a pointer has no array length."
+  },
+  {
+    "id": "l3-debug-js-2",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Ensure all writes finish before printing the number written. Which line needs fixing?",
+    "explanation": "forEach discards the returned promises. Use Promise.all with map to await the entire batch.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "async function run(){\n const log=[];\n await [1,2].forEach(async x=>{\n  await new Promise(r=>setTimeout(r,5));\n  log.push(x);\n });\n console.log(log.length);\n}\nrun();"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Does the iteration method collect its callback results?"
+  },
+  {
+    "id": "l3-debug-py-3",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Produce separate locks for independent resource slots. Which line needs fixing?",
+    "explanation": "Construct a new Lock in each comprehension iteration.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "from threading import Lock\nslots = [Lock()] * 4\nprint(slots[0] is slots[1])"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Count the actual constructor calls."
+  },
+  {
+    "id": "l3-debug-sql-4",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Keep people without an active subscription in the result. Which line needs fixing?",
+    "explanation": "Move the active predicate to the join condition so null-extended rows survive.",
+    "tags": ["sql", "debug"],
+    "status": "published",
+    "code": {
+      "language": "sql",
+      "source": "WITH people(id) AS (VALUES (1),(2)),\nsubs(pid,active) AS (VALUES (1,true))\nSELECT p.id, s.active FROM people p\nLEFT JOIN subs s ON s.pid=p.id\nWHERE s.active=true;"
+    },
+    "answer": {
+      "line": 5
+    },
+    "hint": "Check where null-extended rows are filtered."
+  },
+  {
+    "id": "l3-debug-c-5",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Visit every element of the array exactly once without going past its end. Which line needs fixing?",
+    "explanation": "The largest valid index is n minus one, so use a strict less-than comparison.",
+    "tags": ["c", "debug"],
+    "status": "published",
+    "code": {
+      "language": "c",
+      "source": "#include <stdio.h>\nint main(void) {\n int a[] = {2,4,6};\n size_t n = sizeof a / sizeof a[0];\n for (size_t i=0; i<=n; ++i)\n  printf(\"%d\", a[i]);\n return 0;\n}"
+    },
+    "answer": {
+      "line": 5
+    },
+    "hint": "Consider the final valid index."
+  },
+  {
+    "id": "l3-debug-js-6",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Capture the numeric state immediately, before the microtask runs. Which line needs fixing?",
+    "explanation": "Capture the value in a new binding when creating the reader, for example with a function factory.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let state=2;\nconst read=()=>state;\nqueueMicrotask(()=>console.log(read()));\nstate=8;"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Separate capturing a value from reading a binding."
+  },
+  {
+    "id": "l3-debug-py-7",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return the computed sum even when cleanup is required. Which line needs fixing?",
+    "explanation": "Returning from finally overrides the pending return from try.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def total(xs):\n    try:\n        return sum(xs)\n    finally:\n        xs.clear()\n        return 0\nprint(total([1, 2]))"
+    },
+    "answer": {
+      "line": 6
+    },
+    "hint": "Cleanup can replace a pending result."
+  },
+  {
+    "id": "l3-debug-js-8",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Count distinct users by numeric ID. Which line needs fixing?",
+    "explanation": "Map users to their IDs before inserting because objects compare by identity.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const users=[{id:1},{id:1},{id:2}];\nconst unique=new Set(users);\nconsole.log(unique.size);"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Consider how objects compare in a set."
+  },
+  {
+    "id": "l3-debug-sql-9",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Give tied scores the same rank and leave no gaps. Which line needs fixing?",
+    "explanation": "Use DENSE_RANK so the next distinct score advances by one.",
+    "tags": ["sql", "debug"],
+    "status": "published",
+    "code": {
+      "language": "sql",
+      "source": "WITH scores(s) AS (VALUES (9),(9),(6))\nSELECT s,\n RANK() OVER (ORDER BY s DESC) AS place\nFROM scores;"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Check how ties affect the next rank."
+  },
+  {
+    "id": "l3-debug-py-10",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Keep the function linear in the number of list elements. Which line needs fixing?",
+    "explanation": "Repeated concatenation recopies earlier elements. Extend the existing list to avoid quadratic copying.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def flatten(rows):\n    out = []\n    for row in rows:\n        out = out + row\n    return out\nprint(flatten([[1], [2]]))"
+    },
+    "answer": {
+      "line": 4
+    },
+    "hint": "Which operation copies the accumulated prefix?"
+  },
+  {
+    "id": "l3-debug-c-11",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Advance the caller’s pointer by one element. Which line needs fixing?",
+    "explanation": "Postfix increment binds first. Use (*p)++ to move the pointer stored by the caller.",
+    "tags": ["c", "debug"],
+    "status": "published",
+    "code": {
+      "language": "c",
+      "source": "#include <stdio.h>\nvoid step(int **p) {\n *p++;\n}\nint main(void) {\n int a[] = {3,7};\n int *p = a;\n step(&p);\n printf(\"%d\", *p);\n return 0;\n}"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Check postfix operator precedence."
+  },
+  {
+    "id": "l3-debug-js-12",
+    "level": 3,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return a fresh array copy to each cache reader. Which line needs fixing?",
+    "explanation": "Spread the cached array into a new array before returning to isolate callers.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const cache = new Map();\ncache.set(\"x\", [3,4]);\nfunction read(k){\n return cache.get(k);\n}\nread(\"x\").pop();\nconsole.log(read(\"x\"));"
+    },
+    "answer": {
+      "line": 4
+    },
+    "hint": "Find where shared state escapes the cache."
+  },
+  {
+    "id": "l3-case-inventory",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which design protects the last seat?",
+    "options": [
+      "Read the count twice before writing",
+      "Use a lock local to each instance",
+      "Delay the second request by a random amount",
+      "Conditionally decrement positive stock and insert the reservation only on success in one transaction"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "A conditional update serializes competing writes to the row and the transaction keeps the reservation consistent.",
+    "tags": ["inventory"],
+    "status": "published",
+    "scenario": "A ticket system has exactly one seat left for a performance. Two independent workers read the available count at nearly the same moment. Both see one and both confirm a reservation before writing the updated count. The business needs to guarantee that only one buyer can receive the remaining seat, even when several application instances are running. The inventory and reservation records share a relational database. Payments are handled later, and the reservation endpoint can return a sold out message immediately.",
+    "hint": "Make the stock check part of the write."
+  },
+  {
+    "id": "l3-case-outbox",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which design removes the gap?",
+    "options": [
+      "Publish before checking the order",
+      "Keep pending events only in process memory",
+      "Send once from the browser",
+      "Store an outbox row with the order and use a retrying publisher"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "A durable outbox commits the intent to publish alongside the order and permits safe retries.",
+    "tags": ["outbox"],
+    "status": "published",
+    "scenario": "An order service commits a purchase to a relational database and then publishes an event to a message broker so the warehouse can prepare the parcel. Occasionally the process stops after the database commit but before publishing. The warehouse never hears about that order. The broker and database cannot participate in a shared transaction. The warehouse already handles duplicate event IDs safely. Operators want every committed order to be announced eventually, even after a process restart, without keeping a database transaction open during network calls.",
+    "hint": "Persist the intention to send."
+  },
+  {
+    "id": "l3-case-cache",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "How should refreshes be coordinated?",
+    "options": [
+      "Shorten the lifetime to one second",
+      "Force every viewer to refresh the cache",
+      "Use a shared expiring refresh lease and serve the previous value while refreshing",
+      "Retry every query immediately"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A lease limits concurrent refreshes and its expiry allows another worker to recover after a failure.",
+    "tags": ["cache"],
+    "status": "published",
+    "scenario": "A public scoreboard is cached for one minute. Thousands of viewers load it during a live competition. Every time the cached value expires, many requests simultaneously run the same expensive aggregate query before the first refreshed value can be stored. The database becomes overloaded for several seconds. The scoreboard runs across multiple application instances, and showing a slightly stale value during a refresh is acceptable. The operators need a solution that also recovers if the process performing the refresh stops unexpectedly.",
+    "hint": "Allow only one refresh owner across instances."
+  },
+  {
+    "id": "l3-case-replica",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which policy provides read-your-writes for the editor?",
+    "options": [
+      "Choose a random replica after every write",
+      "Use a replica caught up to the write position or fall back to the primary",
+      "Wait a fixed ten milliseconds",
+      "Cache the old record for longer"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Checking the replay position ensures the selected replica has applied the edit.",
+    "tags": ["replica"],
+    "status": "published",
+    "scenario": "A profile service routes updates to a primary database and most reads to asynchronous replicas. Immediately after saving a display name, some users see their previous name on the next screen. A few seconds later the new name appears. The product requires a user to see their own successful edits immediately. Other users may still see slightly older data. The team wants to retain replica capacity for normal reads and avoid waiting for every replica to catch up before acknowledging an edit.",
+    "hint": "Compare the replica position with the write."
+  },
+  {
+    "id": "l3-case-ranking",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "How should the ingestion process retain candidates?",
+    "options": [
+      "Maintain a bounded min heap and replace its root when a larger value arrives",
+      "Keep a sorted copy of every measurement",
+      "Keep only the latest hundred values",
+      "Store only distinct measurements in a set"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The minimum retained value is the cutoff and heap replacement takes logarithmic time.",
+    "tags": ["ranking"],
+    "status": "published",
+    "scenario": "A telemetry system receives millions of numeric measurements per hour and must display the largest one hundred values seen since midnight. Measurements arrive in arbitrary order, duplicates count separately and the raw stream cannot be replayed. The dashboard can sort the retained values when it refreshes, but the ingestion process must use memory proportional only to the requested result size. The engineers also want updates to take at most logarithmic time in that size once the retained collection is full.",
+    "hint": "What is the threshold for replacing a candidate?"
+  },
+  {
+    "id": "l3-case-locks",
+    "level": 3,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which change prevents this cycle?",
+    "options": [
+      "Increase the lock timeout",
+      "Always lock the destination first instead",
+      "Use one global lock for every account",
+      "Lock both rows in increasing account ID order for every transfer"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Ordering acquisition consistently removes the circular wait while preserving concurrency for disjoint pairs.",
+    "tags": ["locks"],
+    "status": "published",
+    "scenario": "A banking simulation moves points between two accounts in a single transaction. Each worker locks the source account and then the destination account before changing either balance. When two workers transfer points in opposite directions, each sometimes holds a lock needed by the other. The database detects a deadlock and aborts one transaction. The team wants to remove this particular cycle while keeping unrelated pairs of accounts free to transfer at the same time. Each account has a unique immutable numeric identifier.",
+    "hint": "Eliminate cycles without locking unrelated rows."
+  }
+]

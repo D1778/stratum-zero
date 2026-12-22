@@ -1,0 +1,1033 @@
+[
+  {
+    "id": "l1-mcq-http-missing",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which HTTP status means the requested page was not found?",
+    "options": ["200", "404", "301", "500"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "404 means the server could not find a matching resource.",
+    "tags": ["http-missing"],
+    "status": "published",
+    "hint": "Look in the 4xx client errors."
+  },
+  {
+    "id": "l1-mcq-git-history",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which command lists previous Git commits?",
+    "options": ["git log", "git add", "git init", "git status"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The log walks commit history, starting at the current tip.",
+    "tags": ["git-history"],
+    "status": "published",
+    "hint": "Think of a record of past changes."
+  },
+  {
+    "id": "l1-mcq-link",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which HTML element creates a hyperlink with an href attribute?",
+    "options": ["<p>", "<linkset>", "<nav>", "<a>"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "An anchor connects clickable content to a destination.",
+    "tags": ["link"],
+    "status": "published",
+    "hint": "Its name is short for anchor."
+  },
+  {
+    "id": "l1-mcq-css-ink",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which CSS property sets text colour?",
+    "options": ["background", "font-style", "color", "border-color"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The color property controls the foreground of an element.",
+    "tags": ["css-ink"],
+    "status": "published",
+    "hint": "The foreground is the opposite of the background."
+  },
+  {
+    "id": "l1-mcq-database",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which SQL keyword reads rows from a table?",
+    "options": ["UPDATE", "SELECT", "DELETE", "INSERT"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "SELECT describes the columns or expressions to return.",
+    "tags": ["database"],
+    "status": "published",
+    "hint": "Think of choosing fields."
+  },
+  {
+    "id": "l1-mcq-dns",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which service resolves a domain name to an IP address?",
+    "options": ["FTP", "DNS", "SMTP", "SSH"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A DNS resolver looks up records associated with the name.",
+    "tags": ["dns"],
+    "status": "published",
+    "hint": "Look for the domain naming system."
+  },
+  {
+    "id": "l1-mcq-ram",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which component normally loses its working data when power goes off?",
+    "options": ["RAM", "SSD", "DVD", "Flash drive"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Ordinary system RAM is volatile working storage.",
+    "tags": ["ram"],
+    "status": "published",
+    "hint": "Working memory is temporary."
+  },
+  {
+    "id": "l1-mcq-image",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which common web image format describes shapes using XML?",
+    "options": ["JPEG", "PNG", "GIF", "SVG"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "SVG stores drawing instructions that can scale to different sizes.",
+    "tags": ["image"],
+    "status": "published",
+    "hint": "Think of scalable vectors."
+  },
+  {
+    "id": "l1-mcq-git-copy",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which command makes a local copy of a remote repository?",
+    "options": ["git status", "git diff", "git clone", "git branch"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Cloning retrieves repository history and normally checks out a working copy.",
+    "tags": ["git-copy"],
+    "status": "published",
+    "hint": "You want a full local copy."
+  },
+  {
+    "id": "l1-mcq-json",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which is valid JSON for a single field named age?",
+    "options": ["{age:20}", "{\"age\":20}", "{'age':20}", "[age=20]"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "JSON object keys require double quotes.",
+    "tags": ["json"],
+    "status": "published",
+    "hint": "Check the quotes around the key."
+  },
+  {
+    "id": "l1-mcq-browser",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which browser tool displays messages from console.log?",
+    "options": ["Bookmarks", "Console", "Downloads", "History"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The developer console collects messages from running scripts.",
+    "tags": ["browser"],
+    "status": "published",
+    "hint": "Scripts write messages here."
+  },
+  {
+    "id": "l1-mcq-https",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which URL scheme uses TLS to secure web traffic?",
+    "options": ["https", "http", "ftp", "file"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "HTTPS protects data in transit between the browser and the web endpoint.",
+    "tags": ["https"],
+    "status": "published",
+    "hint": "Look for the secure variant."
+  },
+  {
+    "id": "l1-mcq-cli",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which POSIX command shows the working directory path?",
+    "options": ["ls", "cd", "cat", "pwd"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "pwd prints the current directory.",
+    "tags": ["cli"],
+    "status": "published",
+    "hint": "Its initials mean print working directory."
+  },
+  {
+    "id": "l1-mcq-style",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which HTML tag embeds a stylesheet directly in a page?",
+    "options": ["<script>", "<css>", "<style>", "<headings>"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A style element contains CSS rules.",
+    "tags": ["style"],
+    "status": "published",
+    "hint": "The tag is named for presentation."
+  },
+  {
+    "id": "l1-mcq-input",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which HTML input type gives an independent on or off toggle?",
+    "options": ["radio group", "checkbox", "text", "range"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Checkboxes can be checked independently.",
+    "tags": ["input"],
+    "status": "published",
+    "hint": "Each item must be selectable independently."
+  },
+  {
+    "id": "l1-mcq-python",
+    "level": 1,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which Python built-in returns the length of a list?",
+    "options": ["sum", "len", "max", "type"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "len counts the items without summing their values.",
+    "tags": ["python"],
+    "status": "published",
+    "hint": "Think of length."
+  },
+  {
+    "id": "l1-mcq-boolean",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which type represents true and false?",
+    "options": ["Boolean", "Integer", "String", "Array"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "A Boolean holds one of two truth values.",
+    "tags": ["boolean"],
+    "status": "published",
+    "hint": "There are only two truth values."
+  },
+  {
+    "id": "l1-mcq-loop",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which statement immediately exits the nearest Python loop?",
+    "options": ["continue", "pass", "import", "break"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "break exits the loop while continue skips only the current iteration.",
+    "tags": ["loop"],
+    "status": "published",
+    "hint": "The loop should end immediately."
+  },
+  {
+    "id": "l1-mcq-stack",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which item leaves a stack first?",
+    "options": ["First added", "Smallest", "Last added", "Largest"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A stack removes entries in last-in, first-out order.",
+    "tags": ["stack"],
+    "status": "published",
+    "hint": "Imagine a pile of plates."
+  },
+  {
+    "id": "l1-mcq-index",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which index reads the first element of a JavaScript array?",
+    "options": ["1", "0", "2", "-1"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Array indices count from zero.",
+    "tags": ["index"],
+    "status": "published",
+    "hint": "Count positions from zero."
+  },
+  {
+    "id": "l1-mcq-condition",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which Boolean operator requires both conditions to be true?",
+    "options": ["OR", "AND", "NOT", "XOR"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A conjunction becomes false if either input is false.",
+    "tags": ["condition"],
+    "status": "published",
+    "hint": "One false input must make the result false."
+  },
+  {
+    "id": "l1-mcq-integer",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which Python literal is an integer?",
+    "options": ["42", "42.0", "\"42\"", "[42]"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "A whole number without quotes or a decimal point is an integer here.",
+    "tags": ["integer"],
+    "status": "published",
+    "hint": "Look for a whole number without quotes."
+  },
+  {
+    "id": "l1-mcq-primary",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which database constraint uniquely identifies every row and disallows nulls?",
+    "options": ["DEFAULT", "CHECK (true)", "FOREIGN KEY", "PRIMARY KEY"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Primary key values distinguish rows and cannot be null.",
+    "tags": ["primary"],
+    "status": "published",
+    "hint": "One key represents the identity of a row."
+  },
+  {
+    "id": "l1-mcq-filter",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which SQL clause filters rows before grouping?",
+    "options": ["ORDER BY", "LIMIT", "WHERE", "SELECT"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "WHERE decides which rows enter the grouping step.",
+    "tags": ["filter"],
+    "status": "published",
+    "hint": "This condition applies to individual records."
+  },
+  {
+    "id": "l1-mcq-function",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What does a return statement usually do inside a function?",
+    "options": [
+      "Starts a loop",
+      "Ends the call and sends a result back",
+      "Prints every variable",
+      "Deletes the function"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A return transfers control and a result to the caller.",
+    "tags": ["function"],
+    "status": "published",
+    "hint": "A caller may use the value in an expression."
+  },
+  {
+    "id": "l1-mcq-alt",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What should alt text convey for an informative image?",
+    "options": ["Its file size", "Its relevant meaning", "Its pixel count", "Its upload time"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A text alternative communicates the important information to people who cannot see the image.",
+    "tags": ["alt"],
+    "status": "published",
+    "hint": "Think about what a screen reader needs."
+  },
+  {
+    "id": "l1-mcq-binary",
+    "level": 1,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What is binary 101 in decimal?",
+    "options": ["5", "3", "6", "7"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The place values are four, two and one, so the set bits contribute four plus one.",
+    "tags": ["binary"],
+    "status": "published",
+    "hint": "Use powers of two."
+  },
+  {
+    "id": "l1-mcq-node",
+    "level": 1,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which JavaScript engine powered the Node.js 24 release?",
+    "options": ["SpiderMonkey", "JavaScriptCore", "Chakra", "V8"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Node 24 shipped with the V8 engine also used by Chromium. (Owner: verify before publishing)",
+    "tags": ["node"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Think of the engine in Chromium."
+  },
+  {
+    "id": "l1-mcq-python-release",
+    "level": 1,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which language released version 3.14 with new interactive shell syntax highlighting?",
+    "options": ["Java", "Rust", "Python", "Go"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Python 3.14 improved how its interactive shell displays code. (Owner: verify before publishing)",
+    "tags": ["python-release"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Think of a language named after a comedy group."
+  },
+  {
+    "id": "l1-mcq-pg",
+    "level": 1,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which kind of software gained virtual generated columns in the PostgreSQL 18 release?",
+    "options": ["Web browser", "Database server", "Code editor", "Operating system"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "PostgreSQL is a relational database system that supports computed columns. (Owner: verify before publishing)",
+    "tags": ["pg"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Look for a tool that manages tables."
+  },
+  {
+    "id": "l1-output-js-1",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["14", "10", "12", "18"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Multiplication happens before addition.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "console.log(4 + 3 * 2)"
+    },
+    "hint": "Apply operator precedence."
+  },
+  {
+    "id": "l1-output-py-2",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["gogo", "go2", "go go", "2go"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Multiplying a string repeats its contents without a separator.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(\"go\" * 2)"
+    },
+    "hint": "The multiplier repeats a sequence."
+  },
+  {
+    "id": "l1-output-js-3",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["4", "9", "1", "8"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Index one refers to the second item.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const ids = [4, 8, 9];\nconsole.log(ids[1])"
+    },
+    "hint": "The first index is zero."
+  },
+  {
+    "id": "l1-output-py-4",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["3", "5", "2", "12"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Modulo gives the remainder after three complete groups of five.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(17 % 5)"
+    },
+    "hint": "Find what remains after division."
+  },
+  {
+    "id": "l1-output-js-5",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["9", "72", "14", "27"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A string operand makes this addition concatenate text.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "console.log(\"7\" + 2)"
+    },
+    "hint": "Check the type on the left."
+  },
+  {
+    "id": "l1-output-py-6",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2", "3", "4", "6"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The range includes two, four and six but stops before eight.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(len(range(2, 8, 2)))"
+    },
+    "hint": "The stop value is excluded."
+  },
+  {
+    "id": "l1-output-js-7",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["8", "6", "4", "16"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The loop doubles one three times.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let n = 1;\nfor (let i = 0; i < 3; i++) n *= 2;\nconsole.log(n)"
+    },
+    "hint": "Count the doublings."
+  },
+  {
+    "id": "l1-output-py-8",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["port", "orta", "por", "ort"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The slice starts at index one and stops before index four.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(\"portal\"[1:4])"
+    },
+    "hint": "The end index is exclusive."
+  },
+  {
+    "id": "l1-output-js-9",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["true", "5", "false", "undefined"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Strict equality distinguishes numbers from strings.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "console.log(5 === \"5\")"
+    },
+    "hint": "Check whether the types match."
+  },
+  {
+    "id": "l1-output-py-10",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["8", "5", "3", "11"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The true condition subtracts three once.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "n = 8\nif n > 5:\n    n -= 3\nprint(n)"
+    },
+    "hint": "Test the condition before subtracting."
+  },
+  {
+    "id": "l1-output-js-11",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["7", "2", "1", "[1,7]"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Push returns the new array length.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let a = [1];\nconsole.log(a.push(7))"
+    },
+    "hint": "Distinguish the returned value from the new item."
+  },
+  {
+    "id": "l1-output-py-12",
+    "level": 1,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["4", "4.75", "3", "5"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Floor division rounds the quotient down.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(19 // 4)"
+    },
+    "hint": "Only complete groups count."
+  },
+  {
+    "id": "l1-debug-py-1",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Print the first colour. Which line needs fixing?",
+    "explanation": "The first element has index zero.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "names = [\"red\", \"blue\"]\nprint(names[1])"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Count from zero."
+  },
+  {
+    "id": "l1-debug-js-2",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Add both prices as numbers. Which line needs fixing?",
+    "explanation": "Convert a with Number before adding to avoid concatenation.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const a = \"4\";\nconst b = 3;\nconst total = a + b;\nconsole.log(total);"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "One operand is text."
+  },
+  {
+    "id": "l1-debug-py-3",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Print every number from 1 through 5. Which line needs fixing?",
+    "explanation": "Use six as the exclusive stop.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "for i in range(1, 5):\n    print(i)"
+    },
+    "answer": {
+      "line": 1
+    },
+    "hint": "Check the exclusive endpoint."
+  },
+  {
+    "id": "l1-debug-js-4",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Count ages 18 and above. Which line needs fixing?",
+    "explanation": "The inclusive test needs greater than or equal to eighteen.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const ages=[17,18,19];\nlet n=0;\nfor(const a of ages){\n if(a>18) n++;\n}\nconsole.log(n);"
+    },
+    "answer": {
+      "line": 4
+    },
+    "hint": "Test someone exactly 18."
+  },
+  {
+    "id": "l1-debug-py-5",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Print the area of this rectangle. Which line needs fixing?",
+    "explanation": "Area is width multiplied by height.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "w, h = 3, 4\narea = w + h\nprint(area)"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Think about square units."
+  },
+  {
+    "id": "l1-debug-js-6",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Print the last score. Which line needs fixing?",
+    "explanation": "Subtract one from the length to obtain the final index.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const scores=[7,9];\nconst i=scores.length;\nconsole.log(scores[i]);"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Compare the length with the maximum index."
+  },
+  {
+    "id": "l1-debug-py-7",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Collect only even numbers. Which line needs fixing?",
+    "explanation": "Even integers leave a remainder of zero.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "evens = []\nfor n in range(6):\n    if n % 2 == 1:\n        evens.append(n)\nprint(evens)"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Check what the remainder represents."
+  },
+  {
+    "id": "l1-debug-js-8",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Count down from three to one. Which line needs fixing?",
+    "explanation": "The loop should continue while the number is positive.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "let n=3;\nwhile(n<0){\n console.log(n);\n n--;\n}"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Test the condition before the first iteration."
+  },
+  {
+    "id": "l1-debug-py-9",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return twice the input from double. Which line needs fixing?",
+    "explanation": "Return the computed result instead of the original argument.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def double(x):\n    result = x * 2\n    return x\nprint(double(4))"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Compare the value computed with the one returned."
+  },
+  {
+    "id": "l1-debug-sql-10",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return the cheapest item first. Which line needs fixing?",
+    "explanation": "Use ascending order for the lowest price first.",
+    "tags": ["sql", "debug"],
+    "status": "published",
+    "code": {
+      "language": "sql",
+      "source": "WITH items(price) AS (VALUES (8),(3))\nSELECT price FROM items\nORDER BY price DESC;"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Check the sort direction."
+  },
+  {
+    "id": "l1-debug-js-11",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Calculate the product of all factors. Which line needs fixing?",
+    "explanation": "One is the neutral starting value for multiplication.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const factors = [2,3,4];\nlet product = 0;\nfor(const x of factors) product *= x;\nconsole.log(product);"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Which starting number leaves a product unchanged?"
+  },
+  {
+    "id": "l1-debug-py-12",
+    "level": 1,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Store the uppercase greeting in message. Which line needs fixing?",
+    "explanation": "Assign the returned string because Python strings are immutable.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "message = \"hello\"\nmessage.upper()\nprint(message)"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Strings are immutable."
+  },
+  {
+    "id": "l1-case-alt",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "How should the club share the details?",
+    "options": [
+      "Increase the image resolution",
+      "Put the details in page text and give the poster suitable alt text",
+      "Rename the file poster-final",
+      "Set a background colour"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Real text works without images and can be read by assistive technology.",
+    "tags": ["alt"],
+    "status": "published",
+    "scenario": "A college club posts a poster for its annual coding contest. The poster lists the registration deadline, venue and start time. The rest of the page has a heading and a button that says Register. A student using a screen reader hears only the image file name and cannot decide whether the contest fits her timetable. The club wants to keep the artwork and make the details easy to find on a small phone, even when images fail to load.",
+    "hint": "Consider what remains without images."
+  },
+  {
+    "id": "l1-case-git",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Where should they put the experimental timer?",
+    "options": [
+      "Commit it directly to main",
+      "Push it to a separate feature branch",
+      "Replace main with the timer folder",
+      "Leave it only on a laptop"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A separate branch keeps the experiment backed up while preserving a stable main branch.",
+    "tags": ["git"],
+    "status": "published",
+    "scenario": "Two final year classmates are working on the same quiz website. One has finished the scoreboard and the other is experimenting with a new timer. The timer sometimes freezes the browser. Their teacher needs a working demonstration from the main branch tomorrow morning. Both classmates want their changes backed up on the shared Git server tonight, and they want to review the timer separately before anyone adds it to the working version of the project. They have access to create branches.",
+    "hint": "Separate work that is ready from work in progress."
+  },
+  {
+    "id": "l1-case-sql",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which clauses complete the query?",
+    "options": [
+      "WHERE returned = false ORDER BY due_date ASC",
+      "WHERE returned = true ORDER BY due_date ASC",
+      "ORDER BY due_date DESC",
+      "GROUP BY title"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Filtering first keeps outstanding loans and ascending order puts the earliest date first.",
+    "tags": ["sql"],
+    "status": "published",
+    "scenario": "A library stores every loan in one table with columns for title, student, due date and returned status. The librarian wants a list of titles that have not yet been returned. Several students borrowed different copies of the same title. The report must show each outstanding loan separately and list the earliest due dates first. The librarian cannot change any records while preparing the report. A developer has already written the SELECT clause for the required title and date columns.",
+    "hint": "Filter before sorting."
+  },
+  {
+    "id": "l1-case-layout",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which change best addresses the layout problem?",
+    "options": [
+      "Make the gallery wider",
+      "Hide all overflow without resizing cards",
+      "Shrink captions to six pixels",
+      "Use a fluid grid with columns that wrap"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Flexible columns adapt to the space available while keeping content readable.",
+    "tags": ["layout"],
+    "status": "published",
+    "scenario": "A student has built a gallery for a photography club. Each photo is displayed inside a card with a caption. The cards look fine on a large monitor, but the entire page scrolls sideways on a phone because the gallery is fixed at twelve hundred pixels wide. The club wants the same images and captions on every device. The number of cards in each row can change, and visitors should be able to read captions without pinching the screen to zoom.",
+    "hint": "Let the available space determine the columns."
+  },
+  {
+    "id": "l1-case-form",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Where should the age rule be checked?",
+    "options": [
+      "Only in CSS",
+      "Only in browser JavaScript",
+      "On the server and in the browser",
+      "Only on the confirmation page"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The server enforces the rule for every client while the browser provides quick feedback.",
+    "tags": ["form"],
+    "status": "published",
+    "scenario": "A sports club accepts registrations through a web form. The age field is marked as required and the browser normally blocks empty submissions. During testing, a volunteer sends a request from a different client without that field and the database accepts the registration. The club needs an age for every participant before it can assign teams. The developer wants immediate feedback for regular visitors while ensuring that the rule also applies to anyone using a different client to submit the form.",
+    "hint": "A request may bypass the form."
+  },
+  {
+    "id": "l1-case-queue",
+    "level": 1,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which structure should hold the waiting jobs?",
+    "options": [
+      "A last-in, first-out stack",
+      "A first-in, first-out queue",
+      "A set of titles",
+      "A heap ordered by file size"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A queue serves jobs in arrival order and puts new ones at the back.",
+    "tags": ["queue"],
+    "status": "published",
+    "scenario": "A busy campus printing desk receives jobs from a shared web page. Every job has the same priority and the printer can handle only one document at a time. New jobs sometimes arrive while the current document is printing. Students complain that recent uploads finish before files submitted earlier. The operator wants a simple rule that treats everyone equally and lets a student know how many jobs are ahead of theirs. Cancelled jobs are already removed by a separate service.",
+    "hint": "Preserve arrival order."
+  }
+]

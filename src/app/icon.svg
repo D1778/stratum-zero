@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <g stroke="#00E0B8" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
-    <path d="m20 2.5 16 8.6-16 8.6L4 11.1Z" fill="#00E0B8"/>
-    <path d="m4 19.5 16 8.6 16-8.6M4 28l16 8.6L36 28"/>
-  </g>
-  <path d="m20 7.1 7.5 4-7.5 4-7.5-4Z" fill="#050607"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Stratum Zero</title>
+  <defs>
+    <linearGradient id="ice" x1="8" y1="8" x2="50" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5FFF1"/><stop offset=".44" stop-color="#00E0B8"/><stop offset="1" stop-color="#0096FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ice)" fill-rule="evenodd" d="M28 3q4-2.3 8 0l18 10.4q4 2.3 4 7v23.2q0 4.7-4 7L36 61q-4 2.3-8 0L10 50.6q-4-2.3-4-7V20.4q0-4.7 4-7ZM32 12 15 22v20l17 10 17-10V22Z"/>
+  <path fill="#0096FF" d="m32 52 17-10 9 2q0 4-4 6.6L36 61q-2 1.15-4 1.15Z"/>
+  <path fill="#00E0B8" d="m15 22-9-2q0-4 4-6.6L28 3q2-1.15 4-1.15V12Z"/>
+  <path fill="url(#ice)" d="M20 24.5 32 18l12 6.5v3L30 36h14v3.5L32 46l-12-6.5v-3L34 28H20Z"/>
 </svg>

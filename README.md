@@ -4,7 +4,7 @@ A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neo
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Phase 2
+## Run Phase 3
 
 Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --frozen-lockfile`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
@@ -21,16 +21,25 @@ On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
 
 ```sh
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
 Open [localhost:3000](http://localhost:3000). Choose a level and register or sign in.
 The level is saved to your profile when you authenticate. From the play preview, you can change level or sign out.
-Questions, admin editing and the playable sprint come in later phases.
+The play screen is still a preview. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+
+## Question bank
+
+Filter by level, type, category or status. Search also matches code, tags and IDs. Select a question to see the correct response and explanation. Use Edit to update its fields and answer. Review the nine current-affairs drafts against the [Node.js 24](https://nodejs.org/en/blog/release/v24.0.0), [Python 3.14](https://www.python.org/downloads/release/python-3140/) and [PostgreSQL 18](https://www.postgresql.org/about/press/presskit18/) release notes. Remove the review note, confirm dates, and publish only after verification.
+
+Use **Import JSON** with a question array like [level 1](content/questions/level-1.json). Expand each changed ID to inspect old and new fields before applying. Missing IDs are left untouched. For current affairs the expiry defaults to 180 days after the reference date. The server rejects a stale comparison.
+
+Each level has 27 published multiple-choice questions, 12 output predictions, 12 debugging tasks, six case studies and three draft multiple-choice questions. The seed command also installs six special badges. It updates matching IDs from disk, so avoid rerunning it over edits you want to keep.
 
 ## Database
 
-The Drizzle migrations in `drizzle/` are versioned. Use `pnpm db:generate` after schema edits, review the SQL, then run `pnpm db:migrate`. The migration runner respects explicitly supplied environment variables. Keep development and production databases separate. Use a direct URL for migrations and a pooled URL for the deployed app. The schema is ready for the Phase 3 seed data.
+The Drizzle migrations in `drizzle/` are versioned. Use `pnpm db:generate` after schema edits, review the SQL, then run `pnpm db:migrate`. The migration runner respects explicitly supplied environment variables. Keep development and production databases separate. Use a direct URL for migrations and a pooled URL for the deployed app.
 
 ## Verify
 

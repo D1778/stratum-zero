@@ -37,7 +37,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <header className="site-header">
           <div className="header-inner">
             <Link href="/" className="brand" aria-label="Stratum Zero home">
-              <Image src="/icon.svg" alt="" width={36} height={36} unoptimized />
+              <Image
+                src="/icon.svg"
+                alt=""
+                width={36}
+                height={36}
+                loading="eager"
+                unoptimized
+              />
               Stratum Zero
             </Link>
             <HowToPlay />

@@ -1,0 +1,532 @@
+.bank {
+  width: min(1180px, 90%);
+  margin: 24px auto 80px;
+  font-size: 14px;
+}
+.bank-back,
+.bank-title,
+.bank nav,
+.bank nav button,
+.bank-tools,
+.bank-search,
+.bank footer,
+.toolset,
+.toolset button,
+.kind,
+.row-title,
+.dialog-head,
+.dialog-head button,
+.bank-actions,
+.upload,
+.opt,
+.options div,
+.snippet pre span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bank-back {
+  width: fit-content;
+  min-height: 44px;
+  color: var(--text-muted);
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.bank-title,
+.bank footer,
+.dialog-head {
+  justify-content: space-between;
+}
+.eyebrow,
+.bank th,
+.snippet small {
+  color: var(--portal-cyan);
+  font: 500 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.bank h1 {
+  font-weight: 700;
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: -0.055em;
+}
+.bank nav {
+  gap: 26px;
+  border-bottom: 1px solid var(--border);
+  margin: 18px 0 22px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.bank nav button {
+  border-bottom: 2px solid transparent;
+  gap: 8px;
+  white-space: nowrap;
+  min-height: 52px;
+  color: #a5b2bf;
+  font-weight: 500;
+}
+.bank nav span {
+  background: #182128;
+  font: 12px var(--font-mono);
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+.bank nav [aria-pressed="true"] {
+  color: var(--portal-cyan);
+  border-color: currentColor;
+}
+.bank nav [aria-pressed="true"] span,
+.kind,
+.upload {
+  background: #00e0b813;
+}
+.bank-tools {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) repeat(3, minmax(150px, auto));
+}
+.bank select,
+.bank-search,
+.editor :is(input, textarea) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid #29333b;
+  border-radius: 10px;
+  color: var(--text);
+  width: 100%;
+}
+.bank-search {
+  color: #98a8b8;
+}
+.bank-search input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  outline: none;
+}
+.bank-search:focus-within {
+  border-color: var(--portal-cyan);
+}
+.bank-list,
+.bank dialog {
+  border: 1px solid #242d35;
+  border-radius: 14px;
+  background: #0c1014;
+  color: #cad4de;
+}
+.bank table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+.bank th {
+  background: #11171d;
+  color: #a2afbb;
+  font-size: 11px;
+  padding: 15px 12px;
+}
+.bank th:first-child {
+  width: 47%;
+  border-top-left-radius: 14px;
+}
+.bank th:last-child {
+  border-top-right-radius: 14px;
+  width: 118px;
+}
+.bank td {
+  border-block: 1px solid var(--border);
+  padding: 11px 12px;
+  overflow-wrap: anywhere;
+}
+.bank :is(th, td):first-child {
+  padding-left: 22px;
+}
+.bank tr:hover {
+  background: #ffffff03;
+}
+.row-title {
+  text-align: left;
+  max-width: 100%;
+  min-height: 44px;
+}
+.row-title span:last-child {
+  min-width: 0;
+}
+.row-title strong {
+  display: block;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row-title:hover strong,
+.bank-back:hover,
+.empty button,
+.toolset button:hover,
+.dialog-head button:hover,
+.bank-actions button:hover:not(.primary) {
+  color: var(--portal-cyan);
+}
+.bank small {
+  display: block;
+  color: #99a8b7;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.kind {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.k1 {
+  color: var(--portal-cyan);
+}
+.k2 {
+  color: #5bbaff;
+}
+.k3 {
+  color: #c3a4ff;
+}
+.kind.k2 {
+  background: #0096ff14;
+}
+.kind.k3 {
+  background: #b490ff14;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #ffffff0a;
+}
+.state:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.published {
+  color: #61e6a2;
+  background: #2bd67b10;
+}
+.draft {
+  color: #ffc154;
+  background: #ffb02012;
+}
+.toolset {
+  gap: 0;
+}
+.toolset button,
+.dialog-head button {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #aab7c4;
+}
+.bank button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.bank footer {
+  padding: 10px 16px 10px 22px;
+  font-size: 13px;
+  color: #aab7c4;
+}
+.empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+.saved:not(:empty) {
+  color: var(--success);
+  margin-bottom: 16px;
+}
+body:has(.bank dialog[open]) {
+  overflow: hidden;
+}
+.bank dialog {
+  width: min(780px, 94%);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0 28px 28px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.bank dialog::backdrop {
+  background: #020507d9;
+  backdrop-filter: blur(6px);
+}
+.dialog-head {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
+  position: sticky;
+  top: 0;
+  background: #0c1014;
+  z-index: 1;
+}
+.dialog-head h2,
+.question-card h3 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text);
+}
+.bank dialog [role="alert"] {
+  white-space: pre-wrap;
+  color: #ff8793;
+  padding-bottom: 16px;
+}
+.question-card h3 {
+  margin: 16px 0;
+}
+.question-card p,
+.feedback,
+.importer p {
+  line-height: 1.7;
+  font-size: 16px;
+}
+.question-card .options,
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.options div,
+.snippet,
+.feedback,
+.importer details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface-2);
+}
+.options div {
+  white-space: pre-wrap;
+  min-height: 58px;
+}
+.options b,
+.snippet pre b {
+  font: 14px var(--font-mono);
+  color: var(--text-muted);
+}
+.question-card .right {
+  color: #60efa6;
+  background: #2bd67b12;
+  border-color: #2bd67b8a;
+}
+.right svg {
+  margin-left: auto;
+  flex: none;
+}
+.snippet,
+.source,
+.importer pre {
+  font: 14px var(--font-mono);
+  margin: 14px 0;
+  background: #070a0d;
+}
+.snippet pre {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.snippet pre span {
+  min-width: max-content;
+  min-height: 36px;
+  padding: 0 8px;
+}
+.snippet pre b {
+  width: 24px;
+}
+.feedback h3,
+.importer h3 {
+  font-weight: 700;
+  color: var(--text);
+}
+.feedback p,
+.bank dialog > p {
+  margin-top: 8px;
+  color: #aab7c4;
+  font-size: 14px;
+}
+.bank-actions {
+  margin-top: 22px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.bank-actions button:not(.primary) {
+  border: 1px solid #29333b;
+}
+.editor,
+.editor label,
+.importer {
+  display: grid;
+  gap: 16px;
+}
+.editor label {
+  gap: 6px;
+  min-width: 0;
+}
+.editor .split {
+  margin: 0;
+}
+.editor textarea {
+  resize: vertical;
+}
+.editor input[type="radio"] {
+  width: 24px;
+  flex: none;
+  accent-color: var(--portal-cyan);
+  cursor: pointer;
+}
+.opt {
+  margin: 8px 0;
+}
+.upload {
+  position: relative;
+  justify-content: center;
+  flex-direction: column;
+  border: 1px dashed #00e0b888;
+  border-radius: 12px;
+  padding: 22px;
+  color: var(--portal-cyan);
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 2px solid var(--portal-cyan);
+}
+.importer summary {
+  cursor: pointer;
+}
+.importer details section {
+  margin-top: 16px;
+}
+.importer pre {
+  padding: 10px;
+  white-space: pre-wrap;
+  color: #ff9fa7;
+}
+.importer pre:last-child {
+  color: #70edaf;
+}
+@media (max-width: 1023px) {
+  .bank-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bank-search {
+    grid-column: 1/-1;
+  }
+  .bank th:first-child {
+    width: 36%;
+  }
+  .bank .options {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .bank {
+    margin-top: 12px;
+    width: 92%;
+  }
+  .bank-title {
+    align-items: start;
+    flex-direction: column;
+  }
+  .bank-title .button {
+    min-height: 44px;
+  }
+  .bank nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    margin: 12px 0 16px;
+  }
+  .bank nav button {
+    justify-content: space-between;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .bank-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bank-tools select:last-child {
+    grid-column: 1/-1;
+  }
+  .bank table,
+  .bank tbody,
+  .bank td {
+    display: block;
+  }
+  .bank thead {
+    display: none;
+  }
+  .bank tbody tr {
+    display: flex;
+    position: relative;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bank tbody tr td,
+  .bank tbody tr td:first-child {
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+  .bank tbody tr td:first-child {
+    width: 100%;
+    font-size: 14px;
+  }
+  .bank td small {
+    display: inline;
+  }
+  .row-title strong {
+    white-space: normal;
+  }
+  .row-title {
+    align-items: start;
+  }
+  .bank td:last-child {
+    margin-left: auto;
+  }
+  .bank footer {
+    font-size: 12px;
+    padding: 8px;
+    gap: 0;
+  }
+  .bank dialog {
+    padding: 0 16px 22px;
+  }
+  .bank-actions {
+    gap: 6px;
+  }
+  .bank-actions button {
+    padding-inline: 12px;
+  }
+  .snippet {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .bank .split {
+    grid-template-columns: 1fr;
+  }
+}

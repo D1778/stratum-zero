@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
-    "db:seed": "node scripts/database-pending.mjs"
+    "db:seed": "node --conditions=react-server --import tsx scripts/seed.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21 · Phase 3
+
+- Added typed question validation, weighted selection, saved option ordering and answer checks.
+- Seeded 180 questions across three levels, including nine owner-review drafts, and six badges.
+- Built the verified-admin question bank with search, filters, player previews, editing, status changes and JSON comparisons before import.
+- Replaced the stacked logo with a faceted hexagonal zero and a cut-out Z in the header and favicon.
+
 ## 2026-12-21 · Phase 2
 
 - Added all eleven authentication and game tables with Drizzle migrations on Neon PostgreSQL.
