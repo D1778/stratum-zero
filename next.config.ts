@@ -1,6 +1,23 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  poweredByHeader: false,
+  turbopack: { root: process.cwd() },
+  async headers() {
+    const headers = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      {
+        key: "Content-Security-Policy",
+        value: "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+      },
+    ];
+    if (process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://"))
+      headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });
+    return [{ source: "/:path*", headers }];
+  },
   // Bundle the selected Shiki grammars without a server dependency junction on Windows.
   transpilePackages: ["shiki"],
   devIndicators: false,

@@ -33,6 +33,7 @@ export const config = {
     "/sign-up",
     "/play/:path*",
     "/profile/:path*",
+    "/leaderboard/:path*",
     "/sprint/:path*",
     "/admin/:path*",
     "/api/:path*",

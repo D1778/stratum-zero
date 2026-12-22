@@ -695,12 +695,22 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           finish={finishReveal}
         />
       )}
-      <dialog ref={dialog} className="pause-menu">
-        <h2>Sprint menu</h2>
+      <dialog ref={dialog} className="pause-menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading">Sprint menu</h2>
         <p>The clock keeps running. Your progress is saved automatically.</p>
         <button className="button primary" onClick={() => dialog.current?.close()}>
           Resume
         </button>
+        <button className="button" onClick={toggleSound}>
+          {mute ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          {mute ? "Enable sound" : "Mute sound"}
+        </button>
+        <Link className="button" href="/profile">
+          Profile
+        </Link>
+        <Link className="button" href="/leaderboard">
+          Leaderboard
+        </Link>
         <Link className="button" href="/">
           Leave Arena
         </Link>

@@ -101,13 +101,16 @@ export default async function Summary({ params }: { params: Promise<{ id: string
           </section>
         )}
         <div className="answer-actions">
-          <Link href="/" className="button">
-            Change level
+          <Link href="/profile" className="button">
+            Profile
           </Link>
           <Link className="button primary" href="/play">
             Next sprint <ArrowRight size={16} />
           </Link>
         </div>
+        <Link className="button" href="/leaderboard">
+          Leaderboard
+        </Link>
       </section>
     </main>
   );
