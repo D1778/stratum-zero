@@ -10,6 +10,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
   if (
     ![
       "home",
+      "campaign",
       "code",
       "battle",
       "learn",

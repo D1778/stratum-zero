@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   Orbit,
+  Map as MapIcon,
   CodeXml,
   Swords,
   Gamepad2,
@@ -25,6 +26,7 @@ import { tiers, tracks, perTrack, xp } from "@/lib/studio/common";
 import { Catalog, Workspace } from "./code";
 import { Training, Duel } from "./training";
 import { Interview, Mentor, Community } from "./social";
+import { Campaign, CampaignLink } from "./campaign";
 const Arcade = dynamic(() => import("./arcade"));
 const Labs = dynamic(() => import("./labs"));
 const nav = [
@@ -35,6 +37,7 @@ const nav = [
   ["arcade", "Arcade", Gamepad2],
   ["labs", "Labs", FlaskConical],
   ["interview", "Interview prep", Mic],
+  ["campaign", "Campaign", MapIcon],
   ["mentor", "Mentor", Compass],
   ["contests", "Weekly league", Trophy],
   ["achievements", "Achievements", Medal],
@@ -118,6 +121,7 @@ function Home({ d }: { d: StudioData }) {
           <p>Today · {d.todayPoints} XP earned</p>
         </section>
       </div>
+      <CampaignLink d={d} />
       <h2>Choose a mission</h2>
       <div className="sz-grid">
         {nav.slice(1, 7).map(([id, title, Icon], i) => (
@@ -229,6 +233,8 @@ function League({ d }: { d: StudioData }) {
 }
 function Screen({ d }: { d: StudioData }) {
   switch (d.view) {
+    case "campaign":
+      return <Campaign d={d} />;
     case "code":
       return d.problem ? <Workspace d={d} p={d.problem} /> : <Catalog d={d} />;
     case "learn":
@@ -255,8 +261,14 @@ function Screen({ d }: { d: StudioData }) {
 }
 export function Studio({ data: d }: { data: StudioData }) {
   const router = useRouter();
+  const [quiet, toggle] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("sz-lightweight") === "1") queueMicrotask(() => toggle(true));
+    } catch {}
+  }, []);
   return (
-    <main className="studio">
+    <main className="studio" data-quiet={quiet}>
       <aside>
         <nav aria-label="Studio">
           <small>Stratum / Studio</small>
@@ -304,6 +316,20 @@ export function Studio({ data: d }: { data: StudioData }) {
           <option value="classic">Classic Descent</option>
         </select>
         <Screen d={d} />
+        <footer className="sz-row">
+          <button
+            aria-pressed={quiet}
+            onClick={() => {
+              toggle(!quiet);
+              try {
+                localStorage.setItem("sz-lightweight", quiet ? "0" : "1");
+              } catch {}
+            }}
+          >
+            Low motion · {quiet ? "On" : "Off"}
+          </button>
+          <small>Pause Studio background effects on this device</small>
+        </footer>
       </div>
     </main>
   );

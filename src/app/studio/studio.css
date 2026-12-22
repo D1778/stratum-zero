@@ -1,3 +1,33 @@
+.sz-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.studio .sz-route a,
+.studio .sz-route span {
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  min-height: 48px;
+}
+.studio .sz-route a:hover,
+.studio .sz-route a[data-clear="true"] {
+  border-color: var(--a);
+  color: var(--a);
+  background: #09322d;
+}
+.studio .sz-route span {
+  color: var(--b);
+}
+body:has(.studio[data-quiet="true"]) .backdrop {
+  display: none;
+}
+.studio[data-quiet="true"] .sz-hero:before {
+  animation: none;
+}
 .studio {
   --a: var(--portal-cyan);
   --b: #a7b7c5;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { progression, trackCount } from "../../src/lib/studio/common";
-import { problems, publicTask, hiddenInputs } from "../../src/lib/studio/problems";
+import { problems, publicTask, hiddenInputs, examples } from "../../src/lib/studio/problems";
 import { judge } from "../../src/lib/studio/judge";
 import { drill } from "../../src/lib/studio/drills";
 describe("Studio", () => {
@@ -19,7 +19,7 @@ describe("Studio", () => {
     );
     for (const p of problems) {
       const visible = publicTask(p);
-      const results = inputs.map((a) => p.solve(a));
+      const results = [...examples, ...hiddenInputs, ...inputs].map((a) => p.solve(a));
       expect(new Set(results).size, p.name).toBeGreaterThan(1);
       expect(patterns.has(results.join()), p.name).toBe(false);
       patterns.add(results.join());

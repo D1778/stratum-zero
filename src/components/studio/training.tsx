@@ -36,13 +36,14 @@ export function Training({ d }: { d: StudioData }) {
     [queue, plan] = useState<number[]>([]),
     [score, points] = useState(0),
     [seconds, tick] = useState(0),
+    [deadline, setDeadline] = useState(0),
     [done, finish] = useState(false),
     [misses, miss] = useState<number[]>([]);
   const { busy, error, run } = useCommand();
   const completed = new Set(d.completed);
   useEffect(() => {
-    if (!seconds || done) return;
-    const end = Date.now() + seconds * 1000;
+    if (!deadline || done) return;
+    const end = deadline;
     const t = setInterval(() => {
       const n = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       tick(n);
@@ -52,7 +53,7 @@ export function Training({ d }: { d: StudioData }) {
       }
     }, 250);
     return () => clearInterval(t);
-  }, [seconds, done, router]);
+  }, [deadline, done, router]);
   function start(ids: number[], timed = false) {
     run(async () => {
       const first = await send<Card>({ action: "drill", id: ids[0] });
@@ -61,6 +62,7 @@ export function Training({ d }: { d: StudioData }) {
       grade(undefined);
       points(0);
       tick(timed ? 180 : 0);
+      setDeadline(timed ? Date.now() + 180000 : 0);
       finish(false);
       miss([]);
     });
@@ -89,6 +91,7 @@ export function Training({ d }: { d: StudioData }) {
   function exit() {
     set(undefined);
     tick(0);
+    setDeadline(0);
     finish(false);
     router.refresh();
   }
@@ -255,7 +258,7 @@ export function Duel({ d }: { d: StudioData }) {
       version.current++;
       const r = await send<Battle>({
         action,
-        code: room?.code || code.trim() || undefined,
+        code: room?.code || (action === "join" ? code.trim() : undefined),
         choice,
         index: room?.done,
       });

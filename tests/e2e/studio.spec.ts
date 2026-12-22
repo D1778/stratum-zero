@@ -108,6 +108,7 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     await screens("labs");
     for (const name of [
       "arcade",
+      "campaign",
       "interview",
       "mentor",
       "contests",

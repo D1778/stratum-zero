@@ -28,6 +28,8 @@ jobs:
         continue-on-error: true
         id: lint
       - run: pnpm test
+        id: unit
+        continue-on-error: true
       - run: pnpm build
       - run: pnpm exec playwright install chromium
       - name: Configure disposable PostgreSQL for integration tests
@@ -65,5 +67,5 @@ jobs:
             for(let i=0;i<data.length;i+=3000) console.log("GameJPG", name, data.slice(i,i+3000));
           }
           JS
-      - if: steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.browser.outcome == 'failure'
+      - if: steps.unit.outcome == 'failure' || steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.browser.outcome == 'failure'
         run: exit 1

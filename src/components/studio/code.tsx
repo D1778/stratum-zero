@@ -23,7 +23,8 @@ export function Catalog({ d }: { d: StudioData }) {
   const [q, search] = useState(""),
     [level, tier] = useState(0),
     [filter, select] = useState("All"),
-    [topic, pick] = useState("");
+    [topic, pick] = useState(""),
+    [limit, more] = useState(40);
   const rows = d.catalog.filter(
     (p) =>
       (!level || level === p.level) &&
@@ -71,7 +72,7 @@ export function Catalog({ d }: { d: StudioData }) {
           {rows.length} challenges · {d.catalog.filter((p) => !p.variant).length} originals plus{" "}
           {d.catalog.filter((p) => p.variant).length} remixes across all tiers
         </p>
-        {rows.map((p) => (
+        {rows.slice(0, limit).map((p) => (
           <Link
             key={p.slug}
             className="sz-item"
@@ -92,6 +93,11 @@ export function Catalog({ d }: { d: StudioData }) {
             <ChevronRight size={15} />
           </Link>
         ))}
+        {limit < rows.length && (
+          <button onClick={() => more(limit + 40)}>
+            Show more · {rows.length - limit} remaining
+          </button>
+        )}
         {!rows.length && <p>Try a different tier or clear your filters.</p>}
       </section>
     </>

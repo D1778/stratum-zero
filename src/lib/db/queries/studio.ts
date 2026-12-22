@@ -118,7 +118,7 @@ export async function studioData(
       .filter((l) => day(l.createdAt) === day(now))
       .reduce((s, l) => s + l.points, 0),
     catalog:
-      view === "code" && !problem
+      (view === "code" && !problem) || view === "campaign"
         ? problems.map(({ name, slug, level, topic, variant }) => ({
             name,
             slug,
