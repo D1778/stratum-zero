@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Timer, Zap } from "lucide-react";
-import { useFormStatus } from "react-dom";
+import { preload, useFormStatus } from "react-dom";
 import { chooseLevel } from "@/app/actions";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -51,6 +51,7 @@ function LevelOption({ level, selected }: { level: Level; selected: boolean }) {
 }
 
 export function LevelPicker({ current }: { current?: Level["id"] }) {
+  preload("/strata.webp", { as: "image", type: "image/webp", fetchPriority: "high" });
   return (
     <form action={chooseLevel} className="level-grid">
       {levels.map((level) => (

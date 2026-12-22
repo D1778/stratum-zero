@@ -23,12 +23,23 @@ async function capture(page: Page, state: string) {
 test("Guests are redirected on private pages and get JSON errors from protected APIs", async ({
   request,
 }) => {
-  for (const path of ["/play", "/profile", "/sprint/example/summary", "/admin/questions"]) {
+  for (const path of [
+    "/play",
+    "/profile",
+    "/leaderboard",
+    "/sprint/example/summary",
+    "/admin/questions",
+  ]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
     expect(response.headers().location).toMatch(/\/sign-in$/);
   }
-  for (const path of ["/api/me", "/api/admin/questions", "/api/auth-example"]) {
+  for (const path of [
+    "/api/me",
+    "/api/leaderboard",
+    "/api/admin/questions",
+    "/api/auth-example",
+  ]) {
     const response = await request.get(path);
     expect(response.status()).toBe(401);
     expect(await response.json()).toHaveProperty("error");

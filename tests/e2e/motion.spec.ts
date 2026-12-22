@@ -29,6 +29,7 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
   baseURL,
 }) => {
   test.setTimeout(300000);
+  page.setDefaultTimeout(25000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
   const path = fixture ? "/" : "/play";
   const errors: string[] = [];
@@ -151,12 +152,13 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
     }
 
     // Freeze JavaScript time and seek CSS/Web Animations separately.
-    const date = new Date("2026-01-01T10:00:00Z");
-    await page.clock.install({ time: date });
-    await page.clock.pauseAt(new Date(date.getTime() + 10000));
+    await page.clock.install();
     for (const size of sizes) {
       await page.setViewportSize(size);
       await ready();
+      // Let Next stream the launch page and hydrate its controls before freezing time.
+      const now = await page.evaluate(() => Date.now());
+      await page.clock.pauseAt(new Date(now + 1500));
       await page.clock.runFor(1300);
       await start.evaluate((element: HTMLElement) => element.click());
       await page.locator(".descent:disabled").waitFor({ state: "attached" });
@@ -200,6 +202,7 @@ test("portal frames, keyboard, pointer, reduced motion and timer", async ({
       await page.clock.runFor(2050);
       await expect(timer).toHaveText("30");
       await expect(skip).toHaveCount(0);
+      await page.clock.resume();
     }
     expect(errors).toEqual([]);
   } finally {

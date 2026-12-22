@@ -398,7 +398,7 @@ export function summary(userId: string, id: string) {
     const results = await tx
       .select({ correct: sprintItems.isCorrect, position: sprintItems.position })
       .from(sprintItems)
-      .where(eq(sprintItems.sprintId, id))
+      .where(and(eq(sprintItems.sprintId, id), sql`${sprintItems.answeredAt} is not null`))
       .orderBy(sprintItems.position);
     const earned = await tx
       .select({ name: badges.name, key: badges.key, description: badges.description })

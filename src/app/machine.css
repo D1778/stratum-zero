@@ -228,6 +228,6 @@
     height: 18%;
   }
 }
-body:has(.redemption[data-stage="play"]) .backdrop * {
+body:has(.redemption[data-stage="play"], .arena-stage.entering) .backdrop * {
   animation-play-state: paused;
 }

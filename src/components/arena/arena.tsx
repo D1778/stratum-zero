@@ -69,6 +69,30 @@ function chime(ctx: AudioContext | null, correct: boolean) {
     oscillator.stop(start + 0.26);
   });
 }
+function Points({ points }: { points: number }) {
+  const value = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = value.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame = 0;
+    function tick(now: number) {
+      const progress = Math.max(0, Math.min(1, (now - start) / 420));
+      if (el) el.textContent = "+" + Math.round(points * (1 - (1 - progress) ** 3)) + " points";
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+    return () => cancelAnimationFrame(frame);
+  }, [points]);
+  return (
+    <span>
+      <span className="sr-only">+{points} points</span>
+      <span aria-hidden ref={value}>
+        +{points} points
+      </span>
+    </span>
+  );
+}
 function Clock({
   round,
   receivedAt,
@@ -637,11 +661,11 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
               {feedback.correct ? (
                 <>
                   <Check />
-                  Correct <span>+{feedback.points} points</span>
+                  Correct <Points points={feedback.points} />
                 </>
               ) : mini?.won ? (
                 <>
-                  <Check /> Life kept <span>+{mini.redemptionPoints} points</span>
+                  <Check /> Life kept <Points points={mini.redemptionPoints ?? 0} />
                 </>
               ) : (
                 <>
@@ -695,12 +719,22 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
           finish={finishReveal}
         />
       )}
-      <dialog ref={dialog} className="pause-menu">
-        <h2>Sprint menu</h2>
+      <dialog ref={dialog} className="pause-menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading">Sprint menu</h2>
         <p>The clock keeps running. Your progress is saved automatically.</p>
         <button className="button primary" onClick={() => dialog.current?.close()}>
           Resume
         </button>
+        <button className="button" onClick={toggleSound}>
+          {mute ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          {mute ? "Enable sound" : "Mute sound"}
+        </button>
+        <Link className="button" href="/profile">
+          Profile
+        </Link>
+        <Link className="button" href="/leaderboard">
+          Leaderboard
+        </Link>
         <Link className="button" href="/">
           Leave Arena
         </Link>

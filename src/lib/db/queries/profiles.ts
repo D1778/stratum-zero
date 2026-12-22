@@ -26,5 +26,7 @@ export async function findProfile(userId: string) {
 }
 
 export async function saveSound(userId: string, soundEnabled: boolean) {
-  await database().update(profiles).set({ soundEnabled }).where(eq(profiles.userId, userId));
+  await database().transaction(async (tx) => {
+    await tx.update(profiles).set({ soundEnabled }).where(eq(profiles.userId, userId));
+  });
 }

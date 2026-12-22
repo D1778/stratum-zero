@@ -11,6 +11,7 @@ import "./machine.css";
 import "./arena.css";
 import "./motion.css";
 import "./minigames.css";
+import "./player.css";
 
 const space = localFont({
   src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
@@ -26,6 +27,15 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  openGraph: {
+    title: "Stratum Zero",
+    description:
+      "Descend. Decode. Demonstrate. Play ten timed coding questions and redeem your lives in three mini-games.",
+    type: "website",
+    siteName: "Stratum Zero",
+  },
+  twitter: { card: "summary_large_image" },
   title: { default: "Stratum Zero | Coding & Tech Quiz", template: "%s | Stratum Zero" },
   description:
     "Choose your difficulty and test your coding and tech knowledge in 10-question sprints.",

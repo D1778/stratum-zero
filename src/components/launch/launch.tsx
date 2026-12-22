@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
 import { ChevronLeft, Hexagon, Volume2, VolumeX } from "lucide-react";
 import { SignOut } from "../auth/sign-out";
+import { PlayerNav } from "../player/nav";
 import { levels, type Level } from "@/lib/game/levels";
 import { INITIAL_LIVES, SPRINT_LENGTH, timeLimit } from "@/lib/game/rules";
 import type { Stats } from "@/lib/game/sprint";
@@ -186,6 +187,7 @@ export function Launch({
         <span>Descend. Decode. Demonstrate.</span>
       </p>
       <Descent start={start} pressed={pressed} portal={portal} />
+      <PlayerNav current="play" />
       {admin && (
         <Link className="manage-launch" href="/admin/questions">
           Manage questions
