@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-alpha.1 · 2026-12-22 · Studio preview
+
+- Added a signed-in Studio hub, five coding tiers, a guided campaign and a daily challenge.
+- Added an editor, a JavaScript judge, private submission history, custom input, bookmarks, hints and an optional Judge0 adapter.
+- Added practice tracks, mock tests, arcade games, a browser SQL lab, algorithm visualisations, interview notes and an optional tutor.
+- Added private and matched duels, XP, ranks, milestones, weekly standings, streaks and community moderation.
+- Added four PostgreSQL tables in migration 0002. Existing Descent scores and rules are unchanged.
+
 ## 1.0.0 · 2026-12-22 · Phase 7
 
 - Added profile settings, lifetime totals, medals, special badges, paginated sprint history and resume links.

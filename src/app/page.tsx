@@ -1,5 +1,6 @@
 import { CodeXml, Heart, Timer } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
+import Link from "next/link";
 import { findProfile } from "@/lib/db/queries/profiles";
 import { cookies } from "next/headers";
 import { LevelPicker } from "@/components/level-picker";
@@ -41,6 +42,12 @@ export default async function Home() {
           Timed rounds
         </li>
       </ul>
+      {session && (
+        <aside className="studio-invite">
+          <Link href="/studio">Explore Studio ↗</Link>
+          <Link href="/studio/code">Code Arena</Link>
+        </aside>
+      )}
     </main>
   );
 }

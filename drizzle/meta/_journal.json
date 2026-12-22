@@ -15,6 +15,13 @@
       "when": 1797907726875,
       "tag": "0001_sprint_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797963536532,
+      "tag": "0002_studio",
+      "breakpoints": true
     }
   ]
 }

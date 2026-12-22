@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { CircleUserRound, Trophy, Play } from "lucide-react";
+import { CircleUserRound, Trophy, Play, Orbit } from "lucide-react";
 export function PlayerNav({ current }: { current: "profile" | "leaderboard" | "play" }) {
   const links = [
     ["play", "Play", Play],
+    ["studio", "Studio", Orbit],
     ["profile", "Profile", CircleUserRound],
     ["leaderboard", "Leaderboard", Trophy],
   ] as const;
