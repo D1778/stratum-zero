@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // Bundle the selected Shiki grammars without a server dependency junction on Windows.
+  transpilePackages: ["shiki"],
   devIndicators: false,
   agentRules: false,
   // Redirect before the proxy normalizes loopback IPs to localhost and loses the host change.

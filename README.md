@@ -4,9 +4,9 @@ A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neo
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Phase 3
+## Run Phase 4
 
-Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --frozen-lockfile`.
+Use Node.js 24 and pnpm 11. From the project root, run `pnpm install --no-frozen-lockfile`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
 
 1. For a new checkout, copy `.env.example` to `.env.local`. Preserve an existing local file.
@@ -26,8 +26,8 @@ pnpm dev
 ```
 
 Open [localhost:3000](http://localhost:3000). Choose a level and register or sign in.
-The level is saved to your profile when you authenticate. From the play preview, you can change level or sign out.
-The play screen is still a preview. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
+The level is saved to your profile when you authenticate. Choose Begin Descent to enter the Arena. Refreshing restores the question, server clock and feedback.
+Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. In Phase 4 a wrong answer immediately costs one life. Mini-game redemption is scheduled for Phase 6. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
 
 ## Question bank
 

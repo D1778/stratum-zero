@@ -7,6 +7,8 @@ import { Backdrop } from "@/components/backdrop";
 import { HowToPlay } from "@/components/how-to-play";
 import "./globals.css";
 import "./access.css";
+import "./machine.css";
+import "./arena.css";
 
 const space = localFont({
   src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",

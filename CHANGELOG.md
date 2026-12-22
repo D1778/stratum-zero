@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 · Phase 4
+
+- Added a ten-question Arena with server-controlled scoring, lives, hints, resume and badges.
+- Added per-item snapshots and abandoned sprint tracking. Mini-game losses are automatic until Phase 6.
+- Added a low-motion mechanical backdrop with moving shutters and circuit pulses. Reduced-motion mode keeps the scene still.
+
 ## 2026-12-21 · Phase 3
 
 - Added typed question validation, weighted selection, saved option ordering and answer checks.

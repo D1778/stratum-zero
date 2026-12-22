@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import type { Question } from "../game/question";
 import {
   type AnyPgColumn,
   boolean,
@@ -44,7 +45,12 @@ export const category = pgEnum("question_category", [
   "debug",
   "case_study",
 ]);
-export const sprintStatus = pgEnum("sprint_status", ["active", "completed", "collapsed"]);
+export const sprintStatus = pgEnum("sprint_status", [
+  "active",
+  "completed",
+  "collapsed",
+  "abandoned",
+]);
 export const badgeTier = pgEnum("badge_tier", ["bronze", "silver", "gold"]);
 export const difficulty = pgEnum("minigame_difficulty", ["easy", "medium", "hard"]);
 export const gameKey = pgEnum("game_key", ["binary-blitz", "bug-smash", "type-sprint"]);
@@ -140,6 +146,7 @@ export const sprintItems = pgTable(
       .notNull()
       .references(() => questions.id),
     optionOrder: jsonb("option_order").$type<number[]>(),
+    questionSnapshot: jsonb("question_snapshot").$type<Question>(),
     timeLimitMs: integer("time_limit_ms").notNull(),
     servedAt: time("served_at").notNull().defaultNow(),
     answeredAt: time("answered_at"),

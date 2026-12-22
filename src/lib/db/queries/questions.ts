@@ -7,7 +7,7 @@ import { questions } from "../schema";
 type Row = typeof questions.$inferSelect;
 type Tx = Parameters<Parameters<ReturnType<typeof database>["transaction"]>[0]>[0];
 
-function unpack(r: Row) {
+export function unpack(r: Row) {
   const {
     id,
     level,
