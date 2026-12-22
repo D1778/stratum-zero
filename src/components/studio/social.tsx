@@ -209,9 +209,10 @@ export function Mentor({ d }: { d: StudioData }) {
   const next = tracks
     .map(([title], i) => ({
       title,
+      mistakes: d.mistakes.filter((v) => Math.floor(v / perTrack) === i).length,
       n: d.completed.filter((v) => Math.floor(v / perTrack) === i).length,
     }))
-    .sort((a, b) => a.n - b.n)[0];
+    .sort((a, b) => b.mistakes - a.mistakes || a.n - b.n)[0];
   const p =
     ["p1", "p4", "p9", "p16", "p21", "p27", "p28", "p31", "p39"].find(
       (v) => !d.solved.includes(v),
@@ -222,8 +223,13 @@ export function Mentor({ d }: { d: StudioData }) {
         <small>Practice recommendations · Based on completed work</small>
         <h2>Next up · {next.title}</h2>
         <p>
-          You have completed {next.n} drills in this track. Try five, then explain the solution
-          to one coding problem aloud.
+          {next.mistakes
+            ? "You have " +
+              next.mistakes +
+              " unanswered mistakes in this track. Review them before moving on."
+            : "You have completed " +
+              next.n +
+              " drills in this track. Try five, then explain the solution to one coding problem aloud."}
         </p>
         <div className="sz-row">
           <Link href="/studio/learn" className="sz-primary">

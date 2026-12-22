@@ -109,6 +109,7 @@ export async function studioData(
     solved: slugs("solve"),
     stars: slugs("bookmark"),
     completed: slugs("drill").map(Number),
+    mistakes: slugs("mistake").map(Number),
     wins: slugs("win").length,
     weekly: earned
       .filter((l) => l.kind === "solve" && l.createdAt >= monday)
@@ -162,13 +163,23 @@ export async function accept(
     return rows.length ? points : 0;
   });
 }
-export async function award(userId: string, id: number) {
-  const rows = await database()
-    .insert(work)
-    .values({ userId, kind: "drill", slug: String(id), points: 5 })
-    .onConflictDoNothing()
-    .returning();
-  return rows.length ? 5 : 0;
+export async function award(userId: string, id: number, correct: boolean) {
+  const slug = String(id);
+  if (!correct) {
+    await mark(userId, "mistake", slug, true);
+    return 0;
+  }
+  return database().transaction(async (tx) => {
+    await tx
+      .delete(work)
+      .where(and(eq(work.userId, userId), eq(work.kind, "mistake"), eq(work.slug, slug)));
+    const rows = await tx
+      .insert(work)
+      .values({ userId, kind: "drill", slug: String(id), points: 5 })
+      .onConflictDoNothing()
+      .returning();
+    return rows.length ? 5 : 0;
+  });
 }
 export async function mark(
   userId: string,

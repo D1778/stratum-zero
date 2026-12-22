@@ -1,10 +1,10 @@
 # Stratum Zero
 
-A coding and technology quiz built with Next.js, TypeScript, Better Auth and Neon PostgreSQL.
+A coding practice platform built with Next.js, TypeScript, Better Auth and Neon PostgreSQL.
 
 ![Choose your difficulty](tests/e2e/__screenshots__/landing-1440x900.jpg)
 
-## Run Stratum Zero V1
+## Run Stratum Zero
 
 Use Node.js 24, pnpm 11 and hosted Neon PostgreSQL. From the project root, run `pnpm install`.
 On Windows PowerShell, use `pnpm.cmd` if PowerShell blocks the script shim.
@@ -29,7 +29,34 @@ Open [localhost:3000](http://localhost:3000). Choose a level and register or sig
 The level is saved to your profile when you authenticate. Choose Begin Descent to enter the Arena. Refreshing restores the question, server clock and feedback.
 Select an option with 1–4, press Enter to submit, H to use a hint or Esc for the menu. The timer keeps running in the menu. Selecting a different level and starting a sprint abandons the previous one. A wrong answer or timeout opens a chance to redeem one life. Signed-in administrators can open [Manage questions](http://localhost:3000/admin/questions).
 
-## Your results
+## Studio · V2 preview
+
+On an existing checkout, stop the dev server, run `pnpm install --frozen-lockfile`, then `pnpm db:migrate` once per database and `pnpm dev`. Your original questions and profiles remain intact. Use the same host as `BETTER_AUTH_URL` throughout sign-in and play.
+
+After signing in, choose **Explore Studio** or visit [the command deck](http://localhost:3000/studio). Try [Signal sum](http://localhost:3000/studio/code/p1) first. A low-motion control at the foot of each Studio page pauses animated scenery.
+
+| Area                         | How it works                                                                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code Arena                   | Search 52 original challenges and 506 two-step remixes. Choose a tier, write a function, run the examples or enter a custom array. Submit checks 15 cases including hidden inputs. |
+| Campaign                     | Clear 25 linked challenges across five chapters. Each fifth challenge is the chapter boss. Arena solves also count here.                                                           |
+| Daily Rift and weekly league | A shared coding challenge rotates at midnight UTC. Share a completion link after solving. The top 50 weekly coding XP totals reset each Monday at 00:00 UTC.                       |
+| Learning paths               | 12 short lessons, 36 parameterised question templates, 3,240 numbered exercises and 100 mixed 10-question practice tests. Retry missed questions after a session.                  |
+| Battles                      | Use two signed-in accounts. Create a room and send a friend the code, or find a waiting opponent. Five simultaneous questions, 90 seconds, highest score wins.                     |
+| Labs and Arcade              | Query a temporary SQLite dataset, step through three sorts, try a stack or queue, or play any of 15 games without affecting ranked sprints.                                        |
+| Interview and mentor         | Practise 20 scenarios with five follow-ups each. Save private notes and compare against checklists. Recommendations use completion counts.                                         |
+| Community                    | Signed-in players can post, reply, vote, follow and report. Authors and verified admins can remove threads. The feed displays the latest 100 messages.                             |
+
+Studio tracks first solves, drill credit, battle wins, ranks, milestones and streaks independently of classic sprint points. A day counts toward your streak when you earn XP. The practice timers run in the browser. Battle time and scored decisions are checked by the server.
+
+JavaScript runs in a separate QuickJS context for every input with an 8 MiB guest heap and a 600 ms execution budget per batch. The elapsed time shown includes setup. Browser drafts are stored per user, problem and language on that device. Submitting saves source and results to the account. Avoid putting secrets in code or notes. SQL runs in a disposable browser worker with a six-second timeout and never queries Neon.
+
+### Optional integrations
+
+- Python, Java, C++, C, Go and TypeScript use a trusted Judge0 CE deployment over HTTPS. Configure `JUDGE0_URL` and `JUDGE0_KEY` on the server, check the configured language IDs in `src/lib/studio/judge.ts` and test each starter before public rollout. Source and test inputs are sent to that service when running or submitting those languages.
+- Live coaching uses `OPENAI_API_KEY` and optionally `OPENAI_MODEL`. Only the text the learner explicitly submits in the tutor is sent. Set provider spending limits before enabling public access.
+- Use `pnpm exec playwright test studio.spec.ts` to verify the expansion against a disposable test database with two generated accounts.
+
+## Classic Descent results
 
 Open **Profile** from the launch screen, sprint menu or results. Change your display name, preferred level or sound settings. Resume an active sprint or open a previous result. The cabinet shows every special badge and how to earn it. Completing a sprint with 5–6 correct answers earns bronze, 7–8 earns silver and 9–10 earns gold.
 

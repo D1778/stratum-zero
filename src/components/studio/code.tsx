@@ -292,6 +292,11 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
                 <h3>
                   {result.verdict} · {result.passed}/{result.total}
                 </h3>
+                {result.verdict === "Accepted" && (
+                  <Link href="/studio/campaign" className="sz-link">
+                    View campaign progress →
+                  </Link>
+                )}
                 <p>
                   {result.ms} ms elapsed · +{result.points} XP{" "}
                   {result.memory ? `· ${result.memory} KiB` : ""}

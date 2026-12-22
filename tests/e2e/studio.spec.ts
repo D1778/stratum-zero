@@ -7,6 +7,12 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
   const second = await browser.newContext({ baseURL });
   const emails: string[] = [];
   const headers = { Origin: baseURL! };
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && /hydration|didn't match|hydrated/i.test(m.text()))
+      errors.push(m.text().slice(0, 120));
+  });
   async function signup(client: APIRequestContext) {
     const email = "sz-e2e-" + randomUUID() + "@example.com";
     emails.push(email);
@@ -42,6 +48,7 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
           path:
             "tests/e2e/__screenshots__/studio-" + name + "-" + width + "x" + height + ".jpg",
           animations: "disabled",
+          caret: "initial",
           quality: 72,
         });
     }
@@ -53,6 +60,8 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     await signup(page.request);
     await signup(second.request);
     await page.goto("/play");
+    await expect(page.getByRole("link", { name: /Explore Studio/ })).toBeVisible();
+    await screens("launch");
     await page.getByRole("link", { name: /Explore Studio/ }).click();
     await expect(page.getByRole("heading", { name: "Command deck" })).toBeVisible();
     await screens("home");
@@ -74,12 +83,25 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     const other = await post(job, second.request);
     expect(other.points).toBe(25);
     expect(other.cases).toHaveLength(2);
+    const custom = await post({ ...job, action: "run", input: [2, -9, 10] });
+    expect(custom.cases).toEqual([{ input: [2, -9, 10], expected: 3, actual: 3 }]);
+    expect(
+      (
+        await page.request.post("/api/studio", {
+          headers: { Origin: "https://example.com" },
+          data: job,
+        })
+      ).status(),
+    ).toBe(403);
     const drill = await post({ action: "drill", id: 0 });
     expect(drill.answer).toBeUndefined();
     const choice = drill.choices.indexOf(7);
     expect((await post({ action: "drill", id: 0, choice })).points).toBe(5);
     expect((await post({ action: "drill", id: 0, choice })).points).toBe(0);
+    await post({ action: "drill", id: 0, choice: (choice + 1) % 4 });
     await page.goto("/studio/learn");
+    await expect(page.getByRole("button", { name: /Review mistakes/ })).toBeVisible();
+    await post({ action: "drill", id: 0, choice });
     await expect(page.getByText("Mixed mock test")).toBeVisible();
     await screens("learn");
     await page.getByRole("button", { name: "Start mock test" }).click();
@@ -106,6 +128,9 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     await page.getByRole("button", { name: "Run SQL" }).click();
     await expect(page.getByText("Zoe", { exact: true })).toBeVisible();
     await screens("labs");
+    await page.getByRole("button", { name: "Bubble sort" }).click();
+    await page.getByRole("button", { name: "Step", exact: true }).click();
+    await expect(page.getByText(/Step 1\//)).toBeVisible();
     for (const name of [
       "arcade",
       "campaign",
@@ -117,11 +142,29 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     ]) {
       await page.goto("/studio/" + name);
       await expect(page.locator(".sz-main h1")).toBeVisible();
+      if (name === "arcade")
+        await expect(page.getByRole("button", { name: "Play Bracket Drop" })).toBeVisible();
       await screens(name);
+      if (name === "arcade") {
+        await page.getByRole("button", { name: "Play Bracket Drop" }).click();
+        await expect(page.getByText(/Round 1\/5/)).toBeVisible();
+      }
+      if (name === "interview") {
+        await page
+          .getByPlaceholder("Write your answer or speaking notes")
+          .fill("Compare time and memory costs.");
+        await page.getByRole("button", { name: "Save privately" }).click();
+        await expect(page.getByText(/1\/100 saved/)).toBeVisible();
+      }
     }
     await post({ action: "post", topic: "General", body: "Ready to practise" });
     await page.reload();
     await expect(page.getByText("Ready to practise")).toBeVisible();
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.locator("#compose").fill("Try the next round.");
+    await page.getByRole("button", { name: "Post reply" }).click();
+    await expect(page.getByText("Try the next round.")).toBeVisible();
+    expect(errors).toEqual([]);
   } finally {
     await second.close();
     for (const email of emails)

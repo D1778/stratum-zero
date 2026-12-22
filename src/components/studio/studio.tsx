@@ -159,7 +159,7 @@ function Home({ d }: { d: StudioData }) {
 }
 function Achievements({ d }: { d: StudioData }) {
   const goals = [
-    ["First compile", d.solved.length, 1],
+    ["First solve", d.solved.length, 1],
     ["Problem solver", d.solved.length, 10],
     ["Century", d.solved.length, 100],
     ["Rival", d.wins, 1],
@@ -271,7 +271,7 @@ export function Studio({ data: d }: { data: StudioData }) {
     <main className="studio" data-quiet={quiet}>
       <aside>
         <nav aria-label="Studio">
-          <small>Stratum / Studio</small>
+          <small>Studio navigation</small>
           {nav.map(([id, title, Icon]) => (
             <Link
               key={id}

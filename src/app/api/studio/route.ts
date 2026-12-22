@@ -101,7 +101,7 @@ export async function POST(request: Request) {
         const { card, answer, why } = drill(a.id);
         if (a.choice === undefined) return reply(card);
         const correct = answer === card.choices[a.choice];
-        return reply({ correct, answer, why, points: correct ? await award(id, a.id) : 0 });
+        return reply({ correct, answer, why, points: await award(id, a.id, correct) });
       }
       case "match":
       case "join":

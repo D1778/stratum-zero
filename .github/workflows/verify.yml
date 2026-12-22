@@ -50,7 +50,7 @@ jobs:
       - name: Browser checks
         id: browser
         continue-on-error: true
-        run: pnpm exec playwright test studio.spec.ts
+        run: pnpm test:e2e
       - name: Save game screens
         uses: actions/upload-artifact@v4
         with:

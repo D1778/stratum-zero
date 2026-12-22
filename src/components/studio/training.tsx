@@ -174,6 +174,11 @@ export function Training({ d }: { d: StudioData }) {
           Practice timer · Each first correct answer earns 5 XP. Review the explanation before
           continuing.
         </p>
+        {!!d.mistakes.length && (
+          <button disabled={busy} onClick={() => start(d.mistakes.slice(0, 10))}>
+            Review mistakes · {d.mistakes.length} pending
+          </button>
+        )}
       </section>
       {error && <p role="alert">{error}</p>}
       <div className="sz-grid">

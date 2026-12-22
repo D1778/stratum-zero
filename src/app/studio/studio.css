@@ -42,6 +42,10 @@ body:has(.studio[data-quiet="true"]) .backdrop {
   font-size: 15px;
 }
 .studio nav {
+  background: linear-gradient(170deg, rgba(7, 22, 27, 0.91), rgba(8, 14, 20, 0.8));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 8px;
   display: grid;
   gap: 4px;
   position: sticky;
@@ -322,6 +326,11 @@ a.sz-item:hover {
     border-color 0.2s;
 }
 .studio progress {
+  appearance: none;
+  border-radius: 8px;
+  overflow: hidden;
+  border: none;
+  background: #26333e;
   display: block;
   accent-color: var(--a);
   height: 9px;
@@ -331,6 +340,40 @@ a.sz-item:hover {
   display: grid;
   grid-template-columns: repeat(21, 1fr);
   gap: 4px;
+}
+.studio progress::-webkit-progress-bar {
+  background: #26333e;
+}
+.studio progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #0487ae, var(--a));
+  border-radius: 8px;
+}
+.studio progress::-moz-progress-bar {
+  background: var(--a);
+  border-radius: 8px;
+}
+.studio .sz-route :is(a, span) {
+  gap: 6px;
+}
+.studio .sz-box textarea {
+  min-height: 128px;
+}
+.studio .sz-main > footer {
+  margin-top: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.studio .sz-box .cm-editor {
+  font-size: 14px;
+}
+.studio .sz-box .cm-content {
+  padding-block: 14px;
+}
+.studio .sz-box .cm-gutter {
+  padding-block: 10px;
+}
+.studio .sz-hero > div > p {
+  color: #d6e5ed;
 }
 .sz-heat span {
   background: #23303b;
