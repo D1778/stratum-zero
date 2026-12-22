@@ -1,3 +1,4 @@
+import { withAuthCooldown } from "./auth-cooldown";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -35,11 +36,13 @@ test("A complete sprint protects the answer key and resumes after refresh", asyn
   const headers = { Origin: baseURL! };
   const request = page.request;
   try {
-    const signUp = await request.post("/api/auth/sign-up/email", {
-      headers,
-      data: { email, name: "Demo Player", password: randomUUID() },
-    });
-    expect(signUp.ok()).toBe(true);
+    const signUp = await withAuthCooldown(() =>
+      request.post("/api/auth/sign-up/email", {
+        headers,
+        data: { email, name: "Demo Player", password: randomUUID() },
+      }),
+    );
+    expect(signUp.ok(), "Signup status " + signUp.status()).toBe(true);
     await page.goto("/play");
     await capture(page, "launch");
     let enter = page.getByRole("button", { name: "Begin Descent" });

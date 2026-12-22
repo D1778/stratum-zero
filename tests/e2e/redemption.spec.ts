@@ -1,3 +1,4 @@
+import { withAuthCooldown } from "./auth-cooldown";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -24,11 +25,13 @@ test.beforeEach(async ({ page, baseURL }, info) => {
   page.setDefaultTimeout(18000);
   const email = "sz-e2e-" + randomUUID() + "@example.com";
   users.set(info.testId, email);
-  const signup = await page.request.post("/api/auth/sign-up/email", {
-    headers: { Origin: baseURL! },
-    data: { email, name: "Demo Player", password: randomUUID() },
-  });
-  expect(signup.ok()).toBe(true);
+  const signup = await withAuthCooldown(() =>
+    page.request.post("/api/auth/sign-up/email", {
+      headers: { Origin: baseURL! },
+      data: { email, name: "Demo Player", password: randomUUID() },
+    }),
+  );
+  expect(signup.ok(), "Signup status " + signup.status()).toBe(true);
 });
 test.afterEach(async ({}, info) => cleanup(info));
 

@@ -1,3 +1,4 @@
+import { submitCredentials } from "./auth-cooldown";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -57,7 +58,7 @@ for (const [width, height] of [
       await page.getByLabel("Display name").fill("Demo Player");
       await page.getByLabel("Email", { exact: true }).fill(email);
       await page.getByLabel("Password", { exact: true }).fill(password);
-      await create.click();
+      await submitCredentials(create, "sign-up");
       await expect(page).toHaveURL(/\/play$/, { timeout: 45000 });
       await expect(page.getByText("Signed in as Demo Player")).toBeVisible();
       await expect(page.getByText("Level 2 · Medium")).toBeVisible();
@@ -81,10 +82,10 @@ for (const [width, height] of [
       await capture(page, "sign-in-validation");
       await page.getByLabel("Email", { exact: true }).fill(email);
       await page.getByLabel("Password", { exact: true }).fill("wrong password");
-      await login.click();
+      await submitCredentials(login, "sign-in");
       await expect(page.getByText(/Email or password is incorrect/)).toBeVisible();
       await page.getByLabel("Password", { exact: true }).fill(password);
-      await login.click();
+      await submitCredentials(login, "sign-in");
       await expect(page).toHaveURL(/\/play$/, { timeout: 45000 });
       await expect(page.getByText("Level 3 · Hard")).toBeVisible();
       await page.getByRole("button", { name: "Sign out" }).click();
