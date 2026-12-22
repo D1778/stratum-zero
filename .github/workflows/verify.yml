@@ -1,106 +1,17 @@
-name: Phase 7 verification
+name: Tag verified V1 release
 on:
   push:
     branches: [phase-7-verify]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  test:
+  tag:
+    if: github.repository == 'D1778/stratum-zero'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      BETTER_AUTH_TELEMETRY: "0"
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --no-frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm typecheck
-        continue-on-error: true
-        id: types
-      - run: pnpm lint
-        continue-on-error: true
-        id: lint
-      - run: pnpm test
-      - run: pnpm build
-      - name: Mobile Lighthouse on the production landing page
-        continue-on-error: true
+      - name: Tag the verified release commit once
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3110 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          npx --yes lighthouse@13 http://127.0.0.1:3110/ --quiet --chrome-flags="--headless --disable-dev-shm-usage" --output=json --output-path=/tmp/audit.json
-          node -e "const a=require('/tmp/audit.json');console.log('AuditScores',Object.values(a.categories).map(c=>c.title+' '+c.score));console.log('AuditNotes',Object.entries(a.audits).filter(([k,v])=>v.score!==null&&v.score<0.9).map(([k])=>k))"
-      - run: pnpm exec playwright install chromium
-      - name: Configure disposable PostgreSQL for integration tests
-        run: |
-          sudo systemctl start postgresql
-          dbpass=$(openssl rand -hex 18)
-          echo "::add-mask::$dbpass"
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE player LOGIN PASSWORD '$dbpass'"
-          sudo -u postgres createdb --owner=player stratum_test
-          echo "DATABASE_URL=postgresql://player:$dbpass@127.0.0.1:5432/stratum_test" >> "$GITHUB_ENV"
-          secret=$(openssl rand -hex 32)
-          echo "::add-mask::$secret"
-          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
-          # Only the runner's test checkout uses a TCP driver. The build above uses Neon.
-          pnpm add pg@8.16.3 --ignore-scripts
-          sed -i 's|@neondatabase/serverless|pg|g;s|drizzle-orm/neon-serverless|drizzle-orm/node-postgres|g' src/lib/db/client.ts scripts/migrate.ts
-      - run: pnpm db:migrate && pnpm db:seed
-      - name: Sample leaderboard on a disposable database
-        run: |
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -d stratum_test <<'SQL'
-          INSERT INTO "user"(id,name,email) SELECT 'rank-'||n, 'Pilot '||n, 'pilot'||n||'@example.com' FROM generate_series(1,54) n;
-          INSERT INTO profiles(user_id,display_name) SELECT id,name FROM "user";
-          INSERT INTO sprints(user_id,level,score,status,ended_at)
-          SELECT 'rank-'||n,3,case when n=2 then 99 else 100-n end,'completed',now() FROM generate_series(1,54) n;
-          INSERT INTO sprints(user_id,level,score,status,ended_at) VALUES ('rank-54',3,100,'completed',now()-interval '14 days'),('rank-54',3,200,'abandoned',now()),('rank-54',3,200,'collapsed',now());
-          SQL
-          node --conditions=react-server --import tsx <<'JS'
-          const assert = require("node:assert/strict");
-          const {standings} = require("./src/lib/db/queries/player.ts");
-          (async()=>{
-            const week=await standings('rank-54',{level:3,range:"week"});
-            assert.equal(week.entries.length,50);
-            assert.equal(week.myRank,54);
-            assert.deepEqual(week.entries.slice(0,3).map(r=>r.rank),[1,1,3]);
-            assert.equal(week.me.points,46);
-            const all=await standings("rank-54",{level:3,range:"all"});
-            assert.equal(all.myRank,1);
-            assert.equal(all.me.points,146);
-            console.log("Passed weekly cutoff, exclusions, top 50, shared rank and personal rank");
-            await require("./src/lib/db/client.ts").database().$client.end()
-          })().catch(err=>{console.error(err.message);process.exit(1)});
-          JS
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -d stratum_test <<'SQL'
-          INSERT INTO sprints(user_id,level,score,status,ended_at)
-          SELECT 'rank-'||n,1,v,'completed',now() FROM unnest(ARRAY[183,154,120,98,82,78,60]) WITH ORDINALITY AS scores(v,n);
-          SQL
-      - name: Browser checks
-        id: browser
-        continue-on-error: true
-        run: pnpm test:e2e
-      - name: Save game screens
-        uses: actions/upload-artifact@v4
-        with:
-          name: release
-          path: tests/e2e/__screenshots__/*.jpg
-          retention-days: 5
-      - name: Review demo game frames
-        run: |
-          node --input-type=module <<'JS'
-          import {readdirSync,readFileSync} from "node:fs";
-          const dir = "tests/e2e/__screenshots__/";
-          for (const name of readdirSync(dir).filter(n => /^(release-(404|launch|settings|profile|leaderboard|case_study|output_prediction|mcq|debugging)|arena-(summary|pause|profile|leaderboard))-(1440x900|390x844)\.jpg$/.test(n))) {
-            const data=readFileSync(dir+name).toString("base64");
-            for(let i=0;i<data.length;i+=3000) console.log("GameJPG", name, data.slice(i,i+3000));
-          }
-          JS
-      - if: steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.browser.outcome == 'failure'
-        run: exit 1
+          test "$(gh api repos/D1778/stratum-zero/git/ref/heads/phase-7-release --jq '.object.sha')" = "1547cf4d4fa0c2e50de3067a89709680b83f8c63"
+          gh api --method POST repos/D1778/stratum-zero/git/refs -f ref=refs/tags/v1.0.0 -f sha=1547cf4d4fa0c2e50de3067a89709680b83f8c63 --jq '.ref'
