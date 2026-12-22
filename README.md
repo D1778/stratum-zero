@@ -37,6 +37,16 @@ Choose **Redeem your life** to spin the reel. Wait for the countdown or press St
 - **Bug Smash** uses taps or the numbered shortcuts to catch JavaScript and Python syntax errors. Three misses or three wrong taps end the game.
 - **Type Sprint** checks each character, including indentation and capitalization. Tap the snippet to reopen the keyboard.
 
+The animated scanners pause during mini-games. If you prefer a still background, enable reduced motion in your device settings.
+
+| Preview | Phone | Desktop |
+| --- | --- | --- |
+| Roulette | [390 × 844](tests/e2e/__screenshots__/mini-roulette-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-roulette-1440x900.jpg) |
+| Binary Blitz | [390 × 844](tests/e2e/__screenshots__/mini-binary-blitz-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-binary-blitz-1440x900.jpg) |
+| Bug Smash | [390 × 844](tests/e2e/__screenshots__/mini-bug-smash-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-bug-smash-1440x900.jpg) |
+| Type Sprint | [390 × 844](tests/e2e/__screenshots__/mini-type-sprint-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-type-sprint-1440x900.jpg) |
+| Out of lives | [390 × 844](tests/e2e/__screenshots__/mini-collapsed-390x844.jpg) | [1440 × 900](tests/e2e/__screenshots__/mini-collapsed-1440x900.jpg) |
+
 No migration is needed for an existing Phase 5 database. The result score and duration use the existing JSON data column. Run `pnpm test:e2e redemption.spec.ts` with a disposable test database. The forced outcome controls are available only in development on `/play?sz_test=1` while a mini-game is running.
 
 ## Motion
