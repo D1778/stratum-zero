@@ -1,0 +1,31 @@
+name: Resolve V2 packages
+on:
+  push:
+    branches: [v2-verification]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --ignore-scripts --no-frozen-lockfile
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),pkg=require('./package.json');
+          for (const set of [pkg.dependencies,pkg.devDependencies]) for(const [name,v] of Object.entries(set))if(v==='latest')set[name]=JSON.parse(fs.readFileSync('node_modules/'+name+'/package.json')).version;
+          fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
+          NODE
+          pnpm install --lockfile-only --no-frozen-lockfile
+          node <<'NODE'
+          for (const f of ['package.json','pnpm-lock.yaml']) {
+           const s=require('fs').readFileSync(f,'utf8');
+           for(let i=0;i<s.length;i+=1400)console.log('V2FILE',f,encodeURIComponent(s.slice(i,i+1400)));
+          }
+          NODE
