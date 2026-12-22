@@ -6,7 +6,13 @@ const config: NextConfig = {
     "@jitl/quickjs-singlefile-cjs-release-sync",
   ],
   poweredByHeader: false,
-  turbopack: { root: process.cwd() },
+  turbopack: {
+    root: process.cwd(),
+    resolveAlias: {
+      // sql.js ships a conditional Node loader alongside its browser build.
+      fs: { browser: "./src/components/studio/no-filesystem.ts" },
+    },
+  },
   async headers() {
     const headers = [
       { key: "X-Content-Type-Options", value: "nosniff" },

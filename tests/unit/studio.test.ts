@@ -6,9 +6,23 @@ import { drill } from "../../src/lib/studio/drills";
 describe("Studio", () => {
   it("keeps reference answers and hints on the server", () => {
     expect(new Set(problems.map((p) => p.slug)).size).toBe(problems.length);
-    expect(problems.filter((p) => !p.variant)).toHaveLength(40);
+    expect(problems.filter((p) => !p.variant)).toHaveLength(52);
+    const patterns = new Set<string>();
+    let seed = 527;
+    const inputs = Array.from({ length: 96 }, (_, i) =>
+      Array.from(
+        { length: 1 + (i % 17) },
+        () =>
+          ((seed = (seed * 16807) % 2147483647) % ((i % 19) + 3)) -
+          Math.floor(((i % 19) + 3) / 2),
+      ),
+    );
     for (const p of problems) {
       const visible = publicTask(p);
+      const results = inputs.map((a) => p.solve(a));
+      expect(new Set(results).size, p.name).toBeGreaterThan(1);
+      expect(patterns.has(results.join()), p.name).toBe(false);
+      patterns.add(results.join());
       expect(visible).not.toHaveProperty("hint");
       expect(visible).not.toHaveProperty("solve");
       for (const input of hiddenInputs) expect(Number.isSafeInteger(p.solve(input))).toBe(true);

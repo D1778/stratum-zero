@@ -347,9 +347,12 @@ const tasks: Task[] = [
     "Return 1 if the array can be divided into two equal-sum groups, otherwise 0. Either group may be empty.",
     "Keep a set of reachable sums, updating from a snapshot for each value.",
     (a) => {
-      let s = new Set([0]);
-      for (const n of a) s = new Set([...s, ...Array.from(s, (x) => x + n)]);
-      return +s.has(sum(a) / 2);
+      // Flipping a negative sign swaps its partition. A bit represents each attainable sum.
+      const total = sum(a.map(Math.abs));
+      if (total % 2) return 0;
+      let reachable = BigInt(1);
+      for (const n of a) reachable |= reachable << BigInt(Math.abs(n));
+      return Number((reachable >> BigInt(total / 2)) & BigInt(1));
     },
   ],
   [
@@ -454,6 +457,36 @@ const mods: Modifier[] = [
     (a) => a.map((x) => a.filter((n) => n === x).length),
   ],
 ];
+mods.push(
+  [
+    "Feedback",
+    "From left to right replace each reading with itself minus the previous transformed reading. Use 0 before the first reading.",
+    (a) => {
+      let previous = 0;
+      return a.map((x) => (previous = x - previous));
+    },
+  ],
+  [
+    "Signed distance",
+    "Replace each value by its distance from the first value, negated if the original value is smaller than the last value.",
+    (a) => a.map((x) => Math.abs(x - a[0]) * (x < a[a.length - 1] ? -1 : 1)),
+  ],
+  [
+    "Pulse",
+    "First add the 0-based index to readings at even indices and subtract the index from readings at odd indices.",
+    (a) => a.map((x, i) => x + (i % 2 ? -i : i)),
+  ],
+);
+// Exclude transforms that preserve the original answer or give a constant result.
+// Stable IDs keep bookmarks and first solves intact if more remixes are added.
+const redundant = new Set([
+  43, 44, 46, 48, 50, 52, 53, 54, 58, 60, 64, 73, 161, 162, 163, 164, 168, 171, 176, 180, 182,
+  184, 186, 196, 198, 205, 245, 258, 284, 285, 286, 287, 289, 293, 294, 295, 296, 299, 301, 303,
+  304, 307, 310, 311, 313, 314, 315, 320, 327, 372, 389, 392, 397, 398, 399, 443, 444, 445, 446,
+  447, 449, 450, 452, 453, 454, 455, 456, 458, 459, 463, 464, 467, 469, 470, 471, 473, 474, 475,
+  501, 520,
+]);
+for (const id of [525, 532, 549, 565, 572, 589]) redundant.add(id);
 export const problems = mods
   .flatMap(([label, prefix, transform], m) =>
     tasks.map(([name, topic, prompt, hint, reference], i) => ({
@@ -471,11 +504,232 @@ export const problems = mods
   )
   .filter(
     (p) =>
+      !redundant.has(Number(p.slug.slice(1))) &&
       !(
         /^(Compression|Frequency map)/.test(p.name) &&
         /(Cold fronts|Mirror pairs|Zero windows|Signal triangles)/.test(p.name)
       ),
   );
+// Standalone advanced challenges use the same input protocol, without preprocessing.
+function links(a: List) {
+  return a.map((x) => Math.abs(x) % a.length);
+}
+function route(a: List, source: number) {
+  const path = new Set<number>();
+  const to = links(a);
+  let v = source;
+  while (!path.has(v)) {
+    path.add(v);
+    v = to[v];
+  }
+  return { path: [...path], repeat: v };
+}
+const graph = "Each index i has a directed edge to abs(a[i]) modulo the array length. ";
+const advanced: Task[] = [
+  [
+    "Orbital loop",
+    "Graphs",
+    graph + "Starting at index 0, return the length of the cycle eventually reached.",
+    "Record the first step at each visited node. Subtract it from the step of the first repeat.",
+    (a) => {
+      const { path, repeat } = route(a, 0);
+      return path.length - path.indexOf(repeat);
+    },
+  ],
+  [
+    "Signal islands",
+    "Graphs",
+    graph + "Ignoring edge direction, how many connected components are there?",
+    "Union the endpoints of each edge. Count distinct representative nodes.",
+    (a) => {
+      const labels = a.map((_, i) => i);
+      links(a).forEach((to, i) => {
+        const old = labels[i],
+          next = labels[to];
+        for (let j = 0; j < a.length; j++) if (labels[j] === old) labels[j] = next;
+      });
+      return new Set(labels).size;
+    },
+  ],
+  [
+    "Loop census",
+    "Graphs",
+    graph + "Count the vertices that lie on a cycle, including self loops.",
+    "Repeatedly remove nodes of in-degree zero. The remaining vertices lie on cycles.",
+    (a) => a.filter((_, i) => route(a, i).repeat === i).length,
+  ],
+  [
+    "Evacuation",
+    "Graphs",
+    "From index i you may jump either left or right exactly abs(a[i]) steps, remaining inside the array. Return the fewest jumps from index 0 to any zero reading, or −1.",
+    "Use a breadth-first search with visited indices. Each jump has unit cost.",
+    (a) => {
+      const q = [0],
+        dist = a.map(() => -1);
+      dist[0] = 0;
+      for (const i of q) {
+        if (a[i] === 0) return dist[i];
+        for (const j of [i + a[i], i - a[i]])
+          if (dist[j] === -1) {
+            q.push(j);
+            dist[j] = dist[i] + 1;
+          }
+      }
+      return -1;
+    },
+  ],
+  [
+    "Outpost",
+    "Trees",
+    "Interpret the array as a complete binary tree in breadth-first order. Find the maximum sum of a path from the root to a leaf.",
+    "A leaf has no children. Add the node value to the larger available child result, even if negative.",
+    (a) => {
+      const best = (i: number): number =>
+        a[i] +
+        (2 * i + 1 < a.length
+          ? Math.max(best(2 * i + 1), 2 * i + 2 < a.length ? best(2 * i + 2) : -Infinity)
+          : 0);
+      return best(0);
+    },
+  ],
+  [
+    "Independent grid",
+    "Trees",
+    "Interpret the readings as a complete binary tree in breadth-first order. Maximise the sum of selected nodes with no parent and child both selected. Allow the empty set.",
+    "For each subtree return the two best scores with its root taken and skipped.",
+    (a) => {
+      const best = (i: number): number[] => {
+        if (i >= a.length) return [0, 0];
+        const l = best(2 * i + 1),
+          r = best(2 * i + 2);
+        return [Math.max(...l) + Math.max(...r), a[i] + l[0] + r[0]];
+      };
+      return Math.max(...best(0));
+    },
+  ],
+  [
+    "Edge duel",
+    "Game theory",
+    "Two players alternate removing one value from either end and adding it to their own score. Both maximise their final score difference. Return first player score minus second player score.",
+    "In each interval take the chosen endpoint minus the best remaining difference for your opponent.",
+    (a) => {
+      const dp = a.slice();
+      for (let w = 1; w < a.length; w++)
+        for (let i = 0; i + w < a.length; i++)
+          dp[i] = Math.max(a[i] - dp[i + 1], a[i + w] - dp[i]);
+      return dp[0];
+    },
+  ],
+  [
+    "Palindrome repair",
+    "Dynamic programming",
+    "Return the minimum number of single-value insertions required to make the sequence a palindrome.",
+    "Use an interval table. Equal ends need no extra insertion. Otherwise take one plus the cheaper subproblem.",
+    (a) => {
+      const dp = a.map(() => a.map(() => 0));
+      for (let w = 1; w < a.length; w++)
+        for (let i = 0; i + w < a.length; i++) {
+          const j = i + w;
+          dp[i][j] =
+            a[i] === a[j] ? dp[i + 1][j - 1] : 1 + Math.min(dp[i + 1][j], dp[i][j - 1]);
+        }
+      return dp[0][a.length - 1];
+    },
+  ],
+  [
+    "Cargo hold",
+    "Binary search",
+    "Ship loads of weight abs(a[i]) in order using at most three nonempty contiguous batches. Minimise the maximum total weight of a batch.",
+    "Binary search the capacity and greedily fill each batch until the next load would exceed it.",
+    (a) => {
+      const v = a.map(Math.abs);
+      let l = Math.max(...v),
+        r = sum(v);
+      while (l < r) {
+        const m = (l + r) >> 1;
+        let n = 1,
+          w = 0;
+        for (const x of v) {
+          if (w + x > m) {
+            n++;
+            w = 0;
+          }
+          w += x;
+        }
+        if (n > 3) l = m + 1;
+        else r = m;
+      }
+      return l;
+    },
+  ],
+  [
+    "Dual trader",
+    "Dynamic programming",
+    "Maximise total gain from at most two trades. Buy before selling and complete a trade before buying again. Each action uses a distinct index.",
+    "Keep best scores after one buy, one sale, two buys and two sales. Update in reverse order.",
+    (a) => {
+      let buy = -Infinity,
+        sell = 0,
+        buy2 = -Infinity,
+        sell2 = 0;
+      for (const p of a) {
+        sell2 = Math.max(sell2, buy2 + p);
+        buy2 = Math.max(buy2, sell - p);
+        sell = Math.max(sell, buy + p);
+        buy = Math.max(buy, -p);
+      }
+      return sell2;
+    },
+  ],
+  [
+    "Reservoir network",
+    "Greedy",
+    "Index i starts with abs(a[i]) units of energy. Moving to the next index on a ring costs the floor of the average absolute reading. Start empty and collect energy before each move. Return the smallest index from which one lap is possible.",
+    "When a partial sum goes negative, none of the candidate starts in that failed stretch can work.",
+    (a) => {
+      const cost = Math.floor(sum(a.map(Math.abs)) / a.length);
+      let start = 0,
+        s = 0;
+      a.forEach((n, i) => {
+        s += Math.abs(n) - cost;
+        if (s < 0) {
+          start = i + 1;
+          s = 0;
+        }
+      });
+      return start;
+    },
+  ],
+  [
+    "Fuse cost",
+    "Interval DP",
+    "Merge adjacent piles of size abs(a[i]) until one remains. A merge costs the sum of the two pile sizes and produces a pile of that size. Minimise total cost.",
+    "Try each final split of every interval. Add the interval sum to the optimal left and right costs.",
+    (a) => {
+      const dp = a.map(() => a.map(() => 0));
+      for (let w = 1; w < a.length; w++)
+        for (let i = 0; i + w < a.length; i++) {
+          const j = i + w;
+          let best = Infinity;
+          for (let k = i; k < j; k++) best = Math.min(best, dp[i][k] + dp[k + 1][j]);
+          dp[i][j] = best + sum(a.slice(i, j + 1).map(Math.abs));
+        }
+      return dp[0][a.length - 1];
+    },
+  ],
+];
+advanced.forEach(([name, topic, prompt, hint, solve], i) =>
+  problems.push({
+    slug: "p" + (700 + i),
+    name,
+    topic,
+    prompt,
+    hint,
+    solve,
+    variant: "",
+    level: i < 6 ? 4 : 5,
+  }),
+);
 export const examples = [
   [4, -2, 4, 0, 5],
   [3, 3, -1, -1, 2, 1],

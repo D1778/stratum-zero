@@ -180,7 +180,7 @@ function Puzzle({
   function hit(v: string) {
     if (v !== task.solution[step]) {
       if (lives === 1) {
-        end({ won: false, score: 20 * round, durationMs: Date.now() - start });
+        end({ won: false, score: 20 * round, durationMs: (duration - seconds) * 1000 });
         return;
       }
       lose(lives - 1);
@@ -193,7 +193,7 @@ function Puzzle({
       return;
     }
     if (round === 4) {
-      end({ won: true, score: 100, durationMs: Date.now() - start });
+      end({ won: true, score: 100, durationMs: (duration - seconds) * 1000 });
       return;
     }
     set(round + 1);
@@ -230,7 +230,7 @@ export default function Arcade() {
     [result, end] = useState<GameResult>();
   function start(i: number) {
     pick(i);
-    reset(Math.floor(Math.random() * 2147483646) + 1);
+    reset((crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1);
     end(undefined);
   }
   const Game = registry[Object.keys(registry)[game] as GameKey]?.component;
