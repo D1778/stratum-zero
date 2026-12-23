@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronsRight } from "lucide-react";
 import { Airlock } from "./airlock";
+
+const INTRO_SECONDS = 5;
 
 export function GameLoader({ intro = false }: { intro?: boolean }) {
   const pathname = usePathname();
@@ -29,19 +30,18 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
       queueMicrotask(close);
       return;
     }
-    function skip(e: KeyboardEvent) {
-      if (e.key === "Tab" || e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-        if (e.key !== "Tab") e.preventDefault();
-        close();
-      }
+    // Keep keyboard input from activating the level picker behind the overlay.
+    function guard(e: KeyboardEvent) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "Tab" || e.key === "Enter" || e.key === " ") e.preventDefault();
     }
     // Also clean up if CSS finished before hydration or an animation was cancelled.
-    const timer = window.setTimeout(close, 3400);
-    window.addEventListener("keydown", skip);
+    const timer = window.setTimeout(close, INTRO_SECONDS * 1000 + 500);
+    window.addEventListener("keydown", guard);
     motion.addEventListener("change", close);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("keydown", skip);
+      window.removeEventListener("keydown", guard);
       motion.removeEventListener("change", close);
     };
   }, [intro, pathname, visible]);
@@ -50,6 +50,7 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
     <div
       className={intro ? "sz-loader sz-intro" : "sz-loader sz-wait"}
       data-quiet={quiet}
+      style={{ "--intro-seconds": INTRO_SECONDS } as CSSProperties}
       onAnimationEnd={
         intro
           ? (e) => {
@@ -67,16 +68,18 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
           <span />
         </div>
         <div className="sz-boot-caption">
-          {intro ? "Descend. Decode. Demonstrate." : "Loading…"}
+          Loading…
+          {intro && (
+            <span className="sz-countdown" aria-hidden="true">
+              <span>
+                {Array.from({ length: INTRO_SECONDS }, (_, i) => (
+                  <span key={i}>00:{String(INTRO_SECONDS - i).padStart(2, "0")}</span>
+                ))}
+              </span>
+            </span>
+          )}
         </div>
       </div>
-      {intro && (
-        <button type="button" className="sz-skip" onClick={() => setVisible(false)}>
-          <span>
-            Skip intro <ChevronsRight size={18} aria-hidden="true" />
-          </span>
-        </button>
-      )}
     </div>
   );
 }

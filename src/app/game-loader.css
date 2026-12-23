@@ -1,5 +1,6 @@
 .sz-loader {
-  --duration: 2.85s;
+  --duration: calc(var(--intro-seconds) * 1s);
+  --track: clamp(200px, 26vw, 410px);
   --steel: #bdd4db;
   --housing: min(137vw, 119svh);
   position: fixed;
@@ -81,7 +82,7 @@
 .sz-orbit {
   transform-origin: 50% 50%;
   transform-box: view-box;
-  animation: sz-unlock 1.85s cubic-bezier(0.46, 0.02, 0.18, 1) both;
+  animation: sz-unlock calc(var(--duration) * 0.65) cubic-bezier(0.46, 0.02, 0.18, 1) both;
 }
 .sz-inner-race {
   animation-direction: reverse;
@@ -128,7 +129,7 @@
     0 0 16px #11dbc72e;
 }
 .sz-intro .sz-diaphragm {
-  animation: sz-leaf-turn 1.4s ease-in-out both;
+  animation: sz-leaf-turn calc(var(--duration) * 0.49) ease-in-out both;
 }
 .sz-leaf span {
   background:
@@ -152,7 +153,8 @@
   clip-path: polygon(49.8% 49.8%, 50.2% 50.2%, 108% 66%, 108% 34%);
 }
 .sz-intro .sz-leaf span {
-  animation: sz-open 1.16s 0.15s cubic-bezier(0.52, 0, 0.19, 1) both;
+  animation: sz-open calc(var(--duration) * 0.41) calc(var(--duration) * 0.05)
+    cubic-bezier(0.52, 0, 0.19, 1) both;
 }
 .sz-wait .sz-leaf {
   display: none;
@@ -212,8 +214,8 @@
   color: #86f3e1;
 }
 .sz-charge {
-  width: clamp(150px, 26vw, 410px);
-  height: 2px;
+  width: var(--track);
+  height: 3px;
   margin-top: clamp(12px, 2svh, 22px);
   background: #d5ecf73b;
 }
@@ -239,10 +241,30 @@
   animation: sz-wordmark 1.48s 0.22s cubic-bezier(0.18, 0.71, 0.18, 1) both;
 }
 .sz-intro .sz-charge span {
-  animation: sz-prime 2.36s cubic-bezier(0.31, 0, 0.3, 1) both;
+  animation: sz-prime var(--duration) linear both;
 }
 .sz-intro .sz-boot-caption {
-  animation: sz-wait-in 0.65s 0.67s backwards;
+  display: flex;
+  justify-content: space-between;
+  width: var(--track);
+  color: #e3edf1;
+}
+.sz-countdown {
+  color: #86f3e1;
+  height: 1lh;
+  overflow: hidden;
+  letter-spacing: 0.1em;
+}
+.sz-countdown span {
+  display: block;
+}
+.sz-countdown > span {
+  animation: sz-tick var(--duration) steps(var(--intro-seconds), end) both;
+}
+@keyframes sz-tick {
+  to {
+    transform: translateY(-100%);
+  }
 }
 .sz-wait .sz-charge {
   overflow: hidden;
@@ -250,38 +272,6 @@
 .sz-wait .sz-charge span {
   width: 54%;
   animation: sz-circuit 1.35s ease-in-out infinite;
-}
-.sz-skip {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  padding: 0 max(4vw, env(safe-area-inset-right)) max(3svh, env(safe-area-inset-bottom), 10px) 0;
-}
-.sz-skip span {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 14px;
-  color: #c4d7df;
-  font-weight: 500;
-  font-size: 14px;
-  border-radius: 5px;
-  text-shadow: 0 1px 8px #000;
-}
-.sz-skip svg {
-  color: #7af2da;
-}
-.sz-skip:focus-visible {
-  outline: none;
-}
-.sz-skip:is(:focus-visible, :active) span {
-  outline: 2px solid var(--portal-cyan);
 }
 body:has(.sz-loader) .backdrop * {
   animation-play-state: paused;
@@ -371,7 +361,7 @@ body:has(.sz-loader) .backdrop * {
 }
 @keyframes sz-exit {
   0%,
-  86% {
+  93% {
     opacity: 1;
     visibility: visible;
   }
@@ -390,7 +380,7 @@ body:has(.sz-loader) .backdrop * {
 }
 @keyframes sz-prime {
   from {
-    transform: scaleX(0.01);
+    transform: scaleX(0);
   }
   to {
     transform: scaleX(1);
@@ -418,10 +408,6 @@ body:has(.sz-loader) .backdrop * {
   .sz-boot-panel {
     bottom: max(15svh, 78px);
   }
-  .sz-skip {
-    justify-content: center;
-    padding-right: 0;
-  }
   .sz-boot-caption {
     letter-spacing: 0.18em;
   }
@@ -441,9 +427,6 @@ body:has(.sz-loader) .backdrop * {
   }
   .sz-charge {
     margin-top: 7px;
-  }
-  .sz-skip {
-    padding: 0 2vw 6px 0;
   }
 }
 .sz-wait[data-quiet="true"],

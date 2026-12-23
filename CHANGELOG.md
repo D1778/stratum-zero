@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 · Timed intro
+
+- The home airlock now runs for five seconds with a loading bar and countdown. It opens the level picker automatically, with no skip control or shortcuts.
+- Reduced motion and Studio’s low-motion preference still bypass the intro. Navigation within the app has no added delay.
+
 ## 2026-12-23 · Alpine descent
 
 - Replaced the cartoon intro with a mechanical iris opening onto an alpine expedition. Rings unlock in opposite directions before the viewpoint passes through the airlock.
