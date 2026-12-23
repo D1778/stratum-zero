@@ -43,7 +43,7 @@ for (const [width, height] of [
         await image.decode();
         return image.naturalWidth;
       });
-      expect(plate).toBeGreaterThan(1400);
+      expect(plate).toBe(width <= 800 ? 900 : 1600);
       const sample = async (time: number) =>
         splash.evaluate((el, t) => {
           for (const a of el.getAnimations({ subtree: true })) {
@@ -95,6 +95,13 @@ for (const [width, height] of [
         el.getAnimations().forEach((animation) => animation.finish()),
       );
       await expect(splash).toHaveCount(0, { timeout: 2000 });
+      const cost = await page.locator(".backdrop").evaluate((el) => ({
+        elements: el.querySelectorAll("*").length,
+        moving: el.getAnimations({ subtree: true }).filter((a) => a.playState === "running")
+          .length,
+      }));
+      expect(cost.elements).toBeLessThan(250);
+      expect(cost.moving).toBeLessThanOrEqual(width <= 800 ? 1 : 3);
       await expect(page.getByRole("button", { name: /Choose Stratum/ })).toHaveCount(3);
     },
   );
@@ -106,6 +113,14 @@ test("Home intro finishes automatically and stays away on internal navigation", 
   await expect(page.locator(".sz-intro")).toHaveCSS("animation-duration", "5s");
   await expect(page.locator(".sz-intro")).toHaveCount(0, { timeout: 7000 });
   await page.getByRole("button", { name: /Choose Stratum I .*Surface/ }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByRole("link", { name: "Back to levels" })).toBeVisible();
+  await expect(page.locator(".sz-optics")).toHaveCount(0);
+  expect(
+    await page
+      .locator(".backdrop")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBe(0);
   await page.getByRole("link", { name: "Back to levels" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("STRATUM ZERO");
   await expect(page.locator(".sz-intro")).toHaveCount(0);

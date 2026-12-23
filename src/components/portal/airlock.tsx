@@ -1,4 +1,4 @@
-// The landscape is at infinity. The two races and the iris sit at different depths.
+// The Code Arena sits beyond the airlock. The two races and the iris sit at different depths.
 const segments = Array.from({ length: 12 }, (_, i) => i);
 const boltPattern = [-1, 1];
 
@@ -164,7 +164,7 @@ export function Airlock({ id }: { id: string }) {
         <div className="sz-polish" />
       </div>
       <div className="sz-dust">
-        {Array.from({ length: 36 }, (_, i) => (
+        {Array.from({ length: 12 }, (_, i) => (
           <i
             key={i}
             style={{

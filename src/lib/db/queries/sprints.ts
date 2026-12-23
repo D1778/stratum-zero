@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, desc, sql } from "drizzle-orm";
+import { and, eq, desc, sql, isNull, exists } from "drizzle-orm";
 import {
   difficultyFor,
   gameKeys,
@@ -26,7 +26,7 @@ import { selectNextQuestion } from "../../game/selection";
 import { scoreAnswer } from "../../game/scoring";
 import { evaluateBadges, tier } from "../../game/badges";
 import { timeLimit, timing, outcome, INITIAL_LIVES } from "../../game/rules";
-import { highlight } from "../../game/highlight";
+
 import type { Choice, State, Round, Stats, Feedback } from "../../game/sprint";
 import type { Question } from "../../game/question";
 
@@ -86,7 +86,22 @@ async function active(tx: Tx, userId: string) {
   return s;
 }
 
-export function activeSprint(userId: string) {
+export async function activeSprint(userId: string) {
+  // A read-only visit needs no profile lock unless a redemption may have expired.
+  // Re-read under the existing lock before making any changes.
+  const db = database();
+  const pendingRun = db
+    .select({ id: minigameRuns.id })
+    .from(sprintItems)
+    .innerJoin(minigameRuns, eq(minigameRuns.sprintItemId, sprintItems.id))
+    .where(and(eq(sprintItems.sprintId, sprints.id), isNull(minigameRuns.finishedAt)));
+  const [row] = await db
+    .select({ sprint: sprints, pending: exists(pendingRun) })
+    .from(sprints)
+    .where(and(eq(sprints.userId, userId), eq(sprints.status, "active")))
+    .limit(1);
+  if (!row) return null;
+  if (!row.pending) return stats(row.sprint);
   return locked(userId, async (tx) => {
     const current = await active(tx, userId);
     if (!current) return null;
@@ -130,7 +145,7 @@ async function publicRound(item: Item): Promise<Round> {
     servedAt: item.servedAt.getTime(),
     hintUsed: item.hintUsed,
     hasClue: !!q.hint,
-    lines: q.code ? await highlight(q.code) : undefined,
+    lines: q.code ? await (await import("../../game/highlight")).highlight(q.code) : undefined,
     serverNow: Date.now(),
   };
 }
@@ -192,38 +207,77 @@ export async function next(userId: string, id: string) {
     if (s.status !== "active") return null;
     if (run && !run.finishedAt) throw new GameError("Finish the mini-game first.");
     if (last && !last.answeredAt) return { item: last, s };
-    const pool = await tx
-      .select()
-      .from(questions)
-      .where(and(eq(questions.level, s.level), eq(questions.status, "published")));
-    const history = await tx
+    const history = tx
       .select({
         id: sprintItems.questionId,
-        when: sql<number>`max(extract(epoch from ${sprintItems.servedAt}))`.mapWith(Number),
+        when: sql<number>`max(extract(epoch from ${sprintItems.servedAt}))`
+          .mapWith(Number)
+          .as("seen_at"),
       })
       .from(sprintItems)
       .innerJoin(sprints, eq(sprintItems.sprintId, sprints.id))
       .where(and(eq(sprints.userId, userId), eq(sprints.level, s.level)))
-      .groupBy(sprintItems.questionId);
-    const recent = last
-      ? await tx
-          .select({ q: sprintItems.questionSnapshot })
-          .from(sprintItems)
-          .where(eq(sprintItems.sprintId, id))
-          .orderBy(desc(sprintItems.position))
-          .limit(2)
-      : [];
-    const q = selectNextQuestion(
-      new Map(history.map((r) => [r.id, r.when])),
+      .groupBy(sprintItems.questionId)
+      .as("history");
+    // Send only selection metadata across the database connection. Fetch and
+    // validate the winning question once, including its private answer.
+    const pool = await tx
+      .select({
+        id: questions.id,
+        category: questions.category,
+        asOf: questions.asOf,
+        expiresAt: questions.expiresAt,
+        when: history.when,
+      })
+      .from(questions)
+      .leftJoin(history, eq(history.id, questions.id))
+      .where(and(eq(questions.level, s.level), eq(questions.status, "published")));
+    const recent =
+      last && last.position > 1
+        ? await tx
+            .select({
+              category: sql<Question["category"]>`${sprintItems.questionSnapshot}->>'category'`,
+            })
+            .from(sprintItems)
+            .where(eq(sprintItems.sprintId, id))
+            .orderBy(desc(sprintItems.position))
+            .limit(2)
+        : [];
+    const level = s.level as Question["level"];
+    const today = new Date().toISOString().slice(0, 10);
+    const selected = selectNextQuestion(
+      new Map(pool.flatMap((r) => (r.when === null ? [] : [[r.id, r.when] as const]))),
       {
-        pool: pool.map(unpack),
-        recent: recent.flatMap((x) => (x.q ? [x.q.category] : [])),
-        today: new Date().toISOString().slice(0, 10),
-        level: s.level as Question["level"],
+        pool: pool.map((r) => ({
+          id: r.id,
+          level,
+          status: "published" as const,
+          category: r.category,
+          asOf: r.asOf ?? undefined,
+          expiresAt: r.expiresAt ?? undefined,
+        })),
+        recent: recent.map((r) => r.category),
+        today,
+        level,
       },
       Math.random,
     );
-    if (!q) throw new GameError("No eligible questions are available. Try another level.", 422);
+    if (!selected)
+      throw new GameError("No eligible questions are available. Try another level.", 422);
+    const [row] = await tx
+      .select()
+      .from(questions)
+      .where(
+        and(
+          eq(questions.id, selected.id),
+          eq(questions.level, level),
+          eq(questions.status, "published"),
+          eq(questions.category, selected.category),
+        ),
+      );
+    if (!row || (row.asOf && row.asOf > today) || (row.expiresAt && row.expiresAt <= today))
+      throw new GameError("This question changed. Try again.");
+    const q = unpack(row);
     const [item] = await tx
       .insert(sprintItems)
       .values({

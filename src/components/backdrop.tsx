@@ -1,5 +1,14 @@
-// Mechanical shutters, etched traces and traveling light. All motion is CSS driven.
-const ticks = Array.from({ length: 60 }, (_, i) => i * 6);
+// Batch the static tick marks into two paths rather than 120 separate SVG nodes.
+function ticks(step: number, length: number) {
+  return Array.from({ length: 60 / step }, (_, i) => {
+    const angle = (i * step * Math.PI) / 30;
+    const point = (r: number) =>
+      (r * Math.sin(angle)).toFixed(2) + " " + (-r * Math.cos(angle)).toFixed(2);
+    return "M" + point(214) + "L" + point(214 - length);
+  }).join("");
+}
+const smallTicks = ticks(1, 6),
+  majorTicks = ticks(5, 20);
 function Iris({ side }: { side: string }) {
   const id = "optics-" + side;
   return (
@@ -40,13 +49,16 @@ function Iris({ side }: { side: string }) {
           <use key={i} href={"#" + id + "-blade"} transform={"rotate(" + i * 30 + ")"} />
         ))}
       </g>
-      {Array.from({ length: 6 }, (_, i) => (
-        <g key={i} transform={"rotate(" + i * 60 + ")"}>
+      <defs>
+        <g id={id + "-arm"}>
           <use href={"#" + id + "-brace"} />
           <circle cy="-184" r="6" fill="#041019" stroke="#506570" />
           <path d="M-5 -173H5" strokeWidth="2" />
           <path d="M-9 -116h18l-4 8H-5Z" fill="currentColor" stroke="none" />
         </g>
+      </defs>
+      {Array.from({ length: 6 }, (_, i) => (
+        <use key={i} transform={"rotate(" + i * 60 + ")"} href={"#" + id + "-arm"} />
       ))}
       <circle r="87" strokeWidth="2" strokeDasharray="30 15.55" />
       <circle r="34" fill="#030b11" stroke="#7e9aaa" strokeWidth="3" />
@@ -89,12 +101,7 @@ function Rail({ side }: { side: string }) {
       />
       <path d="M13 35L46 68V92L15 123M14 290L32 310V421L13 440" strokeWidth="3" />
       <path d="M61 154H73L91 172V345L104 358V467L63 508V578" strokeOpacity=".5" />
-      <path
-        className="rail-packet"
-        pathLength="100"
-        d="M61 154H73L91 172V345L104 358V467L63 508V578"
-        strokeWidth="3"
-      />
+
       <path
         d="M13 153H23M13 167H23M13 181H23M13 195H23M13 209H23M13 223H23M13 237H23"
         strokeWidth="6"
@@ -132,14 +139,8 @@ function Rotor({ side }: { side: "port" | "starboard" }) {
         <circle r="228" strokeDasharray="96 12 6 8" strokeOpacity=".35" />
         <circle r="214" strokeOpacity=".2" />
         <g className="orbit">
-          {ticks.map((a) => (
-            <path
-              key={a}
-              transform={"rotate(" + a + ")"}
-              d={a % 30 === 0 ? "M0 -214v20" : "M0 -214v6"}
-              strokeWidth={a % 30 === 0 ? 3 : 1}
-            />
-          ))}
+          <path d={smallTicks} />
+          <path d={majorTicks} strokeWidth="3" />
           <circle
             r="182"
             strokeWidth="5"
@@ -150,19 +151,31 @@ function Rotor({ side }: { side: "port" | "starboard" }) {
           <circle cy="-222" r="5" fill="currentColor" />
         </g>
         <g className="orbit reverse">
-          {ticks
-            .filter((a) => a % 30 === 0)
-            .map((a) => (
-              <g key={a} transform={"rotate(" + a + ")"}>
-                <path
-                  d="M-8 -169 35 -165 59 -127 25 -111 0 -142Z"
-                  fill="currentColor"
-                  fillOpacity=".075"
-                  strokeOpacity=".4"
-                />
-                <path d="M1 -158 28 -155 34 -145" strokeWidth="3" />
-              </g>
-            ))}
+          <path
+            d={Array.from({ length: 12 }, (_, i) => {
+              const t = (i * Math.PI) / 6;
+              const pt = (x: number, y: number) =>
+                (x * Math.cos(t) - y * Math.sin(t)).toFixed(2) +
+                " " +
+                (x * Math.sin(t) + y * Math.cos(t)).toFixed(2);
+              return (
+                "M" +
+                pt(-8, -169) +
+                "L" +
+                pt(35, -165) +
+                "L" +
+                pt(59, -127) +
+                "L" +
+                pt(25, -111) +
+                "L" +
+                pt(0, -142) +
+                "Z"
+              );
+            }).join("")}
+            fill="currentColor"
+            fillOpacity=".075"
+            strokeOpacity=".4"
+          />
           <circle r="103" strokeDasharray="15 4 2 4" />
         </g>
         <circle r="90" strokeWidth="9" strokeOpacity=".13" />
@@ -194,16 +207,6 @@ export function Backdrop() {
               return (
                 <g key={j}>
                   <path d={path} stroke="currentColor" strokeOpacity=".16" />
-                  {j % 2 === 0 && (
-                    <path
-                      className="signal"
-                      d={path}
-                      pathLength="100"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      style={{ animationDelay: -j * 1.7 + "s" }}
-                    />
-                  )}
                   <circle cx={x} cy={y} r="3" fill="currentColor" opacity=".5" />
                 </g>
               );

@@ -128,7 +128,7 @@ The Drizzle migrations in `drizzle/` are versioned. Use `pnpm db:generate` after
 
 ## Production checklist
 
-- [ ] Select the verified V1 revision in Vercel and use the Next.js preset. Use a separate Neon production database. Keep previews connected to a non-production database.
+- [ ] Follow the [V2 deployment plan](docs/DEPLOYMENT.md). Verify the selected revision in a Vercel preview before release. Keep the preview and production Neon databases separate.
 - [ ] Set the following variables for the production environment. Keep private values out of source control, client code and screenshots.
 
 | Variable                                      | Production value                                       |

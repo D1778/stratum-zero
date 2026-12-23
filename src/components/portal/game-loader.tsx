@@ -5,28 +5,19 @@ import { Airlock } from "./airlock";
 
 const INTRO_SECONDS = 5;
 
-export function GameLoader({ intro = false }: { intro?: boolean }) {
+export function GameLoader() {
   const pathname = usePathname();
   // The root layout survives navigation. Only a fresh home document plays the descent.
-  const [visible, setVisible] = useState(() => !intro || pathname === "/");
-  const [quiet, setQuiet] = useState(false);
+  const [visible, setVisible] = useState(() => pathname === "/");
   useEffect(() => {
     if (!visible) return;
     let lightweight = false;
     try {
       lightweight = localStorage.getItem("sz-lightweight") === "1";
     } catch {}
-    if (lightweight) {
-      queueMicrotask(() => {
-        if (intro) setVisible(false);
-        else setQuiet(true);
-      });
-      return;
-    }
-    if (!intro) return;
     const close = () => setVisible(false);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (pathname !== "/" || motion.matches) {
+    if (lightweight || pathname !== "/" || motion.matches) {
       queueMicrotask(close);
       return;
     }
@@ -44,22 +35,17 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
       window.removeEventListener("keydown", guard);
       motion.removeEventListener("change", close);
     };
-  }, [intro, pathname, visible]);
-  if (!visible || (intro && pathname !== "/")) return null;
+  }, [pathname, visible]);
+  if (!visible || pathname !== "/") return null;
   return (
     <div
-      className={intro ? "sz-loader sz-intro" : "sz-loader sz-wait"}
-      data-quiet={quiet}
+      className="sz-loader sz-intro"
       style={{ "--intro-seconds": INTRO_SECONDS } as CSSProperties}
-      onAnimationEnd={
-        intro
-          ? (e) => {
-              if (e.target === e.currentTarget) setVisible(false);
-            }
-          : undefined
-      }
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setVisible(false);
+      }}
     >
-      <Airlock id={intro ? "entry-" : "transit-"} />
+      <Airlock id="entry-" />
       <div className="sz-boot-panel" role="status" aria-atomic="true">
         <div className="sz-boot-title">
           STRATUM <span>ZERO</span>
@@ -69,15 +55,13 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
         </div>
         <div className="sz-boot-caption">
           Loading…
-          {intro && (
-            <span className="sz-countdown" aria-hidden="true">
-              <span>
-                {Array.from({ length: INTRO_SECONDS }, (_, i) => (
-                  <span key={i}>00:{String(INTRO_SECONDS - i).padStart(2, "0")}</span>
-                ))}
-              </span>
+          <span className="sz-countdown" aria-hidden="true">
+            <span>
+              {Array.from({ length: INTRO_SECONDS }, (_, i) => (
+                <span key={i}>00:{String(INTRO_SECONDS - i).padStart(2, "0")}</span>
+              ))}
             </span>
-          )}
+          </span>
         </div>
       </div>
     </div>

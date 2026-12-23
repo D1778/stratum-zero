@@ -1,4 +1,8 @@
-import { GameLoader } from "@/components/portal/game-loader";
+// In-app navigation only needs a small indicator while the page streams.
 export default function Loading() {
-  return <GameLoader />;
+  return (
+    <div className="sz-route-loading" role="status">
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 · Code Arena and performance
+
+- The airlock reveals a coding arena with three illuminated platforms. Phones use a smaller WebP. Internal page loads use a slim progress bar.
+- Reduced the number of background elements and stopped continuous background motion during editing and gameplay.
+- Split Studio tools and language modes, deferred the JavaScript runtime and syntax highlighter, and reduced database work for player visits and question selection.
+
 ## 2026-12-23 · Timed intro
 
 - The home airlock now runs for five seconds with a loading bar and countdown. It opens the level picker automatically, with no skip control or shortcuts.

@@ -1,14 +1,20 @@
-import variant from "@jitl/quickjs-singlefile-cjs-release-sync";
-import { newQuickJSWASMModuleFromVariant } from "quickjs-emscripten-core";
 import type { Language, Verdict } from "./common";
 import { examples, hiddenInputs, type problems } from "./problems";
 import { randomInt } from "node:crypto";
-let engine: ReturnType<typeof newQuickJSWASMModuleFromVariant> | undefined;
+// Studio and community pages only check service availability. Load the VM on first execution.
+async function createEngine() {
+  const [{ default: variant }, { newQuickJSWASMModuleFromVariant }] = await Promise.all([
+    import("@jitl/quickjs-singlefile-cjs-release-sync"),
+    import("quickjs-emscripten-core"),
+  ]);
+  return newQuickJSWASMModuleFromVariant(variant);
+}
+let engine: ReturnType<typeof createEngine> | undefined;
 type Task = (typeof problems)[number];
 type Execution = { out: number[]; failure?: string; memory?: number; detail?: string };
 
 async function local(code: string, tests: number[][]): Promise<Execution> {
-  const wasm = await (engine ??= newQuickJSWASMModuleFromVariant(variant));
+  const wasm = await (engine ??= createEngine());
   const end = performance.now() + 600;
   const out: number[] = [];
   for (const a of tests) {

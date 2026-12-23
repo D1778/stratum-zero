@@ -13,12 +13,12 @@ export default async function Play({
   searchParams: Promise<{ run?: string }>;
 }) {
   const user = await requireUser();
-  let profile = await findProfile(user.id);
+  const [saved, active] = await Promise.all([findProfile(user.id), activeSprint(user.id)]);
+  let profile = saved;
   if (!profile) {
     await syncProfile(user, undefined);
     profile = await findProfile(user.id);
   }
-  const active = await activeSprint(user.id);
   const level = readLevel(String(profile.selectedLevel)) ?? levels[0];
   const run = z.uuid().safeParse((await searchParams).run);
   return (
