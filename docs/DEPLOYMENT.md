@@ -1,15 +1,17 @@
 # Stratum Zero V2 deployment plan
 
-Use the private `D1778/stratum-zero` repository. Start with a Vercel preview of `v2-expansion`. Keep `main` as the production branch. This release needs no Docker or new schema migration of its own, but a fresh environment still needs the existing migrations.
+Use the private `D1778/stratum-zero` repository. At review time `main` contained only the project brief and documentation. The application is on `v2-expansion`. Test that revision first, then merge it into `main` for production. No Docker is needed.
+
+**First deployment matters.** Vercel uses Production settings on a new project's first deployment, even for a preview request. Use a separate staging project for the first test with test-only values in that project's Production scope. Deploy from a clean checkout of `v2-expansion` via the Vercel CLI, selecting that staging project. Reserve the live project for the reviewed `main` branch. If a Vercel project already has deployments, an ordinary branch preview with isolated Preview variables is sufficient.
 
 ## 1. Prepare two environments
 
-| Setting | Preview | Production |
-| --- | --- | --- |
-| Branch | `v2-expansion` | `main` after review |
+| Setting  | Preview                                  | Production                    |
+| -------- | ---------------------------------------- | ----------------------------- |
+| Branch   | `v2-expansion`                           | `main` after review           |
 | Database | Separate Neon test branch with test data | Dedicated production database |
-| Origin | Stable HTTPS preview hostname | Final public HTTPS hostname |
-| Sign-in | Test OAuth clients | Production OAuth clients |
+| Origin   | Stable HTTPS preview hostname            | Final public HTTPS hostname   |
+| Sign-in  | Test OAuth clients                       | Production OAuth clients      |
 
 Use the Next.js preset at the repository root with Node.js 24, the pinned pnpm version and `pnpm build`. Use the Node.js runtime for database and judge routes. Place Vercel functions near Neon. If Neon is in Singapore, choose Singapore (`sin1`). Keep production traffic gated until the live setup is checked. On a new project review the initial production deployment before sharing its URL.
 
@@ -38,7 +40,7 @@ pnpm.cmd db:migrate
 if ($LASTEXITCODE -ne 0) { throw "Stop and inspect the migration" }
 ```
 
-Only on a fresh database run `pnpm.cmd db:seed`. Seeding can overwrite question edits. Close the temporary shell. Verify the questions and badges, and keep unreviewed current-affairs questions in draft.
+Verify the migration log includes the initial schema, sprint snapshots and Studio (`0000` through `0002`). Only on a fresh database run `pnpm.cmd db:seed`. Seeding can overwrite question edits. Close the temporary shell. Verify the questions and badges, and keep unreviewed current-affairs questions in draft.
 
 ## 4. Test the preview
 
@@ -50,7 +52,7 @@ Only on a fresh database run `pnpm.cmd db:seed`. Seeding can overwrite question 
 
 ## 5. Release and roll back
 
-After preview sign-off, migrate the production database and merge the tested revision into `main`. Confirm the build uses production variables. Verify the live origin, sign-in, saved progress and a single challenge before inviting players. Watch error rates, function duration and Neon connection counts during the first day.
+After staging sign-off, prepare the production database and merge the tested revision into `main`. For a first launch, import the private GitHub repository into the live Vercel project after the merge. For an existing project, check the production branch and environment settings before merging because the merge can trigger deployment. Confirm the build uses production variables. Verify the live origin, sign-in, saved progress and a single challenge before inviting players. Watch error rates, function duration and Neon connection counts during the first day.
 
 If a release causes failures, pause the rollout and restore the last known good deployment in Vercel. For a first launch without a prior deployment, restrict access and redeploy the corrected build. An app rollback leaves database changes in place. Check schema compatibility and use a reviewed migration or Neon recovery plan if needed.
 
