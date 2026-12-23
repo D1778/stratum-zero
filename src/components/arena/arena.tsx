@@ -53,16 +53,17 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 
 function chime(ctx: AudioContext | null, correct: boolean) {
   if (!ctx || ctx.state !== "running") return;
-  const notes = correct ? [523, 659, 784] : [120];
+  const notes = correct ? [523, 659, 784] : [330];
   notes.forEach((hz, i) => {
     const oscillator = ctx.createOscillator(),
       gain = ctx.createGain(),
       start = ctx.currentTime + i * 0.085;
     oscillator.type = correct ? "sine" : "triangle";
     oscillator.frequency.setValueAtTime(hz, start);
-    if (!correct) oscillator.frequency.exponentialRampToValueAtTime(46, start + 0.24);
+    if (!correct) oscillator.frequency.exponentialRampToValueAtTime(165, start + 0.24);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.075, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.14, start + 0.012);
+    gain.gain.setValueAtTime(0.11, start + 0.09);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
     oscillator.connect(gain).connect(ctx.destination);
     oscillator.start(start);
@@ -153,6 +154,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   const [revealing, setRevealing] = useState(false);
   const [receivedAt, setReceivedAt] = useState(0);
   const [soundError, setSoundError] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const chip = useRef<HTMLSpanElement>(null);
   const target = useRef<HTMLDivElement>(null);
@@ -195,6 +197,13 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   const sid = game?.sprintId;
   function toggleSound() {
     const enabled = mute;
+    if (enabled) unlock(true);
+    else {
+      const old = soundCtx.current;
+      soundCtx.current = null;
+      void old?.close().catch(() => {});
+      setAudioBlocked(false);
+    }
     setMute(!enabled);
     // Serialize rapid toggles so a slow response cannot restore the earlier setting.
     preference.current = preference.current.then(async () => {
@@ -205,12 +214,31 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       }
     });
   }
-  function unlock() {
-    if (mute || !window.AudioContext) return;
+  function unlock(preview = false) {
+    if (mute && !preview) return;
     try {
-      soundCtx.current ??= new AudioContext();
-      void soundCtx.current.resume().catch(() => {});
-    } catch {}
+      if (!soundCtx.current || soundCtx.current.state === "closed")
+        soundCtx.current = new AudioContext();
+      const ctx = soundCtx.current;
+      if (!preview && ctx.state === "running") return;
+      const check = () => {
+        if (soundCtx.current !== ctx) return;
+        setAudioBlocked(ctx.state !== "running");
+        if (preview) chime(ctx, true);
+      };
+      if (ctx.state === "running") check();
+      else {
+        const timer = window.setTimeout(() => {
+          if (soundCtx.current === ctx && ctx.state !== "running") setAudioBlocked(true);
+        }, 1500);
+        void ctx
+          .resume()
+          .then(check, check)
+          .finally(() => window.clearTimeout(timer));
+      }
+    } catch {
+      setAudioBlocked(true);
+    }
   }
   const run = useCallback(async (task: () => Promise<void>) => {
     if (inFlight.current) return;
@@ -384,6 +412,10 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       </button>{" "}
       · <Link href="/">Levels</Link>
     </div>
+  ) : audioBlocked ? (
+    <p role="status">
+      Audio unavailable. Allow sound for this site, then turn sound off and on.
+    </p>
   ) : soundError ? (
     <p role="status">Sound changed for this visit. Could not save the preference.</p>
   ) : null;
@@ -510,7 +542,13 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
     ) : null;
   }
   return scene(
-    <main className="arena" data-level={game.level} onPointerDown={unlock} onKeyDown={unlock}>
+    <main
+      className="arena"
+      data-level={game.level}
+      onPointerDown={() => unlock()}
+      onKeyDown={() => unlock()}
+      onClickCapture={() => unlock()}
+    >
       <header className="flight" inert={locked}>
         <div className="flight-top">
           <strong>

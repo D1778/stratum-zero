@@ -14,7 +14,8 @@ export function whoosh(ctx: AudioContext) {
   sweep.frequency.exponentialRampToValueAtTime(2000, start + 1.2);
   sweep.Q.value = 0.75;
   gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(0.15, start + 0.64);
+  gain.gain.linearRampToValueAtTime(0.24, start + 0.22);
+  gain.gain.linearRampToValueAtTime(0.28, start + 0.64);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.2);
   noise.connect(sweep).connect(gain).connect(bus);
   noise.start(start);

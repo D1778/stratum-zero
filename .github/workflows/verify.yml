@@ -1,0 +1,48 @@
+name: Sound verification
+on:
+  push:
+    branches: [v2-verification]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BETTER_AUTH_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm typecheck
+        id: types
+      - run: pnpm lint
+        id: lint
+      - run: pnpm test
+        id: unit
+      - run: pnpm exec playwright install chromium
+      - name: Configure disposable PostgreSQL for integration tests
+        run: |
+          sudo systemctl start postgresql
+          dbpass=$(openssl rand -hex 18)
+          echo "::add-mask::$dbpass"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE player LOGIN PASSWORD '$dbpass'"
+          sudo -u postgres createdb --owner=player stratum_test
+          echo "DATABASE_URL=postgresql://player:$dbpass@127.0.0.1:5432/stratum_test" >> "$GITHUB_ENV"
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          # Only the runner's test checkout uses a TCP driver. The build above uses Neon.
+          pnpm add pg@8.16.3 --ignore-scripts
+          sed -i 's|@neondatabase/serverless|pg|g;s|drizzle-orm/neon-serverless|drizzle-orm/node-postgres|g' src/lib/db/client.ts scripts/migrate.ts
+      - run: pnpm db:migrate && pnpm db:seed
+      - name: Browser checks
+        id: browser
+        run: pnpm exec playwright test player.spec.ts

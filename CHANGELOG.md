@@ -1,5 +1,9 @@
 # Changelog
 
+## Sound feedback
+
+- Enabling sound starts audio immediately and plays a confirmation. Muting stops playback. Portal and result effects are easier to hear on laptop speakers.
+
 ## 2026-12-23 · Code Arena and performance
 
 - The airlock reveals a coding arena with three illuminated platforms. Phones use a smaller WebP. Internal page loads use a slim progress bar.
