@@ -112,6 +112,28 @@ test("Profile privacy, edits, level filters and empty states", async ({ page, ba
     await expect(page).toHaveURL(/level=3/);
     await page.getByRole("link", { name: "Play", exact: true }).click();
     await expect(page.getByRole("button", { name: "Enable sound" })).toBeVisible();
+    // Measure the actual Web Audio signal sent to the output on enable.
+    await page.evaluate(() => {
+      const original = AudioContext.prototype.createGain;
+      AudioContext.prototype.createGain = function () {
+        const gain = original.call(this);
+        const meter = this.createAnalyser();
+        gain.connect(meter);
+        const samples = new Float32Array(meter.fftSize);
+        let tries = 0;
+        function measure() {
+          meter.getFloatTimeDomainData(samples);
+          if (samples.some((sample) => Math.abs(sample) > 0.01))
+            document.body.dataset.tone = "heard";
+          else if (++tries < 90) requestAnimationFrame(measure);
+        }
+        requestAnimationFrame(measure);
+        return gain;
+      };
+    });
+    await page.getByRole("button", { name: "Enable sound" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-tone", "heard", { timeout: 4000 });
+    await page.getByRole("button", { name: "Mute sound" }).click();
     await expect(page.getByText("Level 2 · Medium")).toBeVisible();
     // An actual random sprint may not include all four question types.
     // Use fixed public payloads to check each layout independently of the draw.
