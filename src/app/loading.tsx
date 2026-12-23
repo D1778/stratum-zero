@@ -1,9 +1,4 @@
-import { Layers3 } from "lucide-react";
+import { GameLoader } from "@/components/portal/game-loader";
 export default function Loading() {
-  return (
-    <main className="status-screen" aria-busy="true">
-      <Layers3 aria-hidden />
-      <p role="status">Loading Stratum Zero…</p>
-    </main>
-  );
+  return <GameLoader />;
 }
