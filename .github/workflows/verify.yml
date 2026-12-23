@@ -35,6 +35,7 @@ jobs:
           }
           JS
       - name: Measure landing and navigation in Chromium
+        if: always()
         run: |
           cat > tests/e2e/metrics.spec.ts <<'EOF'
           import {test} from '@playwright/test';

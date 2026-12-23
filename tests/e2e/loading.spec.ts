@@ -113,6 +113,8 @@ test("Home intro finishes automatically and stays away on internal navigation", 
   await expect(page.locator(".sz-intro")).toHaveCSS("animation-duration", "5s");
   await expect(page.locator(".sz-intro")).toHaveCount(0, { timeout: 7000 });
   await page.getByRole("button", { name: /Choose Stratum I .*Surface/ }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByRole("link", { name: "Back to levels" })).toBeVisible();
   await expect(page.locator(".sz-optics")).toHaveCount(0);
   expect(
     await page
