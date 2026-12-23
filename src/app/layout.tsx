@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${space.variable} ${mono.variable}`}>
       <body>
         <Backdrop />
-        <GameLoader intro />
+        <GameLoader />
         <header className="site-header">
           <div className="header-inner">
             <Link href="/" className="brand" aria-label="Stratum Zero home">

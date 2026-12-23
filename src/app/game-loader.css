@@ -46,8 +46,29 @@
   animation: sz-exit var(--duration) both;
   z-index: 401;
 }
-.sz-wait {
-  animation: sz-wait-in 0.18s ease-out 0.12s backwards;
+.sz-route-loading {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 400;
+  height: 3px;
+  overflow: hidden;
+  background: #071a21;
+  pointer-events: none;
+}
+.sz-route-loading::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--portal-cyan);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sz-route-loading {
+    animation: sz-wait-in 0.16s ease-out 0.14s backwards;
+  }
+  .sz-route-loading::before {
+    width: 54%;
+    animation: sz-circuit 1.25s ease-in-out infinite;
+  }
 }
 .sz-optics {
   perspective: 100svh;
@@ -156,19 +177,6 @@
   animation: sz-open calc(var(--duration) * 0.41) calc(var(--duration) * 0.05)
     cubic-bezier(0.52, 0, 0.19, 1) both;
 }
-.sz-wait .sz-leaf {
-  display: none;
-}
-.sz-wait .sz-orbit {
-  animation: sz-spin 14s linear infinite;
-}
-.sz-wait .sz-inner-race {
-  animation-direction: reverse;
-  animation-duration: 9s;
-}
-.sz-wait .sz-casing {
-  transform: translateZ(19svh);
-}
 .sz-dust i {
   position: absolute;
   width: 2px;
@@ -238,7 +246,7 @@
   margin-top: clamp(10px, 1.7svh, 16px);
 }
 .sz-intro .sz-boot-title {
-  animation: sz-wordmark 1.48s 0.22s cubic-bezier(0.18, 0.71, 0.18, 1) both;
+  animation: sz-wordmark 1.1s 0.12s cubic-bezier(0.18, 0.71, 0.18, 1) both;
 }
 .sz-intro .sz-charge span {
   animation: sz-prime var(--duration) linear both;
@@ -266,16 +274,6 @@
     transform: translateY(-100%);
   }
 }
-.sz-wait .sz-charge {
-  overflow: hidden;
-}
-.sz-wait .sz-charge span {
-  width: 54%;
-  animation: sz-circuit 1.35s ease-in-out infinite;
-}
-body:has(.sz-loader) .backdrop * {
-  animation-play-state: paused;
-}
 @keyframes sz-engage {
   from {
     opacity: 0.08;
@@ -290,11 +288,6 @@ body:has(.sz-loader) .backdrop * {
   }
   to {
     transform: rotate(0);
-  }
-}
-@keyframes sz-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes sz-leaf-turn {
@@ -397,7 +390,7 @@ body:has(.sz-loader) .backdrop * {
 @media (max-aspect-ratio: 4/5) {
   .sz-loader {
     background-size: auto 76%;
-    background-position: 52% 34%;
+    background-position: 50% 40%;
     background-color: #02070b;
   }
   .sz-loader:before {
@@ -429,19 +422,14 @@ body:has(.sz-loader) .backdrop * {
     margin-top: 7px;
   }
 }
-.sz-wait[data-quiet="true"],
-.sz-wait[data-quiet="true"] * {
-  animation: none;
+@media (max-width: 800px) {
+  .sz-loader {
+    background-image: url(/descent-small.webp);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sz-intro {
     display: none;
-  }
-  .sz-wait .sz-charge span {
-    width: 100%;
-    background: var(--portal-cyan);
-  }
-  .sz-dust {
-    display: none;
+    background-image: none;
   }
 }

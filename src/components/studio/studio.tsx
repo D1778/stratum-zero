@@ -23,10 +23,14 @@ import {
 } from "lucide-react";
 import type { StudioData } from "@/lib/db/queries/studio";
 import { tiers, tracks, perTrack, xp } from "@/lib/studio/common";
-import { Catalog, Workspace } from "./code";
-import { Training, Duel } from "./training";
-import { Interview, Mentor, Community } from "./social";
 import { Campaign, CampaignLink } from "./campaign";
+const Catalog = dynamic(() => import("./code").then((m) => m.Catalog));
+const Workspace = dynamic(() => import("./code").then((m) => m.Workspace));
+const Training = dynamic(() => import("./training").then((m) => m.Training));
+const Duel = dynamic(() => import("./training").then((m) => m.Duel));
+const Interview = dynamic(() => import("./social").then((m) => m.Interview));
+const Mentor = dynamic(() => import("./social").then((m) => m.Mentor));
+const Community = dynamic(() => import("./social").then((m) => m.Community));
 const Arcade = dynamic(() => import("./arcade"));
 const Labs = dynamic(() => import("./labs"));
 const nav = [

@@ -80,7 +80,11 @@ a {
 .aurora {
   inset: -10% !important;
   background: radial-gradient(ellipse 52% 54% at 52% 31%, #073c364d, transparent 85%);
-  animation: drift 16s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.landing):not(:has(.sz-intro)) .aurora {
+    animation: drift 16s ease-in-out infinite alternate;
+  }
 }
 @keyframes drift {
   to {

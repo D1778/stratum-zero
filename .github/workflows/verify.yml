@@ -1,11 +1,11 @@
-name: Game loader verification
+name: Code Arena performance verification
 on:
   push:
     branches: [v2-verification]
 permissions:
   contents: read
 jobs:
-  baseline:
+  preview:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -21,6 +21,19 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium
+      - name: Capture airlock at three distances
+        run: pnpm exec playwright test loading.spec.ts
+      - name: Review loader frames
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import {readdirSync,readFileSync} from "node:fs";
+          const dir = "tests/e2e/__screenshots__/";
+          for (const name of readdirSync(dir).filter(n => /^loading-[\w-]+\.jpg$/.test(n))) {
+            const data=readFileSync(dir+name).toString("base64");
+            for(let i=0;i<data.length;i+=3000) console.log("GameJPG", name, data.slice(i,i+3000));
+          }
+          JS
       - name: Measure landing and navigation in Chromium
         run: |
           cat > tests/e2e/metrics.spec.ts <<'EOF'
@@ -46,3 +59,67 @@ jobs:
           });
           EOF
           pnpm exec playwright test metrics.spec.ts
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BETTER_AUTH_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm typecheck
+        continue-on-error: true
+        id: types
+      - run: pnpm lint
+        continue-on-error: true
+        id: lint
+      - run: pnpm test
+        id: unit
+        continue-on-error: true
+      - run: pnpm build
+      - run: pnpm exec playwright install chromium
+      - name: Configure disposable PostgreSQL for integration tests
+        run: |
+          sudo systemctl start postgresql
+          dbpass=$(openssl rand -hex 18)
+          echo "::add-mask::$dbpass"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE player LOGIN PASSWORD '$dbpass'"
+          sudo -u postgres createdb --owner=player stratum_test
+          echo "DATABASE_URL=postgresql://player:$dbpass@127.0.0.1:5432/stratum_test" >> "$GITHUB_ENV"
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          # Only the runner's test checkout uses a TCP driver. The build above uses Neon.
+          pnpm add pg@8.16.3 --ignore-scripts
+          sed -i 's|@neondatabase/serverless|pg|g;s|drizzle-orm/neon-serverless|drizzle-orm/node-postgres|g' src/lib/db/client.ts scripts/migrate.ts
+      - run: pnpm db:migrate && pnpm db:seed
+      - name: Browser checks
+        id: browser
+        continue-on-error: true
+        run: pnpm test:e2e
+      - name: Save intro screens
+        uses: actions/upload-artifact@v4
+        with:
+          name: loading
+          path: tests/e2e/__screenshots__/loading-*.jpg
+          retention-days: 5
+      - name: Review demo game frames
+        run: |
+          node --input-type=module <<'JS'
+          import {readdirSync,readFileSync} from "node:fs";
+          const dir = "tests/e2e/__screenshots__/";
+          for (const name of readdirSync(dir).filter(n => /^loading-[\w-]+\.jpg$/.test(n))) {
+            const data=readFileSync(dir+name).toString("base64");
+            for(let i=0;i<data.length;i+=3000) console.log("GameJPG", name, data.slice(i,i+3000));
+          }
+          JS
+      - if: steps.unit.outcome == 'failure' || steps.types.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.browser.outcome == 'failure'
+        run: exit 1

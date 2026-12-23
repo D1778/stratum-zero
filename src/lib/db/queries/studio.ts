@@ -15,18 +15,14 @@ export async function studioData(
   const db = database(),
     id = user.id,
     now = new Date();
-  let profile = await findProfile(id);
-  if (!profile) {
-    await syncProfile(user, undefined);
-    profile = await findProfile(id);
-  }
   const monday = new Date(day(now));
   monday.setUTCDate(monday.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const score = sql<number>`sum(${work.points})::integer`;
   const problem = view === "code" ? problems.find((p) => p.slug === slug) : undefined;
   const today = daily(now);
   const admin = isAdmin(user, process.env.ADMIN_EMAILS);
-  const [log, history, leaders, feed, personal] = await Promise.all([
+  const [saved, log, history, leaders, feed, personal] = await Promise.all([
+    findProfile(id),
     db
       .select({
         kind: work.kind,
@@ -35,7 +31,14 @@ export async function studioData(
         createdAt: work.createdAt,
       })
       .from(work)
-      .where(eq(work.userId, id))
+      .where(
+        and(
+          eq(work.userId, id),
+          view === "community"
+            ? undefined
+            : sql`${work.kind} not in ('vote','report','follow','note')`,
+        ),
+      )
       .orderBy(desc(work.createdAt)),
     problem
       ? db
@@ -90,6 +93,11 @@ export async function studioData(
           .where(and(eq(work.userId, id), eq(work.kind, "note")))
       : [],
   ]);
+  let profile = saved;
+  if (!profile) {
+    await syncProfile(user, undefined);
+    profile = await findProfile(id);
+  }
   const earned = log.filter((l) => l.points > 0);
   const slugs = (kind: string) => log.filter((l) => l.kind === kind).map((l) => l.slug);
   return {

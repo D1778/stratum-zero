@@ -8,17 +8,18 @@ export const weights: Record<Category, number> = {
   current_affairs: 10,
 };
 type History = ReadonlyMap<string, number>;
-type Sprint = {
+type Candidate = Pick<Question, "id" | "level" | "status" | "category" | "asOf" | "expiresAt">;
+type Sprint<T extends Candidate> = {
   level: Question["level"];
-  pool: readonly Question[];
+  pool: readonly T[];
   recent: readonly Category[];
   today: string;
 };
-export function selectNextQuestion(
+export function selectNextQuestion<T extends Candidate>(
   seen: History,
-  { pool, level, recent, today }: Sprint,
+  { pool, level, recent, today }: Sprint<T>,
   random: () => number,
-): Question | null {
+): T | null {
   const blocked = recent.length >= 2 && recent.at(-1) === recent.at(-2) ? recent.at(-1) : null;
   const eligible = pool.filter(
     (q) =>
@@ -30,9 +31,9 @@ export function selectNextQuestion(
   );
   if (!eligible.length) return null;
   // Unseen items tie for oldest. When all have appeared, use the earliest last visit.
-  const age = (q: Question) => seen.get(q.id) ?? -Infinity;
+  const age = (q: T) => seen.get(q.id) ?? -Infinity;
   const oldest = eligible.reduce((min, q) => Math.min(min, age(q)), Infinity);
-  const groups = new Map<Category, Question[]>();
+  const groups = new Map<Category, T[]>();
   for (const q of eligible) {
     if (age(q) !== oldest) continue;
     const group = groups.get(q.category) ?? [];
