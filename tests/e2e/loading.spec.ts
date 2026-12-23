@@ -5,7 +5,7 @@ for (const [width, height] of [
   [320, 568],
   [640, 320],
 ]) {
-  test("Robot intro fits and can be skipped at " + width, async ({ page }) => {
+  test("Airlock intro opens, fits and can be skipped at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/", { waitUntil: "commit" });
     const splash = page.locator(".sz-intro");
@@ -30,12 +30,44 @@ for (const [width, height] of [
         nodes.map((node) => getComputedStyle(node).animationDirection),
       ),
     ).toEqual(["normal", "reverse"]);
-    if (width === 390 || width === 1440)
-      await page.screenshot({
-        path: "tests/e2e/__screenshots__/loading-" + width + "x" + height + ".jpg",
-        quality: 89,
-        caret: "initial",
-      });
+    await expect(splash.locator(".sz-leaf")).toHaveCount(12);
+    const plate = await splash.evaluate(async (el) => {
+      const src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if (!src) return 0;
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image.naturalWidth;
+    });
+    expect(plate).toBeGreaterThan(1400);
+    const sample = async (time: number) =>
+      splash.evaluate((el, t) => {
+        for (const a of el.getAnimations({ subtree: true })) {
+          a.pause();
+          a.currentTime = t;
+        }
+        return {
+          aperture: getComputedStyle(el.querySelector(".sz-leaf span")!).clipPath,
+          diameter: el.querySelector(".sz-casing")!.getBoundingClientRect().width,
+        };
+      }, time);
+    const capture = async (prefix: string) => {
+      if (width === 390 || width === 1440)
+        await page.screenshot({
+          path: "tests/e2e/__screenshots__/loading-" + prefix + width + "x" + height + ".jpg",
+          quality: 86,
+          caret: "initial",
+        });
+    };
+    const start = await sample(260);
+    await capture("unlock-");
+    const middle = await sample(1150);
+    await capture("");
+    expect(middle.aperture).not.toBe(start.aperture);
+    expect(middle.diameter).toBeGreaterThan(start.diameter);
+    await sample(2320);
+    await capture("descent-");
+    await expect(splash.locator(".sz-casing")).toHaveCSS("opacity", "0");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     if (width === 390) await page.keyboard.press("Escape");
     else await page.getByRole("button", { name: "Skip intro" }).click();

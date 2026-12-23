@@ -1,310 +1,383 @@
 .sz-loader {
+  --duration: 2.85s;
+  --steel: #bdd4db;
+  --housing: min(137vw, 119svh);
   position: fixed;
+  z-index: 400;
   inset: 0;
   isolation: isolate;
-  z-index: 400;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
-  background: radial-gradient(
-    ellipse at 50% 41%,
-    #063542 0,
-    #061827 34%,
-    #050c19 61%,
-    #030710 100%
-  );
   color: var(--text);
+  background: #020609 url(/descent.webp) 50% 50% / cover no-repeat;
 }
-.sz-space,
-.sz-space:after,
-.sz-space:before {
+.sz-loader:before,
+.sz-loader:after,
+.sz-optics,
+.sz-polish,
+.sz-dust,
+.sz-hardware,
+.sz-leaf,
+.sz-leaf span {
   position: absolute;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
 }
-.sz-space:before,
-.sz-space:after {
+.sz-loader:before,
+.sz-loader:after {
   content: "";
 }
-.sz-space:before {
-  background-image:
-    radial-gradient(circle at 8% 34%, #82e9eb 1px, transparent 1.4px),
-    radial-gradient(circle at 57% 82%, #599fcd 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 12%, white 0.6px, transparent 1px),
-    radial-gradient(circle at 69% 43%, #6cd4ff 0.7px, transparent 1.2px);
-  background-size:
-    223px 173px,
-    313px 279px,
-    151px 119px,
-    98px 148px;
-  opacity: 0.55;
-  mask-image: linear-gradient(transparent, #000 15%, #000 57%, transparent 91%);
+.sz-loader:before {
+  background: radial-gradient(ellipse 72% 75% at 50% 47%, transparent 34%, #01060bc9 100%);
 }
-.sz-space:after {
+.sz-loader:after {
   background:
-    radial-gradient(ellipse 56% 15% at 50% 83%, #00d9fe12, transparent),
-    linear-gradient(transparent 83%, #08192980);
+    linear-gradient(
+      180deg,
+      #00040780,
+      transparent 16%,
+      transparent 55%,
+      #01060a70 68%,
+      #000409df 94%
+    ),
+    radial-gradient(ellipse 65% 74% at 50% 49%, transparent 56%, #00050a8c);
 }
-.sz-floor {
+.sz-intro {
+  animation: sz-exit var(--duration) both;
+  z-index: 401;
+}
+.sz-wait {
+  animation: sz-wait-in 0.18s ease-out 0.12s backwards;
+}
+.sz-optics {
+  perspective: 100svh;
+  perspective-origin: 50% 45%;
+}
+.sz-casing {
+  width: var(--housing);
+  aspect-ratio: 1;
   position: absolute;
-  inset: 79% -12% -30%;
-  perspective: 220px;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 21%, transparent 52%);
+  left: 50%;
+  top: 45%;
+  margin: calc(var(--housing) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 52%,
+    #091820 52.5%,
+    #02070b 74%,
+    #14232b 85%,
+    #02060a 95%
+  );
+  box-shadow: 0 0 0 100vmax #02060a;
 }
-.sz-floor:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(#139bc040 1px, transparent 1px),
-    linear-gradient(90deg, #1688b045 1px, transparent 1px);
-  background-size: clamp(40px, 6vw, 115px) 48px;
-  transform: rotateX(65deg);
-  transform-origin: center top;
+.sz-intro .sz-casing {
+  animation: sz-push var(--duration) both;
 }
-.sz-boot-panel {
-  display: grid;
-  justify-items: center;
-  position: relative;
-  padding-bottom: clamp(18px, 5svh, 48px);
-}
-.sz-flight {
-  display: block;
-  width: min(86vw, 51svh, 500px);
-  height: auto;
+.sz-hardware {
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 .sz-orbit {
-  transform-origin: 210px 210px;
-  animation: sz-turn 2.5s linear infinite;
+  transform-origin: 50% 50%;
+  transform-box: view-box;
+  animation: sz-unlock 1.85s cubic-bezier(0.46, 0.02, 0.18, 1) both;
 }
-.sz-reverse {
+.sz-inner-race {
   animation-direction: reverse;
-  animation-duration: 1.75s;
+  animation-timing-function: cubic-bezier(0.82, 0, 0.54, 0.98);
 }
-.sz-glints {
-  animation: sz-shine 1.2s ease-in-out infinite alternate;
+.sz-lamp {
+  animation: sz-engage 0.42s ease-out both;
 }
-.sz-pilot {
-  transform-origin: 210px 202px;
-  animation: sz-float 2.24s ease-in-out infinite;
+.sz-polish {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent 49%,
+      #72f4e727 53%,
+      transparent 60%,
+      transparent 77%,
+      #02060a9c 91%,
+      #02060a 100%
+    ),
+    conic-gradient(
+      from -40deg,
+      transparent 2%,
+      #c8f7ff25 10%,
+      transparent 17%,
+      #000b 23%,
+      #ffe4ae15 31%,
+      transparent 40%,
+      #000a 59%,
+      transparent 67%,
+      #7ae8ef21 79%,
+      #0008 86%,
+      transparent
+    );
+  mask-image: radial-gradient(circle closest-side, transparent 51%, #000 53%);
 }
-.sz-wave {
-  transform-origin: 253px 239px;
-  animation: sz-hello 0.62s ease-in-out infinite alternate;
+.sz-diaphragm {
+  position: absolute;
+  inset: 23%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 26px 12px #000b,
+    0 0 16px #11dbc72e;
 }
-.sz-eyes {
-  transform-origin: 210px 175px;
-  animation: sz-blink 2.8s linear infinite;
+.sz-intro .sz-diaphragm {
+  animation: sz-leaf-turn 1.4s ease-in-out both;
 }
-.sz-exhaust {
-  transform-origin: 210px 290px;
-  animation: sz-thrust 0.23s ease-in-out infinite alternate;
+.sz-leaf span {
+  background:
+    linear-gradient(
+      165deg,
+      transparent 49.6%,
+      #7f9fa766 49.9%,
+      #06151e 50.3%,
+      transparent 51.5%
+    ),
+    repeating-linear-gradient(165deg, #cce6ef06 0 1px, transparent 1px 3px),
+    linear-gradient(
+      161deg,
+      #101a22 32%,
+      #384855 41%,
+      #131f2a 47%,
+      #060f19 51%,
+      #0b1823 61%,
+      #46535c
+    );
+  clip-path: polygon(49.8% 49.8%, 50.2% 50.2%, 108% 66%, 108% 34%);
 }
-.sz-scout {
-  animation: sz-scout 1.8s ease-in-out -0.6s infinite alternate;
+.sz-intro .sz-leaf span {
+  animation: sz-open 1.16s 0.15s cubic-bezier(0.52, 0, 0.19, 1) both;
 }
-.sz-scout-sun {
-  animation-delay: -1.7s;
+.sz-wait .sz-leaf {
+  display: none;
+}
+.sz-wait .sz-orbit {
+  animation: sz-spin 14s linear infinite;
+}
+.sz-wait .sz-inner-race {
+  animation-direction: reverse;
+  animation-duration: 9s;
+}
+.sz-wait .sz-casing {
+  transform: translateZ(19svh);
+}
+.sz-dust i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 100%;
+  background: #f2fdff;
+  box-shadow: 0 0 4px #b8f6ff;
+  animation: sz-drift linear infinite;
+}
+.sz-dust i:nth-child(3n) {
+  background: #ffda8e;
+  box-shadow: 0 0 6px #ffab57;
+}
+.sz-dust i:nth-child(4n) {
+  width: 1px;
+  height: 1px;
+}
+.sz-boot-panel {
+  position: absolute;
+  z-index: 1;
+  bottom: max(13svh, 78px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 1050px);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
 }
 .sz-boot-title {
-  font-size: clamp(28px, min(9.2vw, 6.2svh), 72px);
+  font-size: clamp(26px, min(8vw, 7svh), 98px);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
+  line-height: 1.05;
+  text-indent: 0.17em;
+  letter-spacing: 0.17em;
+  color: #f6fbff;
   white-space: nowrap;
-  color: #f3fbff;
+  text-shadow:
+    0 3px 20px #000,
+    0 1px 6px #000c;
 }
 .sz-boot-title span {
-  color: var(--portal-cyan);
-}
-.sz-boot-caption {
-  font:
-    600 clamp(11px, 1.5svh, 15px)/1.5 var(--font-jetbrains),
-    monospace;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #bbe4f3;
-  margin-top: 13px;
-}
-.sz-boot-caption i {
-  display: inline-block;
-  font-style: normal;
-  animation: sz-shine 0.65s ease-in-out infinite alternate;
-}
-.sz-boot-caption i:nth-child(2) {
-  animation-delay: 0.18s;
-}
-.sz-boot-caption i:last-child {
-  animation-delay: 0.36s;
+  color: #86f3e1;
 }
 .sz-charge {
-  position: relative;
-  width: clamp(180px, 62vw, 326px);
-  height: 9px;
-  margin-top: clamp(14px, 2.4svh, 26px);
-  background: #233d53;
-  overflow: hidden;
-  transform: skew(-24deg);
-  mask-image: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
+  width: clamp(150px, 26vw, 410px);
+  height: 2px;
+  margin-top: clamp(12px, 2svh, 22px);
+  background: #d5ecf73b;
 }
 .sz-charge span {
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--portal-blue),
-    #00cceb,
-    var(--portal-cyan) 88%,
-    #daffff
-  );
+  background: linear-gradient(90deg, #197a86, #80f9e2, #fff);
+  box-shadow: 0 0 9px #00e0b879;
+  transform-origin: left;
 }
-.sz-intro {
-  animation: sz-launch-fade 2.4s both;
-  z-index: 401;
+.sz-boot-caption {
+  color: var(--steel);
+  text-shadow: 0 1px 6px #000;
+  font:
+    500 clamp(10px, 1.4svh, 15px)/1.4 var(--font-jetbrains),
+    monospace;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top: clamp(10px, 1.7svh, 16px);
+}
+.sz-intro .sz-boot-title {
+  animation: sz-wordmark 1.48s 0.22s cubic-bezier(0.18, 0.71, 0.18, 1) both;
 }
 .sz-intro .sz-charge span {
-  transform-origin: left;
-  animation: sz-charge-up 2s cubic-bezier(0.35, 0, 0.24, 1) both;
+  animation: sz-prime 2.36s cubic-bezier(0.31, 0, 0.3, 1) both;
+}
+.sz-intro .sz-boot-caption {
+  animation: sz-wait-in 0.65s 0.67s backwards;
+}
+.sz-wait .sz-charge {
+  overflow: hidden;
 }
 .sz-wait .sz-charge span {
-  width: 56%;
-  animation: sz-circuit 1.1s ease-in-out infinite;
-}
-.sz-wait {
-  animation: sz-wait-in 0.18s ease-out 0.12s backwards;
+  width: 54%;
+  animation: sz-circuit 1.35s ease-in-out infinite;
 }
 .sz-skip {
   position: absolute;
+  z-index: 2;
   inset: 0;
   width: 100%;
   height: 100%;
-  cursor: pointer;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  padding-bottom: max(16px, env(safe-area-inset-bottom), 4svh);
+  justify-content: flex-end;
+  padding: 0 max(4vw, env(safe-area-inset-right)) max(3svh, env(safe-area-inset-bottom), 10px) 0;
 }
 .sz-skip span {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
-  padding: 0 18px;
-  background: #071423ce;
-  border: 1px solid #325268;
-  border-radius: 999px;
-  font-size: 14px;
+  padding: 0 14px;
+  color: #c4d7df;
   font-weight: 500;
-  color: #d8eaf9;
+  font-size: 14px;
+  border-radius: 5px;
+  text-shadow: 0 1px 8px #000;
 }
 .sz-skip svg {
-  color: var(--portal-cyan);
+  color: #7af2da;
 }
 .sz-skip:focus-visible {
   outline: none;
 }
 .sz-skip:is(:focus-visible, :active) span {
   outline: 2px solid var(--portal-cyan);
-  outline-offset: 4px;
-}
-.sz-wait[data-quiet="true"] * {
-  animation: none;
 }
 body:has(.sz-loader) .backdrop * {
   animation-play-state: paused;
 }
-@keyframes sz-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes sz-float {
-  0%,
-  100% {
-    transform: translateY(7px) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-9px) rotate(3deg);
-  }
-}
-@keyframes sz-hello {
+@keyframes sz-engage {
   from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(13deg);
-  }
-}
-@keyframes sz-shine {
-  from {
-    opacity: 0.35;
+    opacity: 0.08;
   }
   to {
     opacity: 1;
   }
 }
-@keyframes sz-blink {
-  0%,
-  34%,
-  40%,
-  100% {
-    transform: scaleY(1);
-  }
-  37% {
-    transform: scaleY(0.08);
-  }
-}
-@keyframes sz-thrust {
-  to {
-    transform: scaleY(0.68);
-  }
-}
-@keyframes sz-scout {
+@keyframes sz-unlock {
   from {
-    transform: translateY(-9px) rotate(-8deg);
+    transform: rotate(-62deg);
   }
   to {
-    transform: translateY(9px) rotate(9deg);
+    transform: rotate(0);
   }
 }
-@keyframes sz-launch-fade {
+@keyframes sz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sz-leaf-turn {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(19deg);
+  }
+}
+/* Neighbouring inner vertices meet on a twelve-sided aperture. The outer corners
+   sit beyond the bore so the tips stay under the metal bezel as they retract. */
+@keyframes sz-open {
+  0% {
+    clip-path: polygon(49.7% 49.9%, 50% 50.2%, 108% 66%, 108% 34%);
+  }
+  100% {
+    clip-path: polygon(91% 15.5%, 102.8% 41%, 108% 66%, 108% 34%);
+  }
+}
+@keyframes sz-push {
+  0% {
+    transform: translateZ(-4svh);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateZ(2svh);
+    animation-timing-function: cubic-bezier(0.56, 0.01, 0.85, 0.52);
+  }
+  69% {
+    transform: translateZ(63svh);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateZ(77svh);
+    opacity: 0;
+  }
+}
+@keyframes sz-wordmark {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    letter-spacing: 0.29em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.17em;
+  }
+}
+@keyframes sz-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 22px, 0);
+  }
+  45% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(20px, -46px, 0);
+  }
+}
+@keyframes sz-exit {
   0%,
-  84% {
+  86% {
     opacity: 1;
     visibility: visible;
   }
   100% {
     opacity: 0;
     visibility: hidden;
-  }
-}
-@keyframes sz-charge-up {
-  0% {
-    transform: scaleX(0.04);
-  }
-  45% {
-    transform: scaleX(0.52);
-  }
-  75% {
-    transform: scaleX(0.68);
-  }
-  100% {
-    transform: scaleX(1);
-  }
-}
-@keyframes sz-circuit {
-  from {
-    transform: translateX(-102%);
-  }
-  to {
-    transform: translateX(181%);
   }
 }
 @keyframes sz-wait-in {
@@ -315,47 +388,77 @@ body:has(.sz-loader) .backdrop * {
     opacity: 1;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
-  .sz-boot-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 0 38px min(41vw, 75svh);
+@keyframes sz-prime {
+  from {
+    transform: scaleX(0.01);
   }
-  .sz-flight {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: min(40vw, 72svh);
-  }
-  .sz-boot-title {
-    font-size: clamp(20px, 5vw, 42px);
-  }
-  .sz-charge {
-    width: min(38vw, 250px);
-  }
-  .sz-skip {
-    justify-content: flex-end;
-    padding: 0 6vw max(8px, env(safe-area-inset-bottom));
+  to {
+    transform: scaleX(1);
   }
 }
-@media (max-height: 480px) and (orientation: portrait) {
-  .sz-flight {
-    width: 42svh;
+@keyframes sz-circuit {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(190%);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .sz-loader {
+    background-size: auto 76%;
+    background-position: 52% 34%;
+    background-color: #02070b;
+  }
+  .sz-loader:before {
+    background:
+      linear-gradient(#03070b 8%, transparent 25%, transparent 60%, #02070b 83%),
+      radial-gradient(ellipse 85% 53% at 50% 46%, transparent 30%, #02070b90 76%);
   }
   .sz-boot-panel {
-    padding-bottom: 52px;
+    bottom: max(15svh, 78px);
   }
   .sz-skip {
-    padding-bottom: 6px;
+    justify-content: center;
+    padding-right: 0;
   }
+  .sz-boot-caption {
+    letter-spacing: 0.18em;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sz-boot-panel {
+    bottom: 6svh;
+    width: 64%;
+  }
+  .sz-boot-title {
+    font-size: min(5vw, 7svh);
+  }
+  .sz-boot-caption {
+    font-size: 9px;
+    margin-top: 6px;
+    letter-spacing: 0.11em;
+  }
+  .sz-charge {
+    margin-top: 7px;
+  }
+  .sz-skip {
+    padding: 0 2vw 6px 0;
+  }
+}
+.sz-wait[data-quiet="true"],
+.sz-wait[data-quiet="true"] * {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .sz-intro {
     display: none;
   }
   .sz-wait .sz-charge span {
+    width: 100%;
     background: var(--portal-cyan);
+  }
+  .sz-dust {
+    display: none;
   }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 · Alpine descent
+
+- Replaced the cartoon intro with a mechanical iris opening onto an alpine expedition. Rings unlock in opposite directions before the viewpoint passes through the airlock.
+- Kept tap and keyboard skip, automatic dismissal and a static loading state for reduced motion.
+
 ## 2026-12-23 · Game loading screen
 
 - Added a skippable home intro with an original robot crew, swirling portal rings and an animated charge bar.

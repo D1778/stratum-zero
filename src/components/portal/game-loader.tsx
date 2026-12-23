@@ -2,11 +2,11 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronsRight } from "lucide-react";
-import { FlightCrew } from "./flight-crew";
+import { Airlock } from "./airlock";
 
 export function GameLoader({ intro = false }: { intro?: boolean }) {
   const pathname = usePathname();
-  // The root layout survives navigation. Play the greeting only on a fresh home document.
+  // The root layout survives navigation. Only a fresh home document plays the descent.
   const [visible, setVisible] = useState(() => !intro || pathname === "/");
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
@@ -36,7 +36,7 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
       }
     }
     // Also clean up if CSS finished before hydration or an animation was cancelled.
-    const timer = window.setTimeout(close, 3000);
+    const timer = window.setTimeout(close, 3400);
     window.addEventListener("keydown", skip);
     motion.addEventListener("change", close);
     return () => {
@@ -58,11 +58,8 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
           : undefined
       }
     >
-      <div className="sz-space" aria-hidden="true">
-        <div className="sz-floor" />
-      </div>
+      <Airlock id={intro ? "entry-" : "transit-"} />
       <div className="sz-boot-panel" role="status" aria-atomic="true">
-        <FlightCrew id={intro ? "greeting-" : "transit-"} />
         <div className="sz-boot-title">
           STRATUM <span>ZERO</span>
         </div>
@@ -70,12 +67,7 @@ export function GameLoader({ intro = false }: { intro?: boolean }) {
           <span />
         </div>
         <div className="sz-boot-caption">
-          {intro ? "Powering up" : "Loading"}
-          <span aria-hidden="true">
-            <i>.</i>
-            <i>.</i>
-            <i>.</i>
-          </span>
+          {intro ? "Descend. Decode. Demonstrate." : "Loading…"}
         </div>
       </div>
       {intro && (
