@@ -1,0 +1,48 @@
+name: Game loader verification
+on:
+  push:
+    branches: [v2-verification]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BETTER_AUTH_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - name: Measure landing and navigation in Chromium
+        run: |
+          cat > tests/e2e/metrics.spec.ts <<'EOF'
+          import {test} from '@playwright/test';
+          test('cost',async({page})=>{
+            await page.setViewportSize({width:1440,height:900});
+            await page.goto('/');
+            const measure=async(label:string)=>{
+              console.log('SZPERF',label,JSON.stringify(await page.evaluate(async()=>{
+                const bg=document.querySelector('.backdrop')!;
+                const start=performance.now(),frames:number[]=[];
+                let last=start;
+                await new Promise<void>(resolve=>{function tick(t:number){frames.push(t-last);last=t;if(t-start<1500)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick)});
+                return {nodes:document.querySelectorAll('*').length,bgNodes:bg.querySelectorAll('*').length,bgAnimations:bg.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,animations:document.getAnimations().filter(a=>a.playState==='running').length,frames:frames.length,frameP95:Math.round(frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)]),scenes:performance.getEntriesByType('resource').filter((e:any)=>/webp/.test(e.name)).map((e:any)=>[new URL(e.name).pathname,e.decodedBodySize])}
+              })))
+            };
+            await page.locator('.sz-intro').waitFor({state:'detached'});
+            await measure('desktop');
+            await page.setViewportSize({width:390,height:844});
+            await measure('phone');
+            await page.goto('/sign-in');
+            await measure('sign-in');
+          });
+          EOF
+          pnpm exec playwright test metrics.spec.ts
