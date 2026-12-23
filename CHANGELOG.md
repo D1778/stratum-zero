@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 · Game loading screen
+
+- Added a skippable home intro with an original robot crew, swirling portal rings and an animated charge bar.
+- Reused the scene while routes load. Reduced motion and Studio’s low-motion preference skip the intro and stop the moving artwork.
+
 ## 2.0.0-alpha.1 · 2026-12-22 · Studio preview
 
 - Added a signed-in Studio hub, five coding tiers, a guided campaign and a daily challenge.

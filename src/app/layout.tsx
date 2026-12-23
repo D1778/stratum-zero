@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Backdrop } from "@/components/backdrop";
 import { HowToPlay } from "@/components/how-to-play";
+import { GameLoader } from "@/components/portal/game-loader";
 import "./globals.css";
 import "./access.css";
 import "./machine.css";
@@ -12,6 +13,7 @@ import "./arena.css";
 import "./motion.css";
 import "./minigames.css";
 import "./player.css";
+import "./game-loader.css";
 
 const space = localFont({
   src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${space.variable} ${mono.variable}`}>
       <body>
         <Backdrop />
+        <GameLoader intro />
         <header className="site-header">
           <div className="header-inner">
             <Link href="/" className="brand" aria-label="Stratum Zero home">
