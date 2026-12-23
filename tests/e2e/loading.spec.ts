@@ -48,7 +48,7 @@ test("Home intro finishes automatically and stays away on internal navigation", 
 }) => {
   await page.goto("/");
   await expect(page.locator(".sz-intro")).toHaveCount(0, { timeout: 5000 });
-  await page.getByRole("button", { name: /Choose Stratum I - Surface/ }).click();
+  await page.getByRole("button", { name: /Choose Stratum I .*Surface/ }).click();
   await page.getByRole("link", { name: "Back to levels" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("STRATUM ZERO");
   await expect(page.locator(".sz-intro")).toHaveCount(0);
