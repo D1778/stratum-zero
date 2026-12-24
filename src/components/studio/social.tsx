@@ -247,18 +247,20 @@ export function Mentor({ d }: { d: StudioData }) {
         <h2>AI tutor</h2>
         {!d.ai ? (
           <p>
-            Live AI coaching is offline. You can still use the recommendations above and reveal
+            Gemini coaching is offline. You can still use the recommendations above and reveal
             hints in Code Arena.
           </p>
         ) : (
           <>
             <p>
-              Only what you type here is sent to OpenAI. Leave out private data, credentials and
-              confidential code.
+              This question goes to Google Gemini. Free-tier prompts and replies may be used to
+              improve Google products. Leave out personal data, credentials and confidential
+              code.
             </p>
             <textarea
               value={q}
               maxLength={2000}
+              aria-label="Ask Gemini about programming"
               placeholder="Ask for help with a concept"
               onChange={(e) => type(e.target.value)}
             />

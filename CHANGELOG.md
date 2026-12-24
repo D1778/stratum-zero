@@ -1,5 +1,9 @@
 # Changelog
 
+## Gemini tutor
+
+- Switched live coaching to Gemini 3.1 Flash-Lite. When the quota runs out, the tutor points learners to hints without switching providers.
+
 ## Sound feedback
 
 - Enabling sound starts audio immediately and plays a confirmation. Muting stops playback. Portal and result effects are easier to hear on laptop speakers.

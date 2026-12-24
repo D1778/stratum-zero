@@ -53,7 +53,7 @@ JavaScript runs in a separate QuickJS context for every input with an 8 MiB gues
 ### Optional integrations
 
 - Python, Java, C++, C, Go and TypeScript use a trusted Judge0 CE deployment over HTTPS. Configure `JUDGE0_URL` and `JUDGE0_KEY` on the server, check the configured language IDs in `src/lib/studio/judge.ts` and test each starter before public rollout. Source and test inputs are sent to that service when running or submitting those languages.
-- Live coaching uses `OPENAI_API_KEY` and optionally `OPENAI_MODEL`. Only the text the learner explicitly submits in the tutor is sent. Set provider spending limits before enabling public access.
+- For the AI tutor, create a key in [Google AI Studio](https://aistudio.google.com/apikey) under a dedicated Free Tier project with billing disabled. Add `GEMINI_API_KEY` to `.env.local`, restart the server and open `/studio/mentor`. Gemini 3.1 Flash-Lite has usage limits. Google may use free-tier prompts and responses to improve its products. Keep private code out of prompts. The app never switches to a paid provider. Billing depends on the key's project. Without a key, practice recommendations and hints still work.
 - Use `pnpm exec playwright test studio.spec.ts` to verify the expansion against a disposable test database with two generated accounts.
 
 ## Classic Descent results
