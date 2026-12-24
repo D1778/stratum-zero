@@ -1,0 +1,1078 @@
+[
+  {
+    "id": "l2-mcq-join",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which join preserves unmatched rows from the left table?",
+    "options": ["INNER JOIN", "CROSS JOIN", "LEFT JOIN", "RIGHT JOIN"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A left join fills missing right-side columns with nulls.",
+    "tags": ["join"],
+    "status": "published",
+    "hint": "Which side should never lose a row?"
+  },
+  {
+    "id": "l2-mcq-aggregate",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which SQL clause filters groups by COUNT(*)?",
+    "options": ["WHERE", "HAVING", "LIMIT", "OFFSET"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "HAVING runs after grouping so it can inspect aggregates.",
+    "tags": ["aggregate"],
+    "status": "published",
+    "hint": "Think about when aggregate values exist."
+  },
+  {
+    "id": "l2-mcq-branch",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which Git command integrates another branch by replaying commits on a new base?",
+    "options": ["git rebase", "git fetch", "git tag", "git show"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Rebase reapplies commits and usually changes their IDs.",
+    "tags": ["branch"],
+    "status": "published",
+    "hint": "Look for a change of base."
+  },
+  {
+    "id": "l2-mcq-rest",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which HTTP method conventionally replaces a resource at a known URI idempotently?",
+    "options": ["POST", "CONNECT", "TRACE", "PUT"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Repeating the same replacement leaves the intended resource state unchanged.",
+    "tags": ["rest"],
+    "status": "published",
+    "hint": "Consider replacing the full representation."
+  },
+  {
+    "id": "l2-mcq-cache",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which status tells a client its cached representation is still valid after a conditional GET?",
+    "options": ["201", "401", "304", "409"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A 304 response allows reuse of the cached body.",
+    "tags": ["cache"],
+    "status": "published",
+    "hint": "The body can be reused."
+  },
+  {
+    "id": "l2-mcq-container",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "What do Linux containers on one host normally share?",
+    "options": [
+      "Writable image layer",
+      "Process ID namespace",
+      "Host kernel",
+      "Root filesystem changes"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Container isolation uses kernel features such as namespaces.",
+    "tags": ["container"],
+    "status": "published",
+    "hint": "Isolation still relies on the operating system."
+  },
+  {
+    "id": "l2-mcq-volume",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which Docker feature keeps application data beyond a container replacement?",
+    "options": ["Container name", "Named volume", "Image label", "Exposed port"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A named volume has a lifecycle independent of a particular container.",
+    "tags": ["volume"],
+    "status": "published",
+    "hint": "Think about storage with a separate lifecycle."
+  },
+  {
+    "id": "l2-mcq-process",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "What does an OS scheduler select from the ready queue?",
+    "options": ["A task to run", "A disk file to rename", "An IP address", "A compiler target"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Scheduling allocates CPU time among runnable tasks.",
+    "tags": ["process"],
+    "status": "published",
+    "hint": "Ready tasks are waiting for CPU time."
+  },
+  {
+    "id": "l2-mcq-cors",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "What does a browser typically send for a CORS preflight?",
+    "options": ["HEAD", "PATCH", "DELETE", "OPTIONS"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "The preflight checks permissions for the planned method and headers.",
+    "tags": ["cors"],
+    "status": "published",
+    "hint": "The browser asks which methods are permitted."
+  },
+  {
+    "id": "l2-mcq-promise",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which JavaScript method waits for every promise outcome, including rejections?",
+    "options": ["Promise.race", "Promise.any", "Promise.allSettled", "Promise.resolve"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The result lists each fulfilled or rejected outcome in input order.",
+    "tags": ["promise"],
+    "status": "published",
+    "hint": "A rejection should still be a result."
+  },
+  {
+    "id": "l2-mcq-html",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which external classic script attribute preserves document order and runs after parsing?",
+    "options": ["async", "hidden", "defer", "autoplay"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Deferred scripts run in order before DOMContentLoaded.",
+    "tags": ["html"],
+    "status": "published",
+    "hint": "The document must finish parsing first."
+  },
+  {
+    "id": "l2-mcq-sql-count",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which SQL expression counts rows even when email is null?",
+    "options": ["COUNT(email)", "COUNT(*)", "SUM(email)", "MAX(email)"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "COUNT of a column skips nulls while COUNT of all rows includes them.",
+    "tags": ["sql-count"],
+    "status": "published",
+    "hint": "A null column should still count as a row."
+  },
+  {
+    "id": "l2-mcq-transport",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which transport supplies an ordered reliable byte stream?",
+    "options": ["TCP", "UDP", "ARP", "ICMP"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "TCP sequences bytes and retransmits missing data.",
+    "tags": ["transport"],
+    "status": "published",
+    "hint": "Look for built-in retransmission."
+  },
+  {
+    "id": "l2-mcq-linux",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which command displays a snapshot of Unix processes?",
+    "options": ["pwd", "cp", "mkdir", "ps"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "ps reports information about selected processes.",
+    "tags": ["linux"],
+    "status": "published",
+    "hint": "Think of process status."
+  },
+  {
+    "id": "l2-mcq-css",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which Flexbox property aligns items along the main axis?",
+    "options": ["align-items", "flex-wrap", "justify-content", "order"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The main axis follows flex-direction.",
+    "tags": ["css"],
+    "status": "published",
+    "hint": "The flex direction determines this axis."
+  },
+  {
+    "id": "l2-mcq-python-set",
+    "level": 2,
+    "type": "mcq",
+    "category": "tech_gk",
+    "prompt": "Which Python collection stores distinct hashable elements and supports membership lookup?",
+    "options": ["list", "tuple", "set", "range"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A set uses hashing to track distinct elements.",
+    "tags": ["python-set"],
+    "status": "published",
+    "hint": "Each member should occur once."
+  },
+  {
+    "id": "l2-mcq-closure",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What can a returned closure retain after its outer function exits?",
+    "options": [
+      "A separate CPU",
+      "Access to lexical bindings",
+      "All unrelated call stacks",
+      "A permanent network socket"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Lexical scope lets a nested function keep using captured variables.",
+    "tags": ["closure"],
+    "status": "published",
+    "hint": "Look at what the function can still refer to."
+  },
+  {
+    "id": "l2-mcq-binary-search",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What worst-case time does binary search need on a sorted random-access array?",
+    "options": ["O(log n)", "O(1)", "O(n log n)", "O(n²)"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Each comparison removes about half the remaining range.",
+    "tags": ["binary-search"],
+    "status": "published",
+    "hint": "How often can n be halved?"
+  },
+  {
+    "id": "l2-mcq-async",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What does await suspend in an async JavaScript function?",
+    "options": [
+      "Every browser tab",
+      "All network requests",
+      "The operating system",
+      "That function’s continuation"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Other work can proceed while the promise settles.",
+    "tags": ["async"],
+    "status": "published",
+    "hint": "The surrounding program can keep running."
+  },
+  {
+    "id": "l2-mcq-queue",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which structure naturally processes tickets in arrival order?",
+    "options": ["Stack", "Max heap by price", "FIFO queue", "Unordered set"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A queue serves the oldest waiting item first.",
+    "tags": ["queue"],
+    "status": "published",
+    "hint": "The oldest ticket goes first."
+  },
+  {
+    "id": "l2-mcq-atomic",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Which property makes a transaction all-or-nothing?",
+    "options": ["Durability", "Isolation", "Atomicity", "Availability"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Atomic changes commit together or roll back together.",
+    "tags": ["atomic"],
+    "status": "published",
+    "hint": "Nothing should commit partially."
+  },
+  {
+    "id": "l2-mcq-normal",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "Why split a repeated customer address into a related customer record?",
+    "options": [
+      "Remove every join",
+      "Reduce inconsistent updates",
+      "Guarantee faster reads",
+      "Disable constraints"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Keeping one authoritative value reduces update anomalies.",
+    "tags": ["normal"],
+    "status": "published",
+    "hint": "Where should the single source of truth live?"
+  },
+  {
+    "id": "l2-mcq-virtual",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What does a page fault signal?",
+    "options": [
+      "A virtual memory access needs OS handling",
+      "A syntax error",
+      "A failed DNS lookup",
+      "A CPU overheating"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "A missing mapping can require the OS to load or allocate a page.",
+    "tags": ["virtual"],
+    "status": "published",
+    "hint": "The OS may need to bring in missing data."
+  },
+  {
+    "id": "l2-mcq-index",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What is a common cost of adding a secondary index?",
+    "options": [
+      "Loss of all ordering",
+      "Removal of primary keys",
+      "Automatic duplicates",
+      "Extra write work"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Writes must maintain the index alongside table data.",
+    "tags": ["index"],
+    "status": "published",
+    "hint": "An extra data structure needs maintenance."
+  },
+  {
+    "id": "l2-mcq-api",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What is a practical purpose of pagination?",
+    "options": [
+      "Encrypt transport",
+      "Verify identity",
+      "Bound the response size",
+      "Guarantee no duplicates under every update"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Returning one page limits data transferred at a time.",
+    "tags": ["api"],
+    "status": "published",
+    "hint": "Think about how much data travels per request."
+  },
+  {
+    "id": "l2-mcq-isolation",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What does a mutex protect when every worker follows the same locking protocol?",
+    "options": [
+      "The network route",
+      "A URL format",
+      "A critical section",
+      "The compiled binary"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Only one holder enters the protected section at a time.",
+    "tags": ["isolation"],
+    "status": "published",
+    "hint": "Only one thread holds this lock."
+  },
+  {
+    "id": "l2-mcq-dependency",
+    "level": 2,
+    "type": "mcq",
+    "category": "concepts",
+    "prompt": "What does dependency injection make easier in unit tests?",
+    "options": [
+      "Increasing CPU speed",
+      "Replacing a service with a fake",
+      "Generating random IDs",
+      "Removing all parameters"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Passing a dependency in lets a test supply a controlled substitute.",
+    "tags": ["dependency"],
+    "status": "published",
+    "hint": "Can a test pass a substitute?"
+  },
+  {
+    "id": "l2-mcq-npm",
+    "level": 2,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which npm major version shipped with Node.js 24.0.0?",
+    "options": ["11", "8", "9", "10"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The Node 24 launch paired the runtime with npm 11. (Owner: verify before publishing)",
+    "tags": ["npm"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "It followed npm 10."
+  },
+  {
+    "id": "l2-mcq-uuid",
+    "level": 2,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "Which PostgreSQL 18 function creates time-ordered UUIDs?",
+    "options": ["random()", "now()", "rank()", "uuidv7()"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Version 7 identifiers include a timestamp that helps order them. (Owner: verify before publishing)",
+    "tags": ["uuid"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Look for a time-based UUID version."
+  },
+  {
+    "id": "l2-mcq-pdb",
+    "level": 2,
+    "type": "mcq",
+    "category": "current_affairs",
+    "prompt": "What new workflow did Python 3.14 add to pdb?",
+    "options": [
+      "Generate SQL tables",
+      "Compile browser CSS",
+      "Attach to a running Python process",
+      "Install packages"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Attaching lets a developer inspect a process that is already running. (Owner: verify before publishing)",
+    "tags": ["pdb"],
+    "status": "draft",
+    "asOf": "2026-12-21",
+    "expiresAt": "2027-06-19",
+    "hint": "Consider a program that has already started."
+  },
+  {
+    "id": "l2-output-js-1",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2", "4", "3", "1"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Both calls share one binding, so they return one and two.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "function counter(){\n let n=0;\n return () => ++n;\n}\nconst c=counter();\nconsole.log(c()+c())"
+    },
+    "hint": "Track one shared counter."
+  },
+  {
+    "id": "l2-output-py-2",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["1", "3", "2", "4"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "Both names point to the same list.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "a = [1, 2]\nb = a\nb.append(3)\nprint(len(a))"
+    },
+    "hint": "Count how many lists are created."
+  },
+  {
+    "id": "l2-output-js-3",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2,6", "4,8", "1,3", "2,4,6,8"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "Odd values survive the filter before doubling.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const xs = [1,2,3,4];\nconsole.log(xs.filter(x => x%2).map(x => x*2).join(\",\"))"
+    },
+    "hint": "Filter before transforming."
+  },
+  {
+    "id": "l2-output-py-4",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["20", "30", "4", "10"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Only one and three contribute their squares.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(sum(i*i for i in range(5) if i%2))"
+    },
+    "hint": "Keep only odd inputs."
+  },
+  {
+    "id": "l2-output-js-5",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2-4-11", "4-11-2", "11-2-4", "11-4-2"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Default sorting compares string representations.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "console.log([4,11,2].sort().join(\"-\"))"
+    },
+    "hint": "The default order is lexical."
+  },
+  {
+    "id": "l2-output-py-6",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["11", "9", "2", "0"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A stored zero is returned as-is and the missing key uses its fallback.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "d = {\"a\": 0}\nprint(d.get(\"a\", 9) + d.get(\"b\", 2))"
+    },
+    "hint": "A present zero is still a value."
+  },
+  {
+    "id": "l2-output-js-7",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2", "1", "0", "undefined"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "The spread creates another object with its own number property.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const a = {n:1};\nconst b = {...a};\nb.n++;\nconsole.log(a.n)"
+    },
+    "hint": "The property is a primitive."
+  },
+  {
+    "id": "l2-output-py-8",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["2", "1", "3", "0"],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The default list is created once at function definition time.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def add(x, xs=[]):\n    xs.append(x)\n    return len(xs)\nadd(1)\nprint(add(2))"
+    },
+    "hint": "Defaults are evaluated at definition time."
+  },
+  {
+    "id": "l2-output-js-9",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["AB", "B", "A", "BA"],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Synchronous work records B before either queued callback runs.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const log = [];\nPromise.resolve().then(()=>log.push(\"A\"));\nlog.push(\"B\");\nqueueMicrotask(()=>console.log(log.join(\"\")))"
+    },
+    "hint": "Record synchronous operations first."
+  },
+  {
+    "id": "l2-output-py-10",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["[(1, 'x'), (2, None)]", "[1, 'x']", "[(1, 'x')]", "[]"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Zip stops when its shortest input ends.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(list(zip([1, 2], [\"x\"])))"
+    },
+    "hint": "One input ends early."
+  },
+  {
+    "id": "l2-output-js-11",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["24", "11", "48", "12"],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The starting accumulator contributes an extra factor of two.",
+    "tags": ["javascript", "output"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "console.log([2,3,4].reduce((a,b)=>a*b, 2))"
+    },
+    "hint": "Include the initial accumulator."
+  },
+  {
+    "id": "l2-output-py-12",
+    "level": 2,
+    "type": "output_prediction",
+    "category": "output",
+    "prompt": "What does this program print?",
+    "options": ["tncs", "tesd", "tne", "des"],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "A negative step of two walks backwards from the final character.",
+    "tags": ["python", "output"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "print(\"descent\"[::-2])"
+    },
+    "hint": "Walk from right to left in steps of two."
+  },
+  {
+    "id": "l2-debug-js-1",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Make each callback remember its own loop index. Which line needs fixing?",
+    "explanation": "Declaring i with let creates a binding per iteration.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const jobs=[];\nfor(var i=0;i<3;i++){\n jobs.push(()=>i);\n}\nconsole.log(jobs.map(f=>f()));"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Check the scope of the counter."
+  },
+  {
+    "id": "l2-debug-py-2",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Copy the nested grid so changing a cell leaves the original intact. Which line needs fixing?",
+    "explanation": "Copy each row as well because slicing copies only the outer list.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "grid = [[1], [2]]\ncopy = grid[:]\ncopy[0][0] = 5\nprint(grid)"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Inspect the identity of each row."
+  },
+  {
+    "id": "l2-debug-js-3",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Wait for the result before reading its length. Which line needs fixing?",
+    "explanation": "Await the promise when assigning the array to result.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "async function load(){\n const result=Promise.resolve([1,2]);\n console.log(result.length);\n}\nload();"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Which value is still a promise?"
+  },
+  {
+    "id": "l2-debug-sql-4",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Count matched orders for each customer, including zero. Which line needs fixing?",
+    "explanation": "Count the nullable order key to skip unmatched placeholder rows.",
+    "tags": ["sql", "debug"],
+    "status": "published",
+    "code": {
+      "language": "sql",
+      "source": "WITH customers(id) AS (VALUES (1),(2)),\norders(cid) AS (VALUES (1))\nSELECT c.id, COUNT(*)\nFROM customers c LEFT JOIN orders o ON c.id=o.cid\nGROUP BY c.id;"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Inspect the placeholder for an unmatched order."
+  },
+  {
+    "id": "l2-debug-py-5",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Create an independent list for each call without a supplied list. Which line needs fixing?",
+    "explanation": "A mutable default is shared across calls. Use a sentinel and construct a fresh list inside the function.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def collect(x, items=[]):\n    items.append(x)\n    return items\nprint(collect(1), collect(2))"
+    },
+    "answer": {
+      "line": 1
+    },
+    "hint": "Check when the default list is allocated."
+  },
+  {
+    "id": "l2-debug-js-6",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Sort these scores numerically from low to high. Which line needs fixing?",
+    "explanation": "Supply a numeric comparator such as (a,b) => a-b.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const scores=[20,3,7];\nscores.sort();\nconsole.log(scores);"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Check how the default sort compares digits."
+  },
+  {
+    "id": "l2-debug-py-7",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Find the maximum of any nonempty integer list. Which line needs fixing?",
+    "explanation": "Start with the first element so a negative maximum can win.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "def largest(xs):\n    best = 0\n    for x in xs:\n        if x > best:\n            best = x\n    return best\nprint(largest([-4, -3]))"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Try a list of only negative numbers."
+  },
+  {
+    "id": "l2-debug-js-8",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Keep the original array unchanged while reversing its copy. Which line needs fixing?",
+    "explanation": "Spread data into a new array before reversing it.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const data=[1,2];\nconst copy=data;\ncopy.reverse();\nconsole.log(data);"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Assignment can preserve object identity."
+  },
+  {
+    "id": "l2-debug-sql-9",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Select only rows with a missing price. Which line needs fixing?",
+    "explanation": "Test for absence with IS NULL because equality with null yields unknown.",
+    "tags": ["sql", "debug"],
+    "status": "published",
+    "code": {
+      "language": "sql",
+      "source": "WITH stock(price) AS (VALUES (2),(NULL))\nSELECT * FROM stock\nWHERE price = NULL;"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "Null does not compare like an ordinary value."
+  },
+  {
+    "id": "l2-debug-py-10",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Return the number of distinct words regardless of letter case. Which line needs fixing?",
+    "explanation": "Normalize each word with casefold before building the set.",
+    "tags": ["python", "debug"],
+    "status": "published",
+    "code": {
+      "language": "python",
+      "source": "words = [\"Hi\",\"HI\",\"go\"]\nunique = set(words)\nprint(len(unique))"
+    },
+    "answer": {
+      "line": 2
+    },
+    "hint": "Normalize before deduplication."
+  },
+  {
+    "id": "l2-debug-js-11",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Make map return an array of squares. Which line needs fixing?",
+    "explanation": "A block-bodied arrow function needs an explicit return.",
+    "tags": ["javascript", "debug"],
+    "status": "published",
+    "code": {
+      "language": "javascript",
+      "source": "const xs=[2,3];\nconst squares=xs.map(x=>{\n x*x;\n});\nconsole.log(squares);"
+    },
+    "answer": {
+      "line": 3
+    },
+    "hint": "A block body needs a result."
+  },
+  {
+    "id": "l2-debug-java-12",
+    "level": 2,
+    "type": "debugging",
+    "category": "debug",
+    "prompt": "Compare the text contents of these strings. Which line needs fixing?",
+    "explanation": "Use name.equals to compare string contents instead of object references.",
+    "tags": ["java", "debug"],
+    "status": "published",
+    "code": {
+      "language": "java",
+      "source": "class Demo {\n public static void main(String[] args) {\n  String name = new String(\"Zero\");\n  if (name == \"Zero\") System.out.println(\"Match\");\n }\n}"
+    },
+    "answer": {
+      "line": 4
+    },
+    "hint": "Compare identity with content."
+  },
+  {
+    "id": "l2-case-batch",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which approach reduces waiting while preserving the error behaviour?",
+    "options": [
+      "Run the same sequence twice",
+      "Await Promise.race only",
+      "Start all three requests and await Promise.all",
+      "Insert a delay between requests"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "Independent requests overlap and Promise.all rejects when one fails.",
+    "tags": ["batch"],
+    "status": "published",
+    "scenario": "A new dashboard shows a student profile, the latest announcements and the weekly timetable. Three independent HTTP requests fetch these sections. The page currently waits for the profile before starting the announcements request and waits again before loading the timetable. Each service usually takes about one second to respond. All three sections are required before the dashboard can be displayed, and if one request fails the design calls for a single error screen. The services can handle simultaneous requests comfortably.",
+    "hint": "The requests have no dependencies."
+  },
+  {
+    "id": "l2-case-join",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "How should the report be built?",
+    "options": [
+      "Use an inner join without the date filter",
+      "Cross join both tables",
+      "Left join orders with the date condition in ON and coalesce grouped sums to zero",
+      "Group the orders table alone"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "The join preserves every product and COALESCE turns an absent total into zero.",
+    "tags": ["join"],
+    "status": "published",
+    "scenario": "A shop wants a report showing each product and how many units it sold this month. The product catalogue includes items that have never been ordered. Orders from earlier months must not contribute to the totals. A developer joined products to orders with an inner join and filtered by order date. The total for popular products looks correct, but new items are missing from the report. The manager needs every product shown exactly once, with a zero where there were no sales.",
+    "hint": "Preserve products even without a match."
+  },
+  {
+    "id": "l2-case-retry",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "How can the service recognize retries of the same action?",
+    "options": [
+      "Generate a new ID on every retry",
+      "Reuse an operation ID across retries and enforce its uniqueness in the database",
+      "Reject every matching name",
+      "Disable confirmation messages"
+    ],
+    "answer": {
+      "optionIndex": 1
+    },
+    "explanation": "An operation ID represents one intended action even when the network delivers it twice.",
+    "tags": ["retry"],
+    "status": "published",
+    "scenario": "A local event volunteer submits a booking from a phone on a slow connection. The server creates the booking successfully, but the connection drops before the confirmation reaches the phone. The volunteer presses the button again. The booking service receives two requests with identical details, and the hall ends up reserved twice. The organisers sometimes legitimately create two identical bookings, so simply comparing names and times would block valid requests. The team can change the client and the database together.",
+    "hint": "A retry belongs to one logical operation."
+  },
+  {
+    "id": "l2-case-index",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which index best fits this access pattern?",
+    "options": [
+      "A B-tree on team ID then descending creation time",
+      "An index on message length",
+      "An index on ticket colour",
+      "A unique index on creation time only"
+    ],
+    "answer": {
+      "optionIndex": 0
+    },
+    "explanation": "The team prefix narrows the scan and the second key supplies the requested order.",
+    "tags": ["index"],
+    "status": "published",
+    "scenario": "A support portal lists the twenty most recent tickets for a selected team. Its database now contains several million tickets. A query plan shows that the database reads the entire table, filters by team identifier and sorts the remaining records by creation time on every visit. Team identifiers are distributed across many teams and the vast majority of visits request only the first page. The team can afford one additional index and wants to keep the query result exactly the same.",
+    "hint": "Use the equality condition before the ordering key."
+  },
+  {
+    "id": "l2-case-worker",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "What change directly addresses the bottleneck?",
+    "options": [
+      "Mark the same loop async",
+      "Add another database index",
+      "Increase the HTTP timeout",
+      "Move the calculation into a bounded worker thread pool"
+    ],
+    "answer": {
+      "optionIndex": 3
+    },
+    "explanation": "Worker threads run CPU work separately and a bounded pool limits competition for resources.",
+    "tags": ["worker"],
+    "status": "published",
+    "scenario": "A popular web service builds a large report by repeatedly sorting and comparing thousands of records in JavaScript. Generating a report occupies the Node.js event loop for several seconds. During that period even the small health check endpoint responds slowly. The data is already in memory, database latency is low and profiling shows most of the time is spent doing calculations. The team has spare processor cores and wants to keep the web process responsive while several customers request reports.",
+    "hint": "Look at where CPU work executes."
+  },
+  {
+    "id": "l2-case-storage",
+    "level": 2,
+    "type": "case_study",
+    "category": "case_study",
+    "prompt": "Which deployment change meets this need?",
+    "options": [
+      "Rename each replacement container",
+      "Use a larger image",
+      "Mount a persistent named volume at the upload directory",
+      "Increase the container memory limit"
+    ],
+    "answer": {
+      "optionIndex": 2
+    },
+    "explanation": "A persistent volume survives the removal of the container that used it.",
+    "tags": ["storage"],
+    "status": "published",
+    "scenario": "A team packages a small document service in a container. Users can upload files and later download them by name. The service records file metadata in a managed database, but the files themselves are written to a directory inside the running container. When the team releases a new image, it replaces the old container. Previously uploaded files disappear even though their metadata is still present. The service runs on a single persistent host, and the team wants a simple way to preserve files across replacements.",
+    "hint": "Storage needs its own lifecycle."
+  }
+]
