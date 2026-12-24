@@ -137,7 +137,7 @@ export async function POST(request: Request) {
         const key = process.env.GEMINI_API_KEY?.trim();
         if (!key) return fail("Live coaching is disabled.", 503);
         const result = await coach(a.body, key);
-        if ("error" in result) return fail(result.error, result.status);
+        if (result.error !== undefined) return fail(result.error, result.status);
         return reply(result);
       }
     }
