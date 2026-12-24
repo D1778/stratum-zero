@@ -1,3 +1,4 @@
+import { coach } from "@/lib/studio/coach";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { isAdmin } from "@/lib/auth/profile";
@@ -133,31 +134,11 @@ export async function POST(request: Request) {
           ? reply({ ok: true })
           : fail("Item unavailable.");
       case "coach": {
-        if (!process.env.OPENAI_API_KEY) return fail("Live coaching is disabled.", 503);
-        const r = await fetch("https://api.openai.com/v1/responses", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + process.env.OPENAI_API_KEY,
-          },
-          signal: AbortSignal.timeout(25000),
-          body: JSON.stringify({
-            model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-            store: false,
-            max_output_tokens: 600,
-            instructions:
-              "You are a concise programming tutor. Help the learner reason about their question. Give one worked miniature example, one hint and one follow-up exercise.",
-            input: a.body,
-          }),
-        });
-        if (!r.ok) return fail("Coach unavailable.", 503);
-        const data = await r.json();
-        const answer = data.output
-          ?.flatMap(
-            (item: { content?: { text?: string }[] }) => item.content?.map((v) => v.text) || [],
-          )
-          .join("\n");
-        return answer ? reply({ answer }) : fail("Please try a shorter question.", 503);
+        const key = process.env.GEMINI_API_KEY?.trim();
+        if (!key) return fail("Live coaching is disabled.", 503);
+        const result = await coach(a.body, key);
+        if (result.error !== undefined) return fail(result.error, result.status);
+        return reply(result);
       }
     }
   } catch {

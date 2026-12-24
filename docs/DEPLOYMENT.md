@@ -24,7 +24,7 @@ Set each value in the corresponding Vercel environment. Keep secrets out of sour
 - `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are both the exact HTTPS origin with no trailing slash.
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` belong to that environment. Keep localhost credentials separate.
 - `ADMIN_EMAILS` contains only the intended administrators’ verified email addresses.
-- Optional services are listed in the [README](../README.md#optional-integrations). JavaScript and SQL work without extra providers. Enable Judge0 for additional languages and OpenAI for live coaching only after setting usage limits and testing the integrations.
+- Optional services are listed in the [README](../README.md#optional-integrations). JavaScript and SQL work without extra providers. Enable Judge0 separately for additional languages. For optional Gemini coaching, set `GEMINI_API_KEY` on the server using a dedicated Google AI Studio Free Tier project with billing disabled. Test with a public programming question. Keep previews and production keys separate.
 
 Register the exact origin in Google and the matching homepage in GitHub. Append `/api/auth/callback/github` and `/api/auth/callback/google` to the corresponding site origin for the redirect URLs. Use a separate GitHub OAuth app for each callback. Check that Google allows the intended sign-in audience.
 

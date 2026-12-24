@@ -144,7 +144,7 @@ export async function studioData(
     votes: slugs("vote"),
     following: slugs("follow"),
     reports: slugs("report"),
-    ai: !!process.env.OPENAI_API_KEY,
+    ai: !!process.env.GEMINI_API_KEY?.trim(),
     remote: remoteEnabled(),
   };
 }
