@@ -4,7 +4,13 @@ import { studioData } from "@/lib/db/queries/studio";
 import { Studio } from "@/components/studio/studio";
 import "../studio.css";
 export const metadata = { title: "Studio" };
-export default async function Page({ params }: { params: Promise<{ path?: string[] }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ path?: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireUser();
   const [view = "home", slug, extra] = (await params).path ?? [];
   if (
@@ -12,6 +18,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
       "home",
       "campaign",
       "code",
+      "saved",
       "battle",
       "sports",
       "learn",
@@ -27,7 +34,12 @@ export default async function Page({ params }: { params: Promise<{ path?: string
     (slug && view !== "code")
   )
     notFound();
-  const data = await studioData(view, slug, user);
+  const data = await studioData(
+    view,
+    slug,
+    user,
+    view === "community" ? await searchParams : {},
+  );
   if (slug && !data.problem) notFound();
   return <Studio key={slug ?? view} data={data} />;
 }
