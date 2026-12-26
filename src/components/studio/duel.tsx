@@ -5,6 +5,13 @@ import { send, useCommand } from "./request";
 import type { StudioData } from "@/lib/db/queries/studio";
 import type { Battle, Format } from "@/lib/studio/match";
 import { SportsPlay, Replay } from "./sports";
+const modes = {
+  classic: "Quiz Battle",
+  royale: "Battle Royale",
+  typing: "Typing race",
+  code: "Code battle",
+  debug: "Debug battle",
+};
 const titles = { quiz: "Quiz Battle", football: "Penalty shootout", cricket: "Super over" };
 
 function Clock({ ms }: { ms: number }) {
@@ -23,7 +30,7 @@ function Clock({ ms }: { ms: number }) {
   );
 }
 function Board({ room: r }: { room: Battle }) {
-  const count = r.board.filter((p) => !p.left);
+  const count = r.board.filter((p) => !p.left && !p.out);
   return (
     <div className="match-board">
       <div>
@@ -47,27 +54,29 @@ function Board({ room: r }: { room: Battle }) {
           <small>
             {p.left
               ? "Left"
-              : r.state === "waiting"
-                ? p.seat === 0
-                  ? "Host"
-                  : "Joined"
-                : r.state === "finished"
-                  ? "Final"
-                  : p.ready
-                    ? "Locked"
-                    : r.kind === "quiz"
-                      ? "Playing"
-                      : r.round === -1
-                        ? r.toss === p.seat
-                          ? "Won toss"
-                          : "Waiting"
-                        : r.attacker === p.seat
-                          ? r.kind === "football"
-                            ? "Kicker"
-                            : "Batter"
-                          : r.kind === "football"
-                            ? "Keeper"
-                            : "Bowler"}
+              : p.out
+                ? "Out"
+                : r.state === "waiting"
+                  ? p.seat === 0
+                    ? "Host"
+                    : "Joined"
+                  : r.state === "finished"
+                    ? "Final"
+                    : p.ready
+                      ? "Locked"
+                      : r.kind === "quiz"
+                        ? "Playing"
+                        : r.round === -1
+                          ? r.toss === p.seat
+                            ? "Won toss"
+                            : "Waiting"
+                          : r.attacker === p.seat
+                            ? r.kind === "football"
+                              ? "Kicker"
+                              : "Batter"
+                            : r.kind === "football"
+                              ? "Keeper"
+                              : "Bowler"}
           </small>
           <strong>{p.score}</strong>
         </div>
@@ -76,6 +85,9 @@ function Board({ room: r }: { room: Battle }) {
   );
 }
 export function Duel({ d }: { d: StudioData }) {
+  const [variant, mode] = useState<keyof typeof modes>("classic"),
+    [text, write] = useState(""),
+    [feedback, message] = useState("");
   const sports = d.view === "sports";
   const [kind, setKind] = useState<Format>(sports ? "football" : "quiz");
   const [room, show] = useState<Battle>(),
@@ -143,10 +155,14 @@ export function Duel({ d }: { d: StudioData }) {
         action,
         code: current || (action === "join" ? code.trim() : undefined),
         sports,
+        variant,
+        text: action === "answer" && choice === undefined ? text : undefined,
         kind: action === "join" && sports ? undefined : kind,
         index: room?.round,
         choice,
       });
+      if (action === "answer" && choice === undefined && r.state === "live")
+        message("Not accepted yet. Check your solution and try again.");
       notice("");
       setKind(r.kind);
       show(r);
@@ -161,6 +177,8 @@ export function Duel({ d }: { d: StudioData }) {
       void send({ action: "leave", code: current }).catch(() => {});
     sessionStorage.removeItem(key);
     show(undefined);
+    write("");
+    message("");
     copy(false);
     type("");
     notice("");
@@ -172,8 +190,13 @@ export function Duel({ d }: { d: StudioData }) {
       {!r ? (
         <>
           <small>
-            {sports ? "1v1 sports · alternating roles" : "2–8 players · five questions"}
+            {sports ? "1v1 sports · alternating roles" : "2–8 players · private or quick match"}
           </small>
+          {sports && (
+            <a className="sz-link" href="/studio/courts">
+              Live football, table tennis, carrom and chess →
+            </a>
+          )}{" "}
           {sports && (
             <div className="sz-row">
               <button aria-pressed={kind === "football"} onClick={() => setKind("football")}>
@@ -184,13 +207,28 @@ export function Duel({ d }: { d: StudioData }) {
               </button>
             </div>
           )}
-          <h2>{titles[kind]}</h2>
+          {!sports && (
+            <div className="sz-row">
+              {(Object.keys(modes) as (keyof typeof modes)[]).map((k) => (
+                <button key={k} aria-pressed={variant === k} onClick={() => mode(k)}>
+                  {modes[k]}
+                </button>
+              ))}
+            </div>
+          )}
+          <h2>{sports ? titles[kind] : modes[variant]}</h2>
           <p>
             {kind === "quiz"
-              ? "Create a private room for friends or find one opponent. Everyone gets the same question and 25 seconds. One point per correct answer. The next question waits for everyone or the buzzer."
+              ? variant === "royale"
+                ? "Lowest score drops out each round. Ties eliminate the slowest response. Last player standing wins."
+                : variant === "typing"
+                  ? "Type the displayed prompt exactly. First correct submission within 60 seconds wins."
+                  : variant === "code" || variant === "debug"
+                    ? "Race to submit a working JavaScript solve(a) in three minutes. First to pass the judge wins."
+                    : "Create a private room for friends or find one opponent. Everyone gets the same question and 25 seconds. One point per correct answer. The next question waits for everyone or the buzzer."
               : kind === "football"
                 ? "Five penalties each. The toss winner chooses who shoots first. Swap kicker and goalkeeper after each penalty. A goal earns one point."
-                : "Six balls each. The toss winner chooses who bats first. Swap batter and bowler after every ball. Matching the delivery scores six, missing by one scores two, and a wide miss scores zero."}
+                : "Six balls each. The toss winner chooses who bats first. Swap batter and bowler after every ball. Read the pace and pick a line. Match both for six, match the line for four, or an adjacent line for two."}
           </p>
           <p>Scores stay in this room. No sprint points or XP.</p>
           <div className="sz-row">
@@ -222,7 +260,7 @@ export function Duel({ d }: { d: StudioData }) {
         <>
           <div className="match-top">
             <small>
-              {titles[r.kind]} · {r.code}
+              {r.kind === "quiz" ? modes[r.variant] : titles[r.kind]} · {r.code}
             </small>
             {r.state === "live" && <Clock key={r.round} ms={r.remaining} />}
           </div>
@@ -254,7 +292,7 @@ export function Duel({ d }: { d: StudioData }) {
                     disabled={busy || r.board.length < 2}
                     onClick={() => act("begin")}
                   >
-                    Start quiz
+                    Start match
                   </button>
                 )}
               </div>
@@ -310,11 +348,42 @@ export function Duel({ d }: { d: StudioData }) {
                 {r.kind === "quiz" ? "Question" : r.kind === "football" ? "Penalty" : "Ball"}{" "}
                 {r.round + 1} / {r.total}
               </small>
-              {r.locked ? (
+              {r.eliminated ? (
+                <p>Eliminated · Watching the remaining players.</p>
+              ) : r.challenge || r.variant === "typing" ? (
+                <div className="v3-race">
+                  <h2>{r.challenge?.name ?? "Copy the prompt"}</h2>
+                  <p>{r.challenge?.prompt ?? r.card?.prompt}</p>
+                  {r.challenge && <p>Input is an integer array. Return one integer.</p>}
+                  <textarea
+                    aria-label="Race submission"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    onPaste={(e) => {
+                      if (!r.challenge) e.preventDefault();
+                    }}
+                    maxLength={16000}
+                    value={text}
+                    placeholder={r.challenge?.starter ?? "Type here"}
+                    onChange={(e) => write(e.target.value)}
+                  />
+                  {r.challenge && (
+                    <button onClick={() => write(r.challenge!.starter)}>Load starter</button>
+                  )}
+                  <button
+                    className="sz-primary"
+                    disabled={busy || !text.trim()}
+                    onClick={() => act("answer")}
+                  >
+                    Check finish
+                  </button>
+                  <p role="status">{feedback}</p>
+                </div>
+              ) : r.locked ? (
                 <p role="status">
                   <Check size={18} /> Locked in. Waiting for{" "}
                   {r.board
-                    .filter((p) => !p.left && !p.ready)
+                    .filter((p) => !p.left && !p.out && !p.ready)
                     .map((p) => p.name)
                     .join(", ")}
                   .

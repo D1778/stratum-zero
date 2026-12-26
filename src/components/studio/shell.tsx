@@ -1,11 +1,15 @@
 "use client";
 import { type ReactNode, useState, useEffect } from "react";
+import { Controls } from "./controls";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   PanelLeftClose,
   PanelLeftOpen,
   Bookmark,
+  ChartNoAxesCombined,
+  Gift,
+  Joystick,
   Orbit,
   Map as MapIcon,
   CodeXml,
@@ -35,6 +39,9 @@ export const nav = [
   ["contests", "Weekly league", Trophy],
   ["achievements", "Achievements", Medal],
   ["saved", "Saved challenges", Bookmark],
+  ["courts", "Multiplayer courts", Joystick],
+  ["analytics", "My analytics", ChartNoAxesCombined],
+  ["rewards", "Rewards", Gift],
   ["community", "Community", MessagesSquare],
 ] as const;
 export const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
@@ -42,12 +49,15 @@ export const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
 const sections = [
   ["", ["home"]],
   ["Practice", ["code", "learn", "labs", "interview", "mentor", "saved"]],
-  ["Play", ["campaign", "battle", "sports", "arcade", "classic"]],
-  ["Hub", ["contests", "achievements", "community"]],
+  ["Play", ["campaign", "battle", "sports", "courts", "arcade", "classic"]],
+  ["Hub", ["analytics", "rewards", "contests", "achievements", "community"]],
 ] as const;
 const destinations = [...nav, ["classic", "Classic Descent", ChevronsDown] as const];
 
 const modules: Record<string, () => Promise<unknown>> = {
+  analytics: () => import("./progress"),
+  rewards: () => import("./progress"),
+  courts: () => import("./courts"),
   code: () => import("./code"),
   learn: () => import("./training"),
   battle: () => import("./duel"),
@@ -116,6 +126,7 @@ export function StudioShell({
                 return (
                   <Link
                     key={id}
+                    prefetch={false}
                     href={id === "classic" ? "/play" : path(id)}
                     {...warmOnIntent(id)}
                     aria-current={id === view ? "page" : undefined}
@@ -130,6 +141,12 @@ export function StudioShell({
         </nav>
       </aside>
       <div className="sz-main">
+        <Controls
+          links={destinations.map(([id, title]) => ({
+            title,
+            url: id === "classic" ? "/play" : path(id),
+          }))}
+        />{" "}
         <header>
           <div>
             <small>

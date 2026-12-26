@@ -1,4 +1,5 @@
-"use client";
+import { inventory } from "@/lib/studio/rewards";
+("use client");
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -8,6 +9,9 @@ import { nav, path, StudioShell, warmOnIntent } from "./shell";
 import type { StudioData } from "@/lib/db/queries/studio";
 import { tiers, tracks, perTrack, xp } from "@/lib/studio/common";
 import { Campaign, CampaignLink } from "./campaign";
+const Analytics = dynamic(() => import("./progress").then((m) => m.Analytics));
+const Rewards = dynamic(() => import("./progress").then((m) => m.Rewards));
+const Courts = dynamic(() => import("./courts"));
 const Catalog = dynamic(() => import("./code").then((m) => m.Catalog));
 const Workspace = dynamic(() => import("./code").then((m) => m.Workspace));
 const Training = dynamic(() => import("./training").then((m) => m.Training));
@@ -65,7 +69,15 @@ function Home({ d }: { d: StudioData }) {
       <div className="sz-grid">
         <section className="sz-box">
           <small>Operator · {d.name}</small>
-          <h2>{d.stats.rank}</h2>
+          <div className="sz-row">
+            <span className="v3-face" style={{ color: inventory[d.wallet.active].color }}>
+              {inventory[d.wallet.active].icon}
+            </span>
+            <div>
+              <small>{inventory[d.wallet.active].name}</small>
+              <h2>{d.stats.rank}</h2>
+            </div>
+          </div>
           <p>
             {d.stats.points} XP{" "}
             {d.stats.next ? " / " + d.stats.next + " XP to rank up" : " · Top rank"}
@@ -74,7 +86,7 @@ function Home({ d }: { d: StudioData }) {
           <div className="sz-row">
             <b>{d.solved.length} solved</b>
             <b>{d.completed.length} drills</b>
-            <b>{d.wins} wins</b>
+            <b>{d.wallet.credits} credits</b>
           </div>
         </section>
         <section className="sz-box">
@@ -93,6 +105,11 @@ function Home({ d }: { d: StudioData }) {
           </div>
           <p>Today · {d.todayPoints} XP earned</p>
         </section>
+      </div>
+      <div className="v3-doors">
+        <Link href="/studio/courts">Multiplayer courts ↗</Link>
+        <Link href="/studio/analytics">My analytics ↗</Link>
+        <Link href="/studio/rewards">{d.wallet.credits} credits · Rewards ↗</Link>
       </div>
       <CampaignLink d={d} />
       <h2>Choose a mission</h2>
@@ -136,8 +153,8 @@ function Achievements({ d }: { d: StudioData }) {
     ["First solve", d.solved.length, 1],
     ["Problem solver", d.solved.length, 10],
     ["Century", d.solved.length, 100],
-    ["Rival", d.wins, 1],
-    ["Duel master", d.wins, 25],
+    ["First purchase", d.wallet.owned.length - 1, 1],
+    ["Collector", d.wallet.owned.length - 1, 4],
     ["Weekly streak", d.stats.streak, 7],
     ["Month streak", d.stats.streak, 30],
     ["Archivist", d.stars.length, 10],
@@ -207,6 +224,12 @@ function League({ d }: { d: StudioData }) {
 }
 function Screen({ d }: { d: StudioData }) {
   switch (d.view) {
+    case "analytics":
+      return <Analytics d={d} />;
+    case "rewards":
+      return <Rewards d={d} />;
+    case "courts":
+      return <Courts />;
     case "campaign":
       return <Campaign d={d} />;
     case "saved":

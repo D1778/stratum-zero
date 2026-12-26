@@ -15,7 +15,8 @@ export default async function Home() {
   );
   return (
     <main className="landing">
-      <div className="hero">
+      <div className="hero v3-entry">
+        <style>{`@media(prefers-reduced-motion:no-preference){.v3-entry{animation:v3-in .6s ease-out}.v3-entry h1 span{animation:v3-pulse 3s ease-in-out 2 alternate}@keyframes v3-in{from{opacity:0;transform:translateY(15px)}}@keyframes v3-pulse{to{text-shadow:0 0 30px #52ffcf77}}}`}</style>
         <h1>
           STRATUM <span>ZERO</span>
         </h1>

@@ -73,17 +73,16 @@ export const perTrack = 270;
 export const trackCount = perTrack * tracks.length;
 export const xp = [25, 50, 80, 120, 180];
 export const rankNames = [
-  "Initiate",
-  "Explorer",
-  "Operator",
-  "Specialist",
-  "Architect",
+  "Bronze",
+  "Silver",
+  "Gold",
+  "Platinum",
+  "Diamond",
   "Master",
   "Grandmaster",
-  "Abyss Lord",
-  "Zero Prime",
+  "Stratum Elite",
 ];
-export const cutoffs = [0, 500, 1500, 3500, 7000, 15000, 30000, 60000, 100000];
+export const cutoffs = [0, 500, 1500, 3000, 5000, 8000, 12000, 20000];
 export const day = (d: Date) => d.toISOString().slice(0, 10);
 export function progression(points: number, dates: string[], now: Date) {
   const rank = cutoffs.filter((n) => points >= n).length - 1;
