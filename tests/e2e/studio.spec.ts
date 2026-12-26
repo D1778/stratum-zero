@@ -130,7 +130,10 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
       const opponent = await post({ action: "join", sports: true, code }, second.request);
       expect(opponent.state).toBe("live");
       expect(opponent.kind).toBe(kind);
-      const started = await post({ action: "answer", code, index: -1, choice: opponent.toss });
+      const started = await post(
+        { action: "answer", code, index: -1, choice: opponent.toss },
+        opponent.toss === 0 ? page.request : second.request,
+      );
       expect(started.attacker).toBe(0);
       const move = { action: "answer", code, index: 0, choice: 0 };
       const locked = await post(move);
