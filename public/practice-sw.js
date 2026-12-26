@@ -1,4 +1,4 @@
-const version = "sz-practice-1";
+const version = "sz-practice-2";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
@@ -15,7 +15,7 @@ self.addEventListener("install", (event) =>
       .then(() => self.skipWaiting()),
   ),
 );
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) => event.waitUntil(Promise.all([self.clients.claim(),caches.delete("sz-practice-1")])));
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (

@@ -357,7 +357,7 @@ export function Duel({ d }: { d: StudioData }) {
                   {r.challenge && <p>Input is an integer array. Return one integer.</p>}
                   <textarea
                     aria-label="Race submission"
-                    autoCapitalize="off"
+                    autoCapitalize="off" autoCorrect="off"
                     spellCheck={false}
                     onPaste={(e) => {
                       if (!r.challenge) e.preventDefault();

@@ -1,5 +1,5 @@
+"use client";
 import { inventory } from "@/lib/studio/rewards";
-("use client");
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
