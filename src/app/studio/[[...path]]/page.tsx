@@ -13,6 +13,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
       "campaign",
       "code",
       "battle",
+      "sports",
       "learn",
       "arcade",
       "labs",

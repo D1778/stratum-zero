@@ -18,18 +18,6 @@ export const source = z
 export const input = z.array(z.int().min(-100).max(100)).min(1).max(80);
 export const tiers = ["Surface", "Core", "Abyss", "Singularity", "Stratum Zero"];
 export type Card = { id: number; prompt: string; choices: number[] };
-export type Battle = {
-  code: string;
-  mode: string;
-  state: "waiting" | "live" | "finished";
-  mine: number;
-  theirs: number;
-  done: number;
-  otherDone: number;
-  remaining: number;
-  card: Card | null;
-  outcome?: string;
-};
 export type Review = { correct: boolean; why: string; answer: number; points: number };
 export const tracks = [
   [

@@ -1,0 +1,312 @@
+"use client";
+import { useState, useRef, useEffect } from "react";
+import { Trophy, Clock3, Check, Copy } from "lucide-react";
+import { send, useCommand } from "./request";
+import type { StudioData } from "@/lib/db/queries/studio";
+import type { Battle, Format } from "@/lib/studio/match";
+import { SportsPlay, Replay } from "./sports";
+const titles = { quiz: "Quiz Battle", football: "Penalty shootout", cricket: "Super over" };
+
+function Clock({ ms }: { ms: number }) {
+  const [left, set] = useState(ms);
+  useEffect(() => {
+    const end = performance.now() + ms;
+    const update = () => set(Math.max(0, end - performance.now()));
+    const t = setInterval(update, 150);
+    return () => clearInterval(t);
+  }, [ms]);
+  return (
+    <strong role="timer" className={left <= 5000 ? "rush" : ""}>
+      <Clock3 size={18} />
+      {Math.ceil(left / 1000)}s
+    </strong>
+  );
+}
+function Board({ room: r }: { room: Battle }) {
+  const count = r.board.filter((p) => !p.left);
+  return (
+    <div className="match-board">
+      <div>
+        <b>
+          <Trophy size={17} /> Match leaderboard
+        </b>
+        <small>
+          {r.state === "live"
+            ? count.filter((p) => p.ready).length + " / " + count.length + " locked in"
+            : "Room only"}
+        </small>
+      </div>
+      {r.board.map((p) => (
+        <div key={p.seat} data-me={r.seat === p.seat}>
+          <span>{p.left ? "—" : 1 + r.board.findIndex((v) => v.score === p.score)}</span>
+          <b>
+            {p.name} {p.seat === r.seat && " (you)"}
+          </b>
+          <small>
+            {p.left
+              ? "Left"
+              : r.state === "waiting"
+                ? p.seat === 0
+                  ? "Host"
+                  : "Joined"
+                : r.state === "finished"
+                  ? "Final"
+                  : p.ready
+                    ? "Locked"
+                    : "Playing"}
+          </small>
+          <strong>{p.score}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+export function Duel({ d }: { d: StudioData }) {
+  const sports = d.view === "sports";
+  const [kind, setKind] = useState<Format>(sports ? "football" : "quiz");
+  const [room, show] = useState<Battle>(),
+    [code, type] = useState(""),
+    [lost, notice] = useState(""),
+    [copied, copy] = useState(false);
+  const { busy, error, run } = useCommand();
+  const version = useRef(0),
+    key = "sz-room:" + d.view + ":" + d.id;
+  const current = room?.code,
+    state = room?.state;
+  useEffect(() => {
+    const v = version.current;
+    const invite = new URLSearchParams(location.search).get("join");
+    const saved = sessionStorage.getItem(key);
+    if (invite && invite !== saved) {
+      queueMicrotask(() => type(invite.toUpperCase()));
+      return;
+    }
+    if (saved)
+      send<Battle>({ action: "check", code: saved })
+        .then((r) => {
+          if (version.current === v && r.state !== "finished") {
+            setKind(r.kind);
+            show(r);
+          }
+        })
+        .catch(() => {
+          if (v === version.current) sessionStorage.removeItem(key);
+        });
+  }, [key]);
+  useEffect(() => {
+    if (!current || state === "finished" || busy) return;
+    let active = true,
+      pending = false;
+    const v = version.current;
+    async function poll() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const r = await send<Battle>({ action: "check", code: current });
+        if (active && v === version.current) {
+          show(r);
+          notice("");
+        }
+      } catch (e) {
+        if (active && v === version.current)
+          notice(e instanceof Error ? e.message : "Reconnecting…");
+      } finally {
+        pending = false;
+      }
+    }
+    const t = setInterval(poll, 1300);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      active = false;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [current, state, busy]);
+  function act(action: string, choice?: number, guard?: number) {
+    void run(async () => {
+      version.current++;
+      const r = await send<Battle>({
+        action,
+        code: current || (action === "join" ? code.trim() : undefined),
+        sports,
+        kind: action === "join" && sports ? undefined : kind,
+        index: room?.round,
+        choice,
+        guard,
+      });
+      notice("");
+      setKind(r.kind);
+      show(r);
+      sessionStorage.setItem(key, r.code);
+    });
+  }
+  function leave() {
+    if (room?.state === "live" && !confirm("Leave this match? You will forfeit your place."))
+      return;
+    version.current++;
+    if (current && room?.state !== "finished")
+      void send({ action: "leave", code: current }).catch(() => {});
+    sessionStorage.removeItem(key);
+    show(undefined);
+    copy(false);
+    type("");
+    notice("");
+    if (location.search) window.history.replaceState(null, "", location.pathname);
+  }
+  const r = room;
+  return (
+    <section className="sz-box sz-duel">
+      {!r ? (
+        <>
+          <small>
+            {sports ? "1v1 sports · simultaneous turns" : "2–8 players · five questions"}
+          </small>
+          {sports && (
+            <div className="sz-row">
+              <button aria-pressed={kind === "football"} onClick={() => setKind("football")}>
+                Football
+              </button>
+              <button aria-pressed={kind === "cricket"} onClick={() => setKind("cricket")}>
+                Cricket
+              </button>
+            </div>
+          )}
+          <h2>{titles[kind]}</h2>
+          <p>
+            {kind === "quiz"
+              ? "Create a private room for friends or find one opponent. Everyone gets the same question and 25 seconds. One point per correct answer. The next question waits for everyone or the buzzer."
+              : kind === "football"
+                ? "Five penalties each. Aim your shot and choose where to dive against your opponent. A goal earns one point."
+                : "Six balls each. Pick your batting line and where to bowl. Matching the delivery scores six, missing by one scores two, and a wide miss scores zero."}
+          </p>
+          <p>Scores stay in this room. No sprint points or XP.</p>
+          <div className="sz-row">
+            <button disabled={busy} className="sz-primary" onClick={() => act("match")}>
+              Find opponent
+            </button>
+            <button disabled={busy} onClick={() => act("private")}>
+              Create private room
+            </button>
+          </div>
+          <form
+            className="sz-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (code.length === 10 && !busy) act("join");
+            }}
+          >
+            <input
+              aria-label="Room code"
+              placeholder="Room code"
+              maxLength={10}
+              value={code}
+              onChange={(e) => type(e.target.value.trim().toUpperCase())}
+            />
+            <button disabled={busy || code.length !== 10}>Join room</button>
+          </form>
+        </>
+      ) : (
+        <>
+          <div className="match-top">
+            <small>
+              {titles[r.kind]} · {r.code}
+            </small>
+            {r.state === "live" && <Clock key={r.round} ms={r.remaining} />}
+          </div>
+          {r.state === "waiting" && (
+            <>
+              <h2>{r.mode.includes(":match:") ? "Finding an opponent" : r.code}</h2>
+              <p>
+                {r.kind === "quiz" && r.mode.includes(":private:")
+                  ? "Invite up to seven friends. The host starts the quiz."
+                  : "The match starts when the second player joins."}
+              </p>
+              <div className="sz-row">
+                <button
+                  onClick={() =>
+                    run(async () => {
+                      await navigator.clipboard.writeText(
+                        location.origin + location.pathname + "?join=" + r.code,
+                      );
+                      copy(true);
+                    })
+                  }
+                >
+                  <Copy size={16} />
+                  {copied ? "Copied" : "Copy invite link"}
+                </button>
+                {r.kind === "quiz" && r.seat === 0 && r.mode.includes(":private:") && (
+                  <button
+                    className="sz-primary"
+                    disabled={busy || r.board.length < 2}
+                    onClick={() => act("begin")}
+                  >
+                    Start quiz
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {r.state === "finished" && <h2 role="status">{r.outcome}</h2>}
+          <Board room={r} />
+          {r.last && r.kind === "quiz" && (
+            <small>
+              Q{r.last.round + 1} ·{" "}
+              {r.last.plays[r.seat].points
+                ? "Correct · +1"
+                : r.last.plays[r.seat].shot === undefined
+                  ? "Time up"
+                  : "Incorrect"}{" "}
+              · Answer {r.last.answer}
+            </small>
+          )}
+          {r.kind !== "quiz" && r.last && <Replay key={r.last.round} room={r} />}
+          {r.state === "live" && (
+            <>
+              <small>
+                {r.kind === "quiz" ? "Question" : r.kind === "football" ? "Penalty" : "Ball"}{" "}
+                {r.round + 1} / {r.total}
+              </small>
+              {r.locked ? (
+                <p role="status">
+                  <Check size={18} /> Locked in. Waiting for{" "}
+                  {r.board
+                    .filter((p) => !p.left && !p.ready)
+                    .map((p) => p.name)
+                    .join(", ")}
+                  .
+                </p>
+              ) : r.card ? (
+                <>
+                  <h2>{r.card.prompt}</h2>
+                  <div className="sz-grid answers">
+                    {r.card.choices.map((c, i) => (
+                      <button
+                        key={r.round + ":" + i}
+                        disabled={busy}
+                        onClick={() => act("answer", i)}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <SportsPlay
+                  key={r.round}
+                  kind={r.kind}
+                  busy={busy}
+                  play={(pick, guard) => act("answer", pick, guard)}
+                />
+              )}
+            </>
+          )}
+          <button disabled={busy} onClick={leave}>
+            {r.state === "finished" ? "New match" : "Leave room"}
+          </button>
+        </>
+      )}
+      {(error || lost) && <p role="alert">{error || lost}</p>}
+    </section>
+  );
+}

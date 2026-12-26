@@ -1,148 +1,148 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
-import { and, eq, isNull, gt, or, sql } from "drizzle-orm";
-import { rooms, work } from "../schema";
+import { and, eq, gt, lt, isNull, sql, like } from "drizzle-orm";
+import { rooms, profiles } from "../schema";
 import { database } from "../client";
-import { drill } from "../../studio/drills";
-import { trackCount, type Battle } from "../../studio/common";
-type Room = typeof rooms.$inferSelect;
+import { trackCount } from "../../studio/common";
+import {
+  begin,
+  capacity,
+  snapshot,
+  submit,
+  tick,
+  ttl,
+  withdraw,
+  type Format,
+  type Match,
+} from "../../studio/match";
 type Action = {
-  action: "private" | "match" | "join" | "check" | "answer" | "leave";
+  action: "match" | "private" | "join" | "check" | "answer" | "leave" | "begin";
   code?: string;
+  sports?: boolean;
+  kind?: Format;
   index?: number;
   choice?: number;
+  guard?: number;
 };
-export async function battle(id: string, a: Action): Promise<Battle | null> {
-  return database().transaction(async (tx) => {
-    const cutoff = new Date(Date.now() - 600000);
-    let room: Room | undefined;
-    if (a.action === "private" || a.action === "match") {
+type Room = typeof rooms.$inferSelect;
+const expired = (r: Room, now: number) =>
+  (r.endedAt ?? r.startedAt ?? r.createdAt).getTime() + ttl <= now;
+function game(row: Room) {
+  return row.mode.startsWith("live:") && !Array.isArray(row.tasks) ? row.tasks : null;
+}
+export async function battle(id: string, a: Action) {
+  const db = database(),
+    kind = a.kind ?? "quiz",
+    create = a.action === "private" || a.action === "match";
+  const byCode = eq(rooms.code, a.code ?? "");
+  // Regular polls do not acquire write locks or rewrite the room.
+  if (a.action === "check") {
+    const [r] = await db.select().from(rooms).where(byCode);
+    const m = r && game(r),
+      now = Date.now();
+    if (!m || expired(r, now)) return null;
+    if (!m.deadline || m.finished || now < m.deadline)
+      return snapshot(m, id, r.code, r.mode, now);
+  }
+  return db.transaction(async (tx) => {
+    let row: Room | undefined;
+    const mode = "live:" + a.action + ":" + kind;
+    if (create) {
       await tx.execute(sql`select pg_advisory_xact_lock(204517)`);
-      [room] = await tx
+      const cutoff = new Date(Date.now() - ttl);
+      await tx
+        .delete(rooms)
+        .where(
+          and(
+            like(rooms.mode, "live:%"),
+            lt(sql`coalesce(${rooms.endedAt},${rooms.startedAt},${rooms.createdAt})`, cutoff),
+          ),
+        );
+      [row] = await tx
         .select()
         .from(rooms)
         .where(
           and(
-            eq(rooms.mode, a.action),
+            eq(rooms.mode, mode),
             gt(rooms.createdAt, cutoff),
+            isNull(rooms.startedAt),
             isNull(rooms.endedAt),
-            isNull(rooms.opponent),
             a.action === "private" ? eq(rooms.userId, id) : undefined,
           ),
         )
         .orderBy(rooms.createdAt)
         .limit(1)
         .for("update");
-      if (!room)
-        [room] = await tx
-          .insert(rooms)
-          .values({
-            code: randomBytes(5).toString("hex").toUpperCase(),
-            userId: id,
-            mode: a.action,
-            level: 1,
-            tasks: Array.from(
-              { length: 5 },
-              () => randomInt(trackCount) + "-" + randomInt(50, 300),
-            ),
-          })
-          .returning();
-    } else {
-      [room] = await tx
-        .select()
-        .from(rooms)
-        .where(
-          and(
-            eq(rooms.code, a.code ?? ""),
-            a.action === "join" ? undefined : or(eq(rooms.userId, id), eq(rooms.opponent, id)),
-          ),
-        )
-        .for("update");
-    }
-    if (!room) return null;
-    const host = room.userId === id;
-    const now = new Date();
-    if (!room.startedAt && room.createdAt < cutoff) return null;
-    if (!host && room.opponent !== id) {
-      if (room.endedAt || room.opponent || (a.action !== "join" && a.action !== "match"))
-        return null;
-      [room] = await tx
-        .update(rooms)
-        .set({ opponent: id, startedAt: now })
-        .where(eq(rooms.code, room.code))
-        .returning();
-    }
-    const remaining = room.startedAt
-      ? Math.max(0, 90 - Math.floor((now.getTime() - room.startedAt.getTime()) / 1000))
-      : 90;
-    const answers = host ? room.hostAnswers : room.guestAnswers,
-      other = host ? room.guestAnswers : room.hostAnswers;
-    const get = (i: number) => {
-      const [n, s] = room!.tasks[i].split("-").map(Number);
-      return drill(n, s);
+    } else [row] = await tx.select().from(rooms).where(byCode).for("update");
+    const now = Date.now();
+    if (row && expired(row, now)) return null;
+    const player = async () => {
+      const [profile] = await tx
+        .select({ name: profiles.displayName })
+        .from(profiles)
+        .where(eq(profiles.userId, id));
+      return { id, name: profile?.name ?? "Player", score: 0 };
     };
-    if (a.action === "leave" && !room.startedAt && !room.endedAt) {
-      await tx.delete(rooms).where(eq(rooms.code, room.code));
+    if (!row) {
+      if (!create) return null;
+      const tasks: Match = {
+        kind,
+        players: [await player()],
+        round: 0,
+        deadline: 0,
+        questions:
+          kind === "quiz"
+            ? Array.from({ length: 5 }, (): [number, number] => [
+                randomInt(trackCount),
+                randomInt(50, 300),
+              ])
+            : [],
+      };
+      const code = randomBytes(5).toString("hex").toUpperCase();
+      await tx.insert(rooms).values({ code, userId: id, mode, level: 1, tasks });
+      return snapshot(tasks, id, code, mode, now);
+    }
+    const m = game(row);
+    if (
+      !m ||
+      (a.kind && m.kind !== kind) ||
+      (a.action === "join" && !!a.sports !== (m.kind !== "quiz"))
+    )
       return null;
-    }
-    if (!room.endedAt && room.startedAt) {
+    const condition = eq(rooms.code, row.code);
+    const member = m.players.find((p) => p.id === id);
+    if (!member) {
       if (
-        a.action === "answer" &&
-        remaining &&
-        answers.length === a.index &&
-        a.choice !== undefined &&
-        answers.length < 5
-      ) {
-        const d = get(answers.length),
-          right = d.card.choices[a.choice] === d.answer;
-        answers.push(a.choice);
-        if (host) room.hostScore += +right;
-        else room.guestScore += +right;
-      }
-      if (!remaining || (answers.length === 5 && other.length === 5)) {
-        room.endedAt = now;
-        if (room.hostScore !== room.guestScore)
-          await tx
-            .insert(work)
-            .values({
-              kind: "win",
-              userId: room.hostScore > room.guestScore ? room.userId : room.opponent!,
-              slug: room.code,
-              points: 30,
-            })
-            .onConflictDoNothing();
-      }
-      if (a.action === "answer" || room.endedAt) {
-        const { hostAnswers, guestAnswers, hostScore, guestScore, endedAt } = room;
-        await tx
-          .update(rooms)
-          .set({ hostAnswers, guestAnswers, hostScore, guestScore, endedAt })
-          .where(eq(rooms.code, room.code));
-      }
+        !["match", "join"].includes(a.action) ||
+        m.deadline ||
+        m.finished ||
+        m.players.length >= capacity(m.kind)
+      )
+        return null;
+      m.players.push(await player());
+      if (row.mode.startsWith("live:match:") || m.kind !== "quiz") begin(m, now);
+    } else if (member.left) return null;
+    tick(m, now);
+    if (a.action === "leave" && !m.finished) {
+      if (!m.deadline) {
+        if (row.userId === id) {
+          await tx.delete(rooms).where(condition);
+          return null;
+        }
+        m.players = m.players.filter((p) => p.id !== id);
+      } else withdraw(m, id, now);
     }
-    const mine = host ? room.hostScore : room.guestScore,
-      theirs = host ? room.guestScore : room.hostScore;
-    const state = room.endedAt ? "finished" : room.startedAt ? "live" : "waiting";
-    return {
-      code: room.code,
-      mode: room.mode,
-      state,
-      remaining,
-      mine,
-      theirs,
-      done: answers.length,
-      otherDone: other.length,
-      card:
-        state === "live" && answers.length < 5
-          ? { ...get(answers.length).card, id: answers.length }
-          : null,
-      outcome: room.endedAt
-        ? mine === theirs
-          ? "Draw"
-          : mine > theirs
-            ? "Victory · +30 XP"
-            : "Defeat"
-        : undefined,
-    };
+    if (a.action === "begin" && row.userId === id) begin(m, now);
+    if (a.action === "answer" && a.index !== undefined && a.choice !== undefined)
+      submit(m, id, a.index, a.choice, a.guard, now);
+    await tx
+      .update(rooms)
+      .set({
+        tasks: m,
+        startedAt: row.startedAt ?? (m.deadline ? new Date(now) : null),
+        endedAt: m.finished ? new Date(m.finished) : null,
+      })
+      .where(condition);
+    return a.action === "leave" ? null : snapshot(m, id, row.code, row.mode, now);
   });
 }

@@ -115,14 +115,35 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
       ).status(),
     ).toBe(404);
     const guest = await post({ action: "join", code }, second.request);
-    expect(guest.card).toEqual((await post({ action: "check", code })).card);
+    expect(guest.state).toBe("waiting");
+    const started = await post({ action: "begin", code });
+    expect(started.card).toEqual((await post({ action: "check", code }, second.request)).card);
     for (let index = 0; index < 5; index++) {
       const data = { action: "answer", index, choice: 0, code };
       await post(data);
-      if (!index) expect((await post(data)).done).toBe(1);
+      if (!index) expect((await post(data)).round).toBe(0);
       await post(data, second.request);
     }
     expect((await post({ action: "check", code })).outcome).toBe("Draw");
+    for (const kind of ["cricket", "football"]) {
+      const { code } = await post({ action: "private", kind });
+      const opponent = await post({ action: "join", sports: true, code }, second.request);
+      expect(opponent.state).toBe("live");
+      expect(opponent.kind).toBe(kind);
+      const move = { action: "answer", code, index: 0, choice: 0, guard: 1 };
+      const locked = await post(move);
+      expect(locked.locked).toBe(true);
+      expect(locked.board[0].pick).toBeUndefined();
+      const next = await post(move, second.request);
+      expect(next.round).toBe(1);
+      expect(next.board.map((p: { score: number }) => p.score)).toEqual(
+        kind === "football" ? [1, 1] : [2, 2],
+      );
+      await post({ action: "leave", code });
+      expect((await post({ action: "check", code }, second.request)).outcome).toBe(
+        "Won by forfeit",
+      );
+    }
     await page.goto("/studio/labs");
     await expect(editor).toBeVisible();
     await page.getByRole("button", { name: "Run SQL" }).click();

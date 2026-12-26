@@ -136,7 +136,8 @@ export function Launch({
       <aside className="studio-invite">
         <Link href="/studio">Explore Studio ↗</Link>
         <Link href="/studio/code">Code Arena</Link>
-        <Link href="/studio/battle">1v1 Battle</Link>
+        <Link href="/studio/battle">Quiz Battle</Link>
+        <Link href="/studio/sports">1v1 Sports</Link>
       </aside>
       <div className="level-rail" role="group" aria-label="Choose difficulty">
         {levels.map((item) => (

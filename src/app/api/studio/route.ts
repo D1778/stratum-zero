@@ -1,3 +1,4 @@
+import { formats } from "@/lib/studio/match";
 import { readChat, deleteChat, saveTurn } from "@/lib/db/queries/mentor";
 import { coach } from "@/lib/studio/coach";
 import { z } from "zod";
@@ -37,12 +38,15 @@ const schema = z.discriminatedUnion("action", [
     choice: choice.optional(),
   }),
   z.object({
-    action: z.enum(["match", "private", "join", "answer", "check", "leave"]),
+    action: z.enum(["match", "private", "join", "answer", "check", "leave", "begin"]),
     code: z
       .string()
       .regex(/^[A-F0-9]{10}$/)
       .optional(),
-    index: z.int().min(0).max(4).optional(),
+    index: z.int().min(0).max(5).optional(),
+    sports: z.boolean().optional(),
+    kind: z.enum(formats).optional(),
+    guard: z.int().min(0).max(2).optional(),
     choice: choice.optional(),
   }),
   z.object({
@@ -111,6 +115,7 @@ export async function POST(request: Request) {
         const correct = answer === card.choices[a.choice];
         return reply({ correct, answer, why, points: await award(id, a.id, correct) });
       }
+      case "begin":
       case "match":
       case "join":
       case "private":
