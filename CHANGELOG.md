@@ -1,5 +1,10 @@
 # Changelog
 
+## Developer portfolios
+
+- Build a private draft at /studio/portfolio, import public GitHub projects, and publish or withdraw a profile at /u/{handle}. Optional coding activity updates live.
+- Added Midnight and Paper templates, PDF printing and local QR rendering with qrcode.react.
+
 ## Gemini tutor
 
 - Switched live coaching to Gemini 3.1 Flash-Lite. When the quota runs out, the tutor points learners to hints without switching providers.
