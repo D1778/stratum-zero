@@ -603,3 +603,17 @@ a.sz-item:hover {
 .studio .chat-history button {
   color: var(--danger);
 }
+
+.studio-loading > div:not(.sz-route-loading) {
+  height: 16px;
+  border-radius: 6px;
+  background: var(--border);
+  width: 87%;
+}
+.studio-loading > div:nth-last-child(3) {
+  width: 40%;
+  height: 26px;
+}
+.studio-loading > div:last-child {
+  width: 62%;
+}

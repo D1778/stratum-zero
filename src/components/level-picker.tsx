@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Timer, Zap } from "lucide-react";
+import { ArrowRight, Check, Timer, Zap, LoaderCircle } from "lucide-react";
 import { preload, useFormStatus } from "react-dom";
 import { chooseLevel } from "@/app/actions";
 import { Card } from "@/components/ui/card";
@@ -42,7 +42,13 @@ function LevelOption({ level, selected }: { level: Level; selected: boolean }) {
           disabled={pending}
         >
           <span className="level-arrow">
-            {active ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+            {pending && active ? (
+              <LoaderCircle className="motion-safe:animate-spin" aria-label="Opening level" />
+            ) : active ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <ArrowRight aria-hidden="true" />
+            )}
           </span>
         </button>
       </div>
