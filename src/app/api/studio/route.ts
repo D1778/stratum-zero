@@ -43,10 +43,10 @@ const schema = z.discriminatedUnion("action", [
       .string()
       .regex(/^[A-F0-9]{10}$/)
       .optional(),
-    index: z.int().min(0).max(5).optional(),
+    index: z.int().min(-1).max(11).optional(),
     sports: z.boolean().optional(),
     kind: z.enum(formats).optional(),
-    guard: z.int().min(0).max(2).optional(),
+
     choice: choice.optional(),
   }),
   z.object({

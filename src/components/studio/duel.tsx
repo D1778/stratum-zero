@@ -31,9 +31,11 @@ function Board({ room: r }: { room: Battle }) {
           <Trophy size={17} /> Match leaderboard
         </b>
         <small>
-          {r.state === "live"
-            ? count.filter((p) => p.ready).length + " / " + count.length + " locked in"
-            : "Room only"}
+          {r.round === -1
+            ? "Coin toss"
+            : r.state === "live"
+              ? count.filter((p) => p.ready).length + " / " + count.length + " locked in"
+              : "Room only"}
         </small>
       </div>
       {r.board.map((p) => (
@@ -53,7 +55,19 @@ function Board({ room: r }: { room: Battle }) {
                   ? "Final"
                   : p.ready
                     ? "Locked"
-                    : "Playing"}
+                    : r.kind === "quiz"
+                      ? "Playing"
+                      : r.round === -1
+                        ? r.toss === p.seat
+                          ? "Won toss"
+                          : "Waiting"
+                        : r.attacker === p.seat
+                          ? r.kind === "football"
+                            ? "Kicker"
+                            : "Batter"
+                          : r.kind === "football"
+                            ? "Keeper"
+                            : "Bowler"}
           </small>
           <strong>{p.score}</strong>
         </div>
@@ -122,7 +136,7 @@ export function Duel({ d }: { d: StudioData }) {
       document.removeEventListener("visibilitychange", poll);
     };
   }, [current, state, busy]);
-  function act(action: string, choice?: number, guard?: number) {
+  function act(action: string, choice?: number) {
     void run(async () => {
       version.current++;
       const r = await send<Battle>({
@@ -132,7 +146,6 @@ export function Duel({ d }: { d: StudioData }) {
         kind: action === "join" && sports ? undefined : kind,
         index: room?.round,
         choice,
-        guard,
       });
       notice("");
       setKind(r.kind);
@@ -159,7 +172,7 @@ export function Duel({ d }: { d: StudioData }) {
       {!r ? (
         <>
           <small>
-            {sports ? "1v1 sports · simultaneous turns" : "2–8 players · five questions"}
+            {sports ? "1v1 sports · alternating roles" : "2–8 players · five questions"}
           </small>
           {sports && (
             <div className="sz-row">
@@ -176,8 +189,8 @@ export function Duel({ d }: { d: StudioData }) {
             {kind === "quiz"
               ? "Create a private room for friends or find one opponent. Everyone gets the same question and 25 seconds. One point per correct answer. The next question waits for everyone or the buzzer."
               : kind === "football"
-                ? "Five penalties each. Aim your shot and choose where to dive against your opponent. A goal earns one point."
-                : "Six balls each. Pick your batting line and where to bowl. Matching the delivery scores six, missing by one scores two, and a wide miss scores zero."}
+                ? "Five penalties each. The toss winner chooses who shoots first. Swap kicker and goalkeeper after each penalty. A goal earns one point."
+                : "Six balls each. The toss winner chooses who bats first. Swap batter and bowler after every ball. Matching the delivery scores six, missing by one scores two, and a wide miss scores zero."}
           </p>
           <p>Scores stay in this room. No sprint points or XP.</p>
           <div className="sz-row">
@@ -261,7 +274,37 @@ export function Duel({ d }: { d: StudioData }) {
             </small>
           )}
           {r.kind !== "quiz" && r.last && <Replay key={r.last.round} room={r} />}
-          {r.state === "live" && (
+          {r.state === "live" && r.round === -1 && (
+            <div>
+              <h2>
+                {r.toss === 0 ? "Heads" : "Tails"} &middot;{" "}
+                {r.toss === r.seat
+                  ? "You won the toss"
+                  : r.board.find((p) => p.seat === r.toss)?.name + " won the toss"}
+              </h2>
+              {r.toss === r.seat ? (
+                <div className="sz-row">
+                  <button
+                    disabled={busy}
+                    className="sz-primary"
+                    onClick={() => act("answer", 0)}
+                  >
+                    {r.kind === "football" ? "Shoot first" : "Bat first"}
+                  </button>
+                  <button disabled={busy} onClick={() => act("answer", 1)}>
+                    {r.kind === "football" ? "Keep goal first" : "Bowl first"}
+                  </button>
+                </div>
+              ) : (
+                <p role="status">Waiting for your opponent to choose a role.</p>
+              )}
+              <small>
+                If time runs out, the toss winner {r.kind === "football" ? "shoots" : "bats"}{" "}
+                first.
+              </small>
+            </div>
+          )}
+          {r.state === "live" && r.round >= 0 && (
             <>
               <small>
                 {r.kind === "quiz" ? "Question" : r.kind === "football" ? "Penalty" : "Ball"}{" "}
@@ -296,7 +339,8 @@ export function Duel({ d }: { d: StudioData }) {
                   key={r.round}
                   kind={r.kind}
                   busy={busy}
-                  play={(pick, guard) => act("answer", pick, guard)}
+                  attacking={r.seat === r.attacker}
+                  play={(pick) => act("answer", pick)}
                 />
               )}
             </>

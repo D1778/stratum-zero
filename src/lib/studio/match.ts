@@ -9,37 +9,59 @@ export type Seat = {
   name: string;
   score: number;
   pick?: number;
-  guard?: number;
+
   left?: boolean;
 };
 export type Match = {
   kind: Format;
+  toss?: number;
+  first?: number;
   players: Seat[];
   questions: [number, number][];
   round: number;
   deadline: number;
   finished?: number;
   last?: {
+    attacker?: number;
     round: number;
     answer?: number;
     plays: { shot?: number; guard?: number; points: number }[];
   };
 };
 export function rounds(m: Match) {
-  return m.kind === "cricket" ? 6 : 5;
+  return m.kind === "quiz" ? 5 : m.kind === "cricket" ? 12 : 10;
 }
-export function begin(m: Match, now: number) {
-  if (!m.deadline && m.players.length >= 2 && !m.finished) m.deadline = now + roundMs;
+
+export function begin(m: Match, now: number, coin: number) {
+  if (m.deadline || m.players.length < 2 || m.finished) return;
+  if (m.kind !== "quiz") {
+    m.toss = coin;
+    m.round = -1;
+  }
+  m.deadline = now + roundMs;
+}
+function choose(m: Match, first: number, now: number) {
+  m.first = first;
+  m.round = 0;
+  m.deadline = now + roundMs;
+}
+function attacker(m: Match) {
+  return ((m.first ?? 0) + m.round) % 2;
 }
 function question(m: Match) {
   return drill(...m.questions[m.round]);
 }
 function complete(m: Match, at: number) {
+  if (m.round === -1) {
+    choose(m, m.toss!, at);
+    return;
+  }
   const answer = m.kind === "quiz" ? question(m).answer : undefined;
   const plays = m.players.map((p, i) => {
-    const guard = m.players[1 - i]?.guard;
+    const attacking = m.kind === "quiz" || i === attacker(m);
+    const guard = m.kind !== "quiz" && attacking ? m.players[1 - i].pick : undefined;
     let points = 0;
-    if (!p.left && p.pick !== undefined) {
+    if (attacking && !p.left && p.pick !== undefined) {
       if (m.kind === "quiz") points = Number(question(m).card.choices[p.pick] === answer);
       else if (m.kind === "football") points = Number(p.pick !== guard);
       else
@@ -47,12 +69,20 @@ function complete(m: Match, at: number) {
           guard === undefined || guard === p.pick ? 6 : Math.abs(p.pick - guard) === 1 ? 2 : 0;
     }
     p.score += points;
-    return { shot: p.pick, guard: m.kind === "quiz" ? undefined : guard, points };
+    return {
+      shot: attacking ? p.pick : undefined,
+      guard: m.kind === "quiz" ? undefined : guard,
+      points,
+    };
   });
-  m.last = { round: m.round, answer, plays };
+  m.last = {
+    attacker: m.kind === "quiz" ? undefined : attacker(m),
+    round: m.round,
+    answer,
+    plays,
+  };
   m.players.forEach((p) => {
     delete p.pick;
-    delete p.guard;
   });
   if (++m.round === rounds(m)) m.finished = at;
   else m.deadline = at + roundMs;
@@ -65,7 +95,7 @@ export function submit(
   id: string,
   index: number,
   pick: number,
-  guard: number | undefined,
+
   now: number,
 ) {
   tick(m, now);
@@ -73,9 +103,10 @@ export function submit(
   if (!p || p.left || m.finished || !m.deadline || index !== m.round || p.pick !== undefined)
     return;
   if (!Number.isInteger(pick) || pick < 0 || pick > (m.kind === "quiz" ? 3 : 2)) return;
-  if (m.kind !== "quiz") {
-    if (guard === undefined || !Number.isInteger(guard) || guard < 0 || guard > 2) return;
-    p.guard = guard;
+  if (m.round === -1) {
+    if (p === m.players[m.toss!] && pick <= 1)
+      choose(m, pick === 0 ? m.toss! : 1 - m.toss!, now);
+    return;
   }
   p.pick = pick;
   if (m.players.every((v) => v.left || v.pick !== undefined)) complete(m, now);
@@ -112,6 +143,8 @@ export function snapshot(m: Match, id: string, code: string, mode: string, now: 
     board,
     round: m.round,
     total: rounds(m),
+    toss: m.toss,
+    attacker: m.kind !== "quiz" && m.round >= 0 ? attacker(m) : undefined,
     remaining: Math.max(0, m.deadline - now),
     last: m.last,
     locked: me.pick !== undefined,

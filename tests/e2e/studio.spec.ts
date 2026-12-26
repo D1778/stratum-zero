@@ -130,14 +130,16 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
       const opponent = await post({ action: "join", sports: true, code }, second.request);
       expect(opponent.state).toBe("live");
       expect(opponent.kind).toBe(kind);
-      const move = { action: "answer", code, index: 0, choice: 0, guard: 1 };
+      const started = await post({ action: "answer", code, index: -1, choice: opponent.toss });
+      expect(started.attacker).toBe(0);
+      const move = { action: "answer", code, index: 0, choice: 0 };
       const locked = await post(move);
       expect(locked.locked).toBe(true);
       expect(locked.board[0].pick).toBeUndefined();
-      const next = await post(move, second.request);
+      const next = await post({ ...move, choice: 1 }, second.request);
       expect(next.round).toBe(1);
       expect(next.board.map((p: { score: number }) => p.score)).toEqual(
-        kind === "football" ? [1, 1] : [2, 2],
+        kind === "football" ? [1, 0] : [2, 0],
       );
       await post({ action: "leave", code });
       expect((await post({ action: "check", code }, second.request)).outcome).toBe(
