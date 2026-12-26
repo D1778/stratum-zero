@@ -16,14 +16,15 @@ import {
   Trophy,
   Mic,
   Compass,
-  BookOpen,
+  ChevronsDown,
+  Goal,
 } from "lucide-react";
 export const nav = [
   ["home", "Command deck", Orbit],
   ["code", "Code Arena", CodeXml],
   ["learn", "Learning paths", GraduationCap],
   ["battle", "Quiz Battle", Swords],
-  ["sports", "1v1 Sports", Trophy],
+  ["sports", "1v1 Sports", Goal],
   ["arcade", "Arcade", Gamepad2],
   ["labs", "Labs", FlaskConical],
   ["interview", "Interview prep", Mic],
@@ -35,6 +36,14 @@ export const nav = [
   ["community", "Community", MessagesSquare],
 ] as const;
 export const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
+
+const sections = [
+  ["", ["home"]],
+  ["Practice", ["code", "learn", "labs", "interview", "mentor", "saved"]],
+  ["Play", ["campaign", "battle", "sports", "arcade", "classic"]],
+  ["Hub", ["contests", "achievements", "community"]],
+] as const;
+const destinations = [...nav, ["classic", "Classic Descent", ChevronsDown] as const];
 
 const modules: Record<string, () => Promise<unknown>> = {
   code: () => import("./code"),
@@ -75,22 +84,25 @@ export function StudioShell({
     <main className="studio" data-quiet={quiet}>
       <aside>
         <nav aria-label="Studio">
-          <small>Studio navigation</small>
-          {nav.map(([id, title, Icon]) => (
-            <Link
-              key={id}
-              href={path(id)}
-              {...warmOnIntent(id)}
-              aria-current={id === view ? "page" : undefined}
-            >
-              <Icon size={18} />
-              {title}
-            </Link>
+          {sections.map(([label, ids]) => (
+            <div className="sz-nav-group" key={label}>
+              {label && <small>{label}</small>}
+              {ids.map((id) => {
+                const [, title, Icon] = destinations.find(([key]) => key === id)!;
+                return (
+                  <Link
+                    key={id}
+                    href={id === "classic" ? "/play" : path(id)}
+                    {...warmOnIntent(id)}
+                    aria-current={id === view ? "page" : undefined}
+                  >
+                    <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                    {title}
+                  </Link>
+                );
+              })}
+            </div>
           ))}
-          <Link href="/play">
-            <BookOpen size={18} />
-            Classic Descent
-          </Link>
         </nav>
       </aside>
       <div className="sz-main">
