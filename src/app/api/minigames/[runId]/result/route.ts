@@ -19,7 +19,9 @@ export async function POST(req: Request, context: { params: Promise<{ runId: str
     const runId = z.uuid().parse((await context.params).runId);
     const raw = await req.text();
     if (raw.length > 4096) return fail("Request too large.", 413);
-    const result = resultSchema.parse(JSON.parse(raw));
+    const result = z
+      .union([resultSchema, z.strictObject({ skip: z.literal(true) })])
+      .parse(JSON.parse(raw));
     return Response.json(await finishGame(id, runId, result, received), {
       headers: { "Cache-Control": "private, no-store" },
     });

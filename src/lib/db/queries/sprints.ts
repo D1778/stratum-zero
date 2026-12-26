@@ -541,7 +541,7 @@ async function reconcile(tx: Tx, s: Sprint, abandon = false, now = Date.now()) {
 export async function finishGame(
   userId: string,
   id: string,
-  result: GameResult,
+  result: GameResult | { skip: true },
   received: number,
 ) {
   const resolved = await locked(userId, async (tx) => {
@@ -555,6 +555,19 @@ export async function finishGame(
     const { s, item, run } = await reconcile(tx, row.s, false, received);
     if (s.status !== "active" || !run || run.id !== id || run.finishedAt) return null;
     const elapsed = received - run.startedAt.getTime();
+    if ("skip" in result) {
+      // A deliberate forfeit has no minimum play time and can never award points.
+      const done = await settle(
+        tx,
+        s,
+        item,
+        run,
+        { won: false, score: 0, durationMs: Math.max(0, elapsed) },
+        received,
+        "abandoned",
+      );
+      return { ...feedback(done.s, item, done.run), redemptionPoints: 0 };
+    }
     const target = winningScore(run.gameKey, run.difficulty, run.seed);
     if (
       !validateResult(result, elapsed, false) ||

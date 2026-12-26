@@ -13,7 +13,7 @@ const steps = [
   {
     icon: Gamepad2,
     title: "Save a life",
-    text: "Miss a question or run out of time? Win a mini-game to keep your life. Lose all 3 lives and the sprint ends.",
+    text: "Miss a question or run out of time? Play a mini-game to save your life, or lose one life and continue. Losing your last life ends the sprint.",
   },
   {
     icon: Medal,
