@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { Bookmark, CheckCircle2, ChevronRight, Play, Send } from "lucide-react";
 import {
   languages,
+  input as caseSchema,
   starters,
   tiers,
   xp,
@@ -127,7 +128,10 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
   const router = useRouter();
   const [lang, pick] = useState<Language>("javascript"),
     [code, write] = useState(starters.javascript),
-    [custom, change] = useState(""),
+    [custom, change] = useState(() => p.examples.map((e) => JSON.stringify(e.input))),
+    [active, selectCase] = useState(0),
+    [results, showResults] = useState(false),
+    [invalid, warn] = useState(""),
     [hint, show] = useState(""),
     [result, set] = useState<Verdict & { points: number }>(),
     [saved, star] = useState(d.stars.includes(p.slug));
@@ -157,20 +161,31 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
   function test(action: "run" | "submit") {
     run(async () => {
       set(undefined);
-      let input;
-      if (action === "run" && custom.trim()) {
-        try {
-          input = JSON.parse(custom);
-        } catch {
-          throw Error("Enter an array like [4, -2, 8].");
+      warn("");
+      const inputs: number[][] = [];
+      if (action === "run") {
+        for (const [i, text] of custom.entries()) {
+          try {
+            inputs.push(caseSchema.parse(JSON.parse(text)));
+          } catch {
+            selectCase(i);
+            showResults(false);
+            warn(
+              "Case " +
+                (i + 1) +
+                " needs a JSON array of 1–80 integers from -100 to 100, like [4, -2, 8].",
+            );
+            return;
+          }
         }
       }
+      showResults(true);
       const v = await send<Verdict & { points: number }>({
         action,
         slug: p.slug,
         source: code,
         language: lang,
-        input,
+        inputs: action === "run" ? inputs : undefined,
       });
       set(v);
       if (action === "submit") router.refresh();
@@ -286,6 +301,8 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
           </p>
         )}
         <TestPanel
+          results={results}
+          showResults={showResults}
           editor={
             <Editor
               lang={lang}
@@ -310,42 +327,110 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
           }
           verdict={result?.verdict ?? (error ? "Error" : busy ? "Running" : undefined)}
         >
-          <input
-            aria-label="Custom input"
-            placeholder="Optional input for Run · [2,3,4]"
-            value={custom}
-            onChange={(e) => change(e.target.value)}
-          />
-          <div aria-live="polite">
-            {busy && "Working…"}
-            {error && <p role="alert">{error}</p>}
-            {result && (
-              <>
-                <h3>
-                  {result.verdict} · {result.passed}/{result.total}
-                </h3>
-                {result.verdict === "Accepted" && (
-                  <Link href="/studio/campaign" className="sz-link">
-                    View campaign progress →
-                  </Link>
-                )}
-                <p>
-                  {result.ms} ms elapsed · +{result.points} XP{" "}
-                  {result.memory ? `· ${result.memory} KiB` : ""}
-                </p>
-                {result.detail && <pre>{result.detail}</pre>}
-                {result.cases.map((v, i) => (
-                  <pre key={i}>
-                    {JSON.stringify(v.input)} → {v.actual ?? "—"} · expected {v.expected}
-                  </pre>
+          {!results ? (
+            <div className="sz-cases">
+              <div className="sz-case-list">
+                {custom.map((_, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={active === i}
+                    onClick={() => {
+                      selectCase(i);
+                      warn("");
+                    }}
+                  >
+                    Case {i + 1}
+                  </button>
                 ))}
-              </>
-            )}
-          </div>
-          <small>
-            Run checks examples or your input. Submit also runs hidden tests. First solves earn
-            XP.
-          </small>
+                <button
+                  disabled={busy || custom.length >= 10}
+                  aria-label="Add test case"
+                  title="Add test case"
+                  onClick={() => {
+                    selectCase(custom.length);
+                    change([...custom, ""]);
+                    set(undefined);
+                    warn("");
+                  }}
+                >
+                  + Add
+                </button>
+              </div>
+              <div className="sz-case-entry">
+                <input
+                  key={active}
+                  aria-label="Custom input"
+                  placeholder="[4, -2, 8]"
+                  maxLength={1000}
+                  disabled={busy}
+                  value={custom[active]}
+                  onChange={(e) => {
+                    change(custom.map((v, i) => (i === active ? e.target.value : v)));
+                    warn("");
+                    set(undefined);
+                  }}
+                />
+                <button
+                  disabled={busy || custom.length === 1}
+                  aria-label="Remove selected case"
+                  onClick={() => {
+                    change(custom.filter((_, i) => i !== active));
+                    selectCase(Math.max(0, active - 1));
+                    set(undefined);
+                    warn("");
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+              {invalid && <p role="alert">{invalid}</p>}
+              <small>
+                Run checks all {custom.length} {custom.length === 1 ? "case" : "cases"} (max
+                10). Submit uses the original examples and hidden tests.
+              </small>
+            </div>
+          ) : (
+            <div aria-live="polite">
+              {!busy && !error && !result && (
+                <p>Run your cases to compare actual and expected outputs.</p>
+              )}
+              {busy && "Working…"}
+              {error && <p role="alert">{error}</p>}
+              {result && (
+                <>
+                  <h3>
+                    {result.verdict} · {result.passed}/{result.total}
+                  </h3>
+                  {result.verdict === "Accepted" && (
+                    <Link href="/studio/campaign" className="sz-link">
+                      View campaign progress →
+                    </Link>
+                  )}
+                  <p>
+                    {result.ms} ms elapsed · +{result.points} XP{" "}
+                    {result.memory ? `· ${result.memory} KiB` : ""}
+                  </p>
+                  {result.detail && <pre>{result.detail}</pre>}
+                  {result.cases.map((v, i) => (
+                    <div className="sz-case-result" key={i}>
+                      <b data-pass={v.actual === v.expected}>
+                        Case {i + 1} ·{" "}
+                        {v.actual === null
+                          ? "No output"
+                          : v.actual === v.expected
+                            ? "Passed"
+                            : "Failed"}
+                      </b>
+                      <code>Input {JSON.stringify(v.input)}</code>
+                      <code>
+                        Output {v.actual ?? "—"} · Expected {v.expected}
+                      </code>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
         </TestPanel>
       </CodeLayout>
     </>

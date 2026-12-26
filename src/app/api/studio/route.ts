@@ -26,6 +26,7 @@ const schema = z.discriminatedUnion("action", [
     source,
     language,
     input: input.optional(),
+    inputs: z.array(input).min(1).max(10).optional(),
   }),
   z.object({ action: z.literal("hint"), slug }),
   z.object({ action: z.literal("bookmark"), slug, on: z.boolean() }),
@@ -106,7 +107,13 @@ export async function POST(request: Request) {
         if (a.language !== "javascript" && !remoteEnabled())
           return fail("This language requires an external judge.", 503);
         const submitting = a.action === "submit";
-        const result = await judge(task, a.source, a.language, submitting, a.input);
+        const result = await judge(
+          task,
+          a.source,
+          a.language,
+          submitting,
+          a.inputs ?? (a.input ? [a.input] : undefined),
+        );
         const points = submitting ? await accept(id, task, a.language, a.source, result) : 0;
         return reply({ ...result, points });
       }
