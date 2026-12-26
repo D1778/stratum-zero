@@ -1,4 +1,5 @@
 "use client";
+import { TestPanel } from "./test-panel";
 import { CodeLayout } from "./code-layout";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -284,60 +285,68 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
             driver.
           </p>
         )}
-        <Editor
-          lang={lang}
-          value={code}
-          change={(s) => {
-            save(s);
-            set(undefined);
-          }}
-        />
-        <input
-          aria-label="Custom input"
-          placeholder="Optional input for Run · [2,3,4]"
-          value={custom}
-          onChange={(e) => change(e.target.value)}
-        />
-        <div className="sz-row">
-          <button disabled={busy} onClick={() => test("run")}>
-            <Play size={15} />
-            Run
-          </button>
-          <button disabled={busy} className="sz-primary" onClick={() => test("submit")}>
-            <Send size={15} />
-            Submit
-          </button>
-        </div>
-        <div aria-live="polite">
-          {busy && "Working…"}
-          {error && <p role="alert">{error}</p>}
-          {result && (
-            <>
-              <h3>
-                {result.verdict} · {result.passed}/{result.total}
-              </h3>
-              {result.verdict === "Accepted" && (
-                <Link href="/studio/campaign" className="sz-link">
-                  View campaign progress →
-                </Link>
-              )}
-              <p>
-                {result.ms} ms elapsed · +{result.points} XP{" "}
-                {result.memory ? `· ${result.memory} KiB` : ""}
-              </p>
-              {result.detail && <pre>{result.detail}</pre>}
-              {result.cases.map((v, i) => (
-                <pre key={i}>
-                  {JSON.stringify(v.input)} → {v.actual ?? "—"} · expected {v.expected}
-                </pre>
-              ))}
-            </>
-          )}
-        </div>
-        <small>
-          Run checks examples or your input. Submit also runs hidden tests. First solves earn
-          XP.
-        </small>
+        <TestPanel
+          editor={
+            <Editor
+              lang={lang}
+              value={code}
+              change={(s) => {
+                save(s);
+                set(undefined);
+              }}
+            />
+          }
+          actions={
+            <div className="sz-row">
+              <button disabled={busy} onClick={() => test("run")}>
+                <Play size={15} />
+                Run
+              </button>
+              <button disabled={busy} className="sz-primary" onClick={() => test("submit")}>
+                <Send size={15} />
+                Submit
+              </button>
+            </div>
+          }
+          verdict={result?.verdict ?? (error ? "Error" : busy ? "Running" : undefined)}
+        >
+          <input
+            aria-label="Custom input"
+            placeholder="Optional input for Run · [2,3,4]"
+            value={custom}
+            onChange={(e) => change(e.target.value)}
+          />
+          <div aria-live="polite">
+            {busy && "Working…"}
+            {error && <p role="alert">{error}</p>}
+            {result && (
+              <>
+                <h3>
+                  {result.verdict} · {result.passed}/{result.total}
+                </h3>
+                {result.verdict === "Accepted" && (
+                  <Link href="/studio/campaign" className="sz-link">
+                    View campaign progress →
+                  </Link>
+                )}
+                <p>
+                  {result.ms} ms elapsed · +{result.points} XP{" "}
+                  {result.memory ? `· ${result.memory} KiB` : ""}
+                </p>
+                {result.detail && <pre>{result.detail}</pre>}
+                {result.cases.map((v, i) => (
+                  <pre key={i}>
+                    {JSON.stringify(v.input)} → {v.actual ?? "—"} · expected {v.expected}
+                  </pre>
+                ))}
+              </>
+            )}
+          </div>
+          <small>
+            Run checks examples or your input. Submit also runs hidden tests. First solves earn
+            XP.
+          </small>
+        </TestPanel>
       </CodeLayout>
     </>
   );

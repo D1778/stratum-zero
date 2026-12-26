@@ -981,9 +981,7 @@ a.sz-item:hover {
   min-width: 0;
   max-width: 100%;
 }
-.studio .sz-code-panel .cm-editor {
-  height: clamp(310px, 51dvh, 800px) !important;
-}
+
 .sz-code-layout[data-full="true"] > :is(#sz-question, .sz-divider) {
   display: none;
 }
@@ -1015,16 +1013,94 @@ body:has(.sz-code-layout[data-full="true"]) {
 .sz-code-layout[data-full="true"] .sz-code-panel > * {
   flex: none;
 }
-.studio .sz-code-layout[data-full="true"] .sz-code-panel > div:has(> .cm-editor) {
-  flex: 1;
-  min-height: 180px;
+.studio .sz-code-panel .sz-console {
+  display: flex;
+  flex-direction: column;
+  height: clamp(490px, 70dvh, 940px);
+  min-width: 0;
 }
-.studio .sz-code-layout[data-full="true"] .cm-editor {
+.studio .sz-code-layout[data-full="true"] .sz-code-panel > .sz-console {
+  flex: 1;
+  min-height: 260px;
+}
+.sz-console-source {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.sz-console-source > div,
+.studio .sz-console-source .cm-editor {
   height: 100% !important;
 }
-.sz-code-layout[data-full="true"] [aria-live] {
-  max-height: 24dvh;
+.sz-console-grip {
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  position: relative;
+  min-height: 22px;
+  color: #91a8e6;
+}
+.sz-console-grip::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0;
+  background: currentColor;
+  opacity: 0.32;
+}
+.sz-console-grip svg {
+  position: relative;
+  width: 48px;
+  height: 18px;
+  border-radius: 7px;
+  background: #162445;
+  border: 1px solid #344973;
+}
+.sz-console-grip:is(:hover, :focus-visible, :active) {
+  color: var(--portal-cyan);
+}
+.sz-console-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-block: 4px;
+}
+.studio .sz-console-bar .sz-row {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.studio .sz-console-bar button {
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 13px;
+}
+.studio .sz-console-bar button[aria-controls] {
+  background: transparent;
+  color: var(--portal-cyan);
+  border-color: transparent;
+}
+.sz-console-body {
+  flex: none;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #476184 transparent;
+  padding: 6px 4px 8px;
+  max-height: calc(100% - 215px);
+}
+.sz-console-body[hidden] {
+  display: none;
+}
+.sz-console-body > * + *,
+.sz-console-body [aria-live] > * + * {
+  margin-top: 10px;
+}
+.sz-console-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .sz-code-panel [aria-live]:empty {
   display: none;
