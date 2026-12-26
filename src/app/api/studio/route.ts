@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { isAdmin } from "@/lib/auth/profile";
 import { allowRequest } from "@/lib/game/rate-limit";
-import { accept, award, erase, mark, publish } from "@/lib/db/queries/studio";
+import { editPost, accept, award, erase, mark, publish } from "@/lib/db/queries/studio";
 import { battle } from "@/lib/db/queries/battle";
 import { input, language, source, trackCount } from "@/lib/studio/common";
 import { judge, remoteEnabled } from "@/lib/studio/judge";
@@ -55,7 +55,8 @@ const schema = z.discriminatedUnion("action", [
     body,
     parent: z.uuid().optional(),
   }),
-  z.object({ action: z.enum(["vote", "report"]), slug: z.uuid(), on: z.boolean() }),
+  z.object({ action: z.literal("editPost"), slug: z.uuid(), body }),
+  z.object({ action: z.enum(["vote", "report", "savePost"]), slug: z.uuid(), on: z.boolean() }),
   z.object({
     action: z.literal("follow"),
     slug: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),
@@ -139,6 +140,11 @@ export async function POST(request: Request) {
         return (await erase(a.slug, id, isAdmin(session.user, process.env.ADMIN_EMAILS)))
           ? reply({ ok: true })
           : fail("Cannot remove this post.", 403);
+      case "editPost":
+        return (await editPost(id, a.slug, a.body))
+          ? reply({ ok: true })
+          : fail("Cannot edit this post.", 403);
+      case "savePost":
       case "vote":
       case "report":
       case "follow":

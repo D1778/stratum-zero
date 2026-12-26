@@ -1,6 +1,6 @@
 import { chatList } from "./mentor";
 import "server-only";
-import { and, eq, desc, gte, sql } from "drizzle-orm";
+import { and, or, inArray, eq, desc, gte, sql } from "drizzle-orm";
 import { database } from "../client";
 import { profiles, work, attempts, posts } from "../schema";
 import { daily, problems, publicTask } from "../../studio/problems";
@@ -12,6 +12,7 @@ export async function studioData(
   view: string,
   slug: string | undefined,
   user: Identity & { email: string; emailVerified: boolean },
+  params: Record<string, string | string[] | undefined> = {},
 ) {
   const db = database(),
     id = user.id,
@@ -22,6 +23,78 @@ export async function studioData(
   const problem = view === "code" ? problems.find((p) => p.slug === slug) : undefined;
   const today = daily(now);
   const admin = isAdmin(user, process.env.ADMIN_EMAILS);
+
+  const value = (key: string) =>
+    typeof params[key] === "string"
+      ? params[key].replaceAll("\0", "").trim().slice(0, 100)
+      : "";
+  const q = value("q"),
+    tab = value("tab") || "All",
+    topic = value("topic"),
+    sort = value("sort") || "Active",
+    thread = value("thread"),
+    page = Math.max(1, Math.min(10000, parseInt(value("page"), 10) || 1));
+  const votes = sql<number>`(select count(*)::int from studio_work w where w.kind='vote' and w.slug=${posts.id}::text)`;
+  async function discussions() {
+    const activity = db
+      .select({ root: posts.parent, latest: sql<Date>`max(${posts.createdAt})`.as("latest") })
+      .from(posts)
+      .groupBy(posts.parent)
+      .as("activity");
+    const order =
+      sort === "Top"
+        ? votes
+        : sort === "Newest"
+          ? posts.createdAt
+          : sql`coalesce(${activity.latest},${posts.createdAt})`;
+    const roots = await db
+      .select({ id: posts.id })
+      .from(posts)
+      .leftJoin(activity, eq(activity.root, posts.id))
+      .where(
+        and(
+          sql`${posts.parent} is null`,
+          thread ? eq(sql`${posts.id}::text`, thread) : undefined,
+          topic ? eq(posts.topic, topic) : undefined,
+          tab === "Mine"
+            ? eq(posts.userId, id)
+            : tab === "Saved" || tab === "Following"
+              ? sql`exists(select 1 from studio_work w where w.user_id=${id} and w.kind=${tab === "Saved" ? "savePost" : "follow"} and w.slug=${tab === "Saved" ? sql`${posts.id}::text` : posts.userId})`
+              : tab === "Reported" && admin
+                ? sql`exists(select 1 from studio_work w join studio_posts r on r.id::text=w.slug where w.kind='report' and coalesce(r.parent,r.id)=${posts.id})`
+                : undefined,
+          q
+            ? sql`exists(select 1 from studio_posts r where coalesce(r.parent,r.id)=${posts.id} and (strpos(lower(r.body),lower(${q}))>0 or r.user_id in (select ${profiles.userId} from ${profiles} where strpos(lower(${profiles.displayName}),lower(${q}))>0)))`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(order), desc(posts.id))
+      .offset((page - 1) * 12)
+      .limit(13);
+    const ids = roots.slice(0, 12).map((r) => r.id);
+    const rows = await db
+      .select({
+        name: profiles.displayName,
+        player: posts.userId,
+        id: posts.id,
+        topic: posts.topic,
+        body: posts.body,
+        parent: posts.parent,
+        date: posts.createdAt,
+        votes,
+        reports: admin
+          ? sql<number>`(select count(*)::int from studio_work w where w.kind='report' and w.slug=${posts.id}::text)`
+          : sql<number>`0`,
+      })
+      .from(posts)
+      .innerJoin(profiles, eq(profiles.userId, posts.userId))
+      .where(or(inArray(posts.id, ids), inArray(posts.parent, ids)))
+      .orderBy(posts.createdAt, posts.id);
+    return {
+      rows: rows.sort((a, b) => ids.indexOf(a.parent ?? a.id) - ids.indexOf(b.parent ?? b.id)),
+      more: roots.length > 12,
+    };
+  }
   const [saved, log, history, leaders, feed, personal, chats] = await Promise.all([
     findProfile(id),
     db
@@ -37,7 +110,7 @@ export async function studioData(
           eq(work.userId, id),
           view === "community"
             ? undefined
-            : sql`${work.kind} not in ('vote','report','follow','note')`,
+            : sql`${work.kind} not in ('vote','report','follow','note','savePost')`,
         ),
       )
       .orderBy(desc(work.createdAt)),
@@ -67,26 +140,7 @@ export async function studioData(
           .orderBy(desc(score), profiles.displayName)
           .limit(50)
       : [],
-    view === "community"
-      ? db
-          .select({
-            name: profiles.displayName,
-            player: posts.userId,
-            id: posts.id,
-            topic: posts.topic,
-            body: posts.body,
-            parent: posts.parent,
-            date: posts.createdAt,
-            votes: sql<number>`(select count(*)::int from studio_work w where w.kind='vote' and w.slug=${posts.id}::text)`,
-            reports: admin
-              ? sql<number>`(select count(*)::int from studio_work w where w.kind='report' and w.slug=${posts.id}::text)`
-              : sql<number>`0`,
-          })
-          .from(posts)
-          .innerJoin(profiles, eq(profiles.userId, posts.userId))
-          .orderBy(desc(posts.createdAt))
-          .limit(100)
-      : [],
+    view === "community" ? discussions() : { rows: [], more: false },
     view === "interview"
       ? db
           .select({ slug: work.slug, data: work.data })
@@ -129,7 +183,7 @@ export async function studioData(
       .filter((l) => day(l.createdAt) === day(now))
       .reduce((s, l) => s + l.points, 0),
     catalog:
-      (view === "code" && !problem) || view === "campaign"
+      (view === "code" && !problem) || view === "saved" || view === "campaign"
         ? problems.map(({ name, slug, level, topic, variant }) => ({
             name,
             slug,
@@ -141,7 +195,9 @@ export async function studioData(
     problem: problem ? publicTask(problem) : null,
     history,
     leaders,
-    feed,
+    feed: feed.rows,
+    filters: { q, tab, topic, sort, thread, page, more: feed.more },
+    savedPosts: slugs("savePost"),
     personal,
     votes: slugs("vote"),
     following: slugs("follow"),
@@ -206,7 +262,7 @@ export async function mark(
       .where(and(eq(work.userId, userId), eq(work.slug, slug), eq(work.kind, kind)));
     return true;
   }
-  if (kind === "vote" || kind === "report") {
+  if (kind === "vote" || kind === "report" || kind === "savePost") {
     const [p] = await db.select({ id: posts.id }).from(posts).where(eq(posts.id, slug));
     if (!p) return false;
   }
@@ -236,10 +292,29 @@ export async function publish(userId: string, topic: string, body: string, paren
 }
 export async function erase(id: string, userId: string, admin: boolean) {
   return database().transaction(async (tx) => {
+    const children = await tx.select({ id: posts.id }).from(posts).where(eq(posts.parent, id));
     const [p] = await tx
       .delete(posts)
       .where(and(eq(posts.id, id), admin ? undefined : eq(posts.userId, userId)))
       .returning();
+    if (p)
+      await tx
+        .delete(work)
+        .where(
+          and(
+            inArray(work.kind, ["savePost", "report", "vote"]),
+            inArray(work.slug, [id, ...children.map((c) => c.id)]),
+          ),
+        );
     return !!p;
   });
+}
+
+export async function editPost(userId: string, id: string, body: string) {
+  const rows = await database()
+    .update(posts)
+    .set({ body })
+    .where(and(eq(posts.id, id), eq(posts.userId, userId)))
+    .returning({ id: posts.id });
+  return !!rows.length;
 }

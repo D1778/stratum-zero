@@ -183,6 +183,10 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
         await expect(page.getByText(/1\/100 saved/)).toBeVisible();
       }
     }
+    await post({ action: "bookmark", slug: "p1", on: true });
+    await page.goto("/studio/saved");
+    await expect(page.locator('a.sz-item[href="/studio/code/p1"]')).toBeVisible();
+    await page.goto("/studio/community");
     await post({ action: "post", topic: "General", body: "Ready to practise" });
     await page.reload();
     await expect(page.getByText("Ready to practise")).toBeVisible();
@@ -190,6 +194,18 @@ test("Studio, coding, study, SQL and two-player sync", async ({ page, browser, b
     await page.locator("#compose").fill("Try the next round.");
     await page.getByRole("button", { name: "Post reply" }).click();
     await expect(page.getByText("Try the next round.")).toBeVisible();
+    const discussion = page
+      .locator("article.discussion")
+      .filter({ hasText: "Ready to practise" })
+      .first();
+    await discussion.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(discussion.getByRole("button", { name: "Saved", exact: true })).toBeVisible();
+    await page.goto("/studio/community?tab=Saved&q=next+round");
+    await expect(discussion).toBeVisible();
+    await discussion.getByRole("button", { name: "Edit", exact: true }).first().click();
+    await page.getByLabel("Edit text").fill("Ready for another round");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Ready for another round")).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await second.close();

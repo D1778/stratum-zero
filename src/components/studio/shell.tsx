@@ -3,6 +3,7 @@ import { type ReactNode, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bookmark,
   Orbit,
   Map as MapIcon,
   CodeXml,
@@ -30,6 +31,7 @@ export const nav = [
   ["mentor", "Mentor", Compass],
   ["contests", "Weekly league", Trophy],
   ["achievements", "Achievements", Medal],
+  ["saved", "Saved challenges", Bookmark],
   ["community", "Community", MessagesSquare],
 ] as const;
 export const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
@@ -42,7 +44,8 @@ const modules: Record<string, () => Promise<unknown>> = {
   arcade: () => import("./arcade"),
   labs: () => import("./labs"),
   mentor: () => import("./social"),
-  community: () => import("./social"),
+  saved: () => import("./code"),
+  community: () => import("./community"),
   interview: () => import("./social"),
 };
 // Fetch only the requested UI module. Never cache personal or game data here.

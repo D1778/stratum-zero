@@ -25,8 +25,10 @@ export function Catalog({ d }: { d: StudioData }) {
     [filter, select] = useState("All"),
     [topic, pick] = useState(""),
     [limit, more] = useState(40);
+  const savedOnly = d.view === "saved";
   const rows = d.catalog.filter(
     (p) =>
+      (!savedOnly || d.stars.includes(p.slug)) &&
       (!level || level === p.level) &&
       (!topic || p.topic === topic) &&
       (p.name + " " + p.topic + " " + p.slug).toLowerCase().includes(q.trim().toLowerCase()) &&
@@ -40,6 +42,10 @@ export function Catalog({ d }: { d: StudioData }) {
   return (
     <>
       <div className="sz-row">
+        <Link href={savedOnly ? "/studio/code" : "/studio/saved"} className="sz-primary">
+          <Bookmark size={16} />
+          {savedOnly ? "All challenges" : "Saved (" + d.stars.length + ")"}
+        </Link>
         {["All tiers", ...tiers].map((name, i) => (
           <button key={name} onClick={() => tier(i)} aria-pressed={level === i}>
             {name}
@@ -69,8 +75,14 @@ export function Catalog({ d }: { d: StudioData }) {
           </select>
         </div>
         <p>
-          {rows.length} challenges · {d.catalog.filter((p) => !p.variant).length} originals plus{" "}
-          {d.catalog.filter((p) => p.variant).length} remixes across all tiers
+          {savedOnly ? (
+            rows.length + " saved challenges"
+          ) : (
+            <>
+              {rows.length} challenges · {d.catalog.filter((p) => !p.variant).length} originals
+              plus {d.catalog.filter((p) => p.variant).length} remixes across all tiers
+            </>
+          )}
         </p>
         {rows.slice(0, limit).map((p) => (
           <Link
@@ -98,7 +110,13 @@ export function Catalog({ d }: { d: StudioData }) {
             Show more · {rows.length - limit} remaining
           </button>
         )}
-        {!rows.length && <p>Try a different tier or clear your filters.</p>}
+        {!rows.length && (
+          <p>
+            {savedOnly && !d.stars.length
+              ? "Open a challenge and select Save to keep it here."
+              : "Try a different tier or clear your filters."}
+          </p>
+        )}
       </section>
     </>
   );
@@ -179,6 +197,9 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
           <Bookmark size={16} />
           {saved ? "Saved" : "Save"}
         </button>
+        <Link className="sz-link" href="/studio/saved">
+          View saved
+        </Link>
       </div>
       <div className="sz-split">
         <section className="sz-box">

@@ -14,7 +14,7 @@ const Training = dynamic(() => import("./training").then((m) => m.Training));
 const Duel = dynamic(() => import("./duel").then((m) => m.Duel));
 const Interview = dynamic(() => import("./social").then((m) => m.Interview));
 const Mentor = dynamic(() => import("./social").then((m) => m.Mentor));
-const Community = dynamic(() => import("./social").then((m) => m.Community));
+const Community = dynamic(() => import("./community").then((m) => m.Community));
 const Arcade = dynamic(() => import("./arcade"));
 const Labs = dynamic(() => import("./labs"));
 function Home({ d }: { d: StudioData }) {
@@ -209,6 +209,7 @@ function Screen({ d }: { d: StudioData }) {
   switch (d.view) {
     case "campaign":
       return <Campaign d={d} />;
+    case "saved":
     case "code":
       return d.problem ? <Workspace d={d} p={d.problem} /> : <Catalog d={d} />;
     case "learn":
