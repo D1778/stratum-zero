@@ -85,70 +85,90 @@ function Pitch({
     </svg>
   );
 }
+
 export function SportsPlay({
   kind,
   busy,
+  attacking,
   play,
 }: {
   kind: Format;
   busy: boolean;
-  play: (pick: number, guard: number) => void;
+  attacking: boolean;
+  play: (pick: number) => void;
 }) {
-  const [shot, aim] = useState<number>(),
-    [guard, defend] = useState<number>();
+  const [zone, setZone] = useState<number>();
   const football = kind === "football";
+  const move = football ? (attacking ? "Shoot" : "Dive") : attacking ? "Bat" : "Bowl";
   return (
     <div className="match-play">
-      <Pitch kind={kind} shot={shot} guard={guard} />
-      {[football ? "Shoot" : "Bat", football ? "Dive" : "Bowl"].map((label, i) => (
-        <div key={label}>
-          <b>{label}</b>
-          {(football ? ["Left", "Centre", "Right"] : ["Leg", "Straight", "Off"]).map(
-            (zone, j) => (
-              <button
-                key={zone}
-                aria-label={label + " " + zone}
-                aria-pressed={(i ? guard : shot) === j}
-                onClick={() => (i ? defend(j) : aim(j))}
-                disabled={busy}
-              >
-                {zone}
-              </button>
-            ),
-          )}
-        </div>
-      ))}
+      <h2>
+        {football
+          ? attacking
+            ? "Your penalty"
+            : "You’re in goal"
+          : attacking
+            ? "You’re batting"
+            : "You’re bowling"}
+      </h2>
+      <Pitch
+        kind={kind}
+        shot={attacking ? zone : undefined}
+        guard={attacking ? undefined : zone}
+      />
+      <div>
+        <b>{move}</b>
+        {(football ? ["Left", "Centre", "Right"] : ["Leg", "Straight", "Off"]).map(
+          (label, i) => (
+            <button
+              key={label}
+              disabled={busy}
+              aria-label={move + " " + label}
+              aria-pressed={zone === i}
+              onClick={() => setZone(i)}
+            >
+              {label}
+            </button>
+          ),
+        )}
+      </div>
       <button
         className="sz-primary"
-        disabled={busy || shot === undefined || guard === undefined}
-        onClick={() => play(shot!, guard!)}
+        disabled={busy || zone === undefined}
+        onClick={() => zone !== undefined && play(zone)}
       >
-        Lock in both moves
+        Lock in {move.toLowerCase()}
       </button>
     </div>
   );
 }
 export function Replay({ room: r }: { room: Battle }) {
   const last = r.last!;
-  const mine = last.plays[r.seat],
-    other = last.plays[1 - r.seat];
-  const result = (p: typeof mine) =>
-    p.shot === undefined
-      ? "Timed out"
-      : r.kind === "football"
-        ? p.points
-          ? "Goal"
-          : "Saved"
-        : p.points + " runs";
+  const seat = last.attacker ?? 0;
+  const p = last.plays[seat];
+  const football = r.kind === "football";
+  const zones = football ? ["Left", "Centre", "Right"] : ["Leg", "Straight", "Off"];
   return (
     <div role="status" className="match-replay">
-      <Pitch kind={r.kind} shot={mine.shot} guard={mine.guard} replay />
+      <Pitch kind={r.kind} shot={p.shot} guard={p.guard} replay />
       <div>
-        <small>Replay {last.round + 1}</small>
+        <small>
+          {football ? "Penalty" : "Ball"} {last.round + 1}
+        </small>
         <br />
-        You &middot; {result(mine)}
+        {seat === r.seat ? "You" : r.board.find((b) => b.seat === seat)?.name} &middot;{" "}
+        {p.shot === undefined
+          ? "Timed out"
+          : football
+            ? p.points
+              ? "Goal"
+              : "Saved"
+            : p.points + " runs"}
         <br />
-        Rival &middot; {result(other)}
+        <small>
+          {p.shot === undefined ? "No shot" : zones[p.shot]} vs{" "}
+          {p.guard === undefined ? "No response" : zones[p.guard]}
+        </small>
       </div>
     </div>
   );

@@ -22,7 +22,6 @@ type Action = {
   kind?: Format;
   index?: number;
   choice?: number;
-  guard?: number;
 };
 type Room = typeof rooms.$inferSelect;
 const expired = (r: Room, now: number) =>
@@ -120,7 +119,7 @@ export async function battle(id: string, a: Action) {
       )
         return null;
       m.players.push(await player());
-      if (row.mode.startsWith("live:match:") || m.kind !== "quiz") begin(m, now);
+      if (row.mode.startsWith("live:match:") || m.kind !== "quiz") begin(m, now, randomInt(2));
     } else if (member.left) return null;
     tick(m, now);
     if (a.action === "leave" && !m.finished) {
@@ -132,9 +131,9 @@ export async function battle(id: string, a: Action) {
         m.players = m.players.filter((p) => p.id !== id);
       } else withdraw(m, id, now);
     }
-    if (a.action === "begin" && row.userId === id) begin(m, now);
+    if (a.action === "begin" && row.userId === id) begin(m, now, randomInt(2));
     if (a.action === "answer" && a.index !== undefined && a.choice !== undefined)
-      submit(m, id, a.index, a.choice, a.guard, now);
+      submit(m, id, a.index, a.choice, now);
     await tx
       .update(rooms)
       .set({
