@@ -99,6 +99,7 @@ export function SportsPlay({
 }) {
   const [zone, setZone] = useState<number>();
   const football = kind === "football";
+  const [pace, selectPace] = useState(0);
   const move = football ? (attacking ? "Shoot" : "Dive") : attacking ? "Bat" : "Bowl";
   return (
     <div className="match-play">
@@ -132,10 +133,27 @@ export function SportsPlay({
           ),
         )}
       </div>
+      {!football && (
+        <div>
+          <b>{attacking ? "Time" : "Pace"}</b>
+          {(attacking ? ["Late", "On time", "Early"] : ["Slow", "Stock", "Fast"]).map(
+            (t, i) => (
+              <button
+                key={t}
+                aria-pressed={pace === i}
+                disabled={busy}
+                onClick={() => selectPace(i)}
+              >
+                {t}
+              </button>
+            ),
+          )}
+        </div>
+      )}
       <button
         className="sz-primary"
         disabled={busy || zone === undefined}
-        onClick={() => zone !== undefined && play(zone)}
+        onClick={() => zone !== undefined && play(zone + (football ? 0 : pace * 3))}
       >
         Lock in {move.toLowerCase()}
       </button>

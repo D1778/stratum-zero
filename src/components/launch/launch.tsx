@@ -138,6 +138,8 @@ export function Launch({
         <Link href="/studio/code">Code Arena</Link>
         <Link href="/studio/battle">Quiz Battle</Link>
         <Link href="/studio/sports">1v1 Sports</Link>
+        <Link href="/studio/courts">Courts</Link>
+        <Link href="/studio/analytics">Analytics</Link>
       </aside>
       <div className="level-rail" role="group" aria-label="Choose difficulty">
         {levels.map((item) => (

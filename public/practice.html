@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Offline practice · Stratum Zero</title
+  ><link rel="manifest" href="/manifest.webmanifest" /><style>
+    body {
+      background: radial-gradient(ellipse at top, #15244a, #030714);
+      min-height: 100vh;
+      color: white;
+      font: 17px/1.6 system-ui;
+      margin: 0;
+    }
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 6vw;
+    }
+    a,
+    small {
+      color: #52ffcf;
+    }
+    button,
+    select {
+      display: block;
+      background: #131e41;
+      border: 1px solid #425780;
+      border-radius: 12px;
+      padding: 14px;
+      color: white;
+      font: inherit;
+      margin: 12px 0;
+      width: 100%;
+      text-align: left;
+    }
+    button:hover,
+    button:focus {
+      border-color: #52ffcf;
+    }
+    button:disabled {
+      opacity: 0.7;
+    }
+  </style>
+  <main>
+    <a href="/studio">← Online Studio</a>
+    <h1>Offline practice</h1>
+    <small id="state">Preparing offline copy…</small>
+    <p>Practice only. Scores stay in this session.</p>
+    <select id="level" aria-label="Level">
+      <option value="1">Surface</option>
+      <option value="2">Core</option>
+      <option value="3">Abyss</option></select
+    ><strong id="score"></strong>
+    <h2 id="prompt"></h2>
+    <div id="answers"></div>
+    <p id="feedback" role="status"></p>
+    <button id="next">Next question →</button>
+  </main>
+  <script>
+
+    // Offline exercises use separate generated data and never contribute account XP.
+    function exercises(level){
+      return Array.from({length:36},(_,i)=>{
+        const a=i+3,b=2+(i%5),c=1+Math.floor(i/5);
+        const tasks=[
+          ["A queue contains "+a+" tickets. Add "+b+" and remove "+c+". How many remain?",a+b-c,"Add new tickets, then subtract the tickets removed."],
+          ["What is the value of "+a+" % "+b+" in JavaScript?",a%b,"The remainder is what is left after integer division."],
+          ["A "+a+" by "+b+" matrix has how many cells?",a*b,"Multiply rows by columns."],
+          ["A loop starts at 0, increments by "+b+" and stops before "+a+". How many iterations run?",Math.ceil(a/b),"Divide the limit by the step and round up."],
+          ["How many bytes do "+a+" unsigned 32-bit integers occupy without padding?",4*a,"Each 32-bit value occupies four bytes."],
+          ["How many edges are in a complete undirected graph with "+a+" vertices?",a*(a-1)/2,"Count each pair of distinct vertices once."],
+          ["What is ("+a+" << "+b+") XOR "+c+"?",(a<<b)^c,"Shift the bits left, then keep the positions whose bits differ."],
+          ["A full binary tree has "+a+" internal nodes. How many total nodes does it have?",2*a+1,"Every internal node has two children. Add the root to twice the internal count."],
+          ["A hash table uses linear probing. Starting at slot "+(a%b)+" in a table of "+(b+7)+" slots, skip "+c+" occupied slots. Which slot is next?",((a%b)+c)%(b+7),"Advance by the occupied count, wrapping modulo the table length."]
+        ];
+        const [prompt,value,why]=tasks[(level-1)*3+i%3];
+        const answer=Math.floor(Math.random()*4),options=[value+1,value+2,value>0?value-1:value+3];
+        options.splice(answer,0,value);
+        return [level,prompt,options,answer,why]
+      });
+    }
+    const el = (id) => document.getElementById(id);
+    let pool = [],
+      n = 0,
+      hits = 0;
+    function draw() {
+      if (!pool.length) {
+        pool = exercises(Number(el("level").value));
+        n = hits = 0;
+      }
+      const [, prompt, options, answer, why] = pool.splice(
+        Math.floor(Math.random() * pool.length),
+        1,
+      )[0];
+      el("prompt").textContent = prompt;
+      el("feedback").textContent = "";
+      el("answers").replaceChildren();
+      el("next").disabled = true;
+      const update = () => (el("score").textContent = hits + " / " + n + " correct");
+      update();
+      options.forEach((label, i) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onclick = () => {
+          n++;
+          if (i === answer) hits++;
+          update();
+          el("feedback").textContent =
+            (i === answer ? "Correct. " : "Answer · " + options[answer] + ". ") + why;
+          el("answers")
+            .querySelectorAll("button")
+            .forEach((x) => (x.disabled = true));
+          el("next").disabled = false;
+        };
+        el("answers").append(b);
+      });
+    }
+    el("level").onchange = () => {
+      pool = [];
+      draw();
+    };
+    el("next").onclick = draw;
+    draw();
+    if ("serviceWorker" in navigator)
+      navigator.serviceWorker
+        .register("/practice-sw.js", { scope: "/practice.html" })
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => (el("state").textContent = "Ready offline · Bookmark this page"))
+        .catch(() => (el("state").textContent = "Offline saving unavailable"));
+    else el("state").textContent = "Online only";
+  </script>
+</html>

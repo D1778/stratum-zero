@@ -1,4 +1,4 @@
-import { formats } from "@/lib/studio/match";
+import { variants, formats } from "@/lib/studio/match";
 import { readChat, deleteChat, saveTurn } from "@/lib/db/queries/mentor";
 import { coach } from "@/lib/studio/coach";
 import { z } from "zod";
@@ -45,10 +45,11 @@ const schema = z.discriminatedUnion("action", [
       .regex(/^[A-F0-9]{10}$/)
       .optional(),
     index: z.int().min(-1).max(11).optional(),
+    variant: z.enum(variants).optional(),
+    text: source.optional(),
     sports: z.boolean().optional(),
     kind: z.enum(formats).optional(),
-
-    choice: choice.optional(),
+    choice: z.int().min(0).max(8).optional(),
   }),
   z.object({
     action: z.literal("post"),

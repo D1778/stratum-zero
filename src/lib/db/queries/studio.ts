@@ -1,3 +1,5 @@
+import { wallet } from "../../studio/rewards";
+import { sprints, sprintItems, questions } from "../schema";
 import { chatList } from "./mentor";
 import "server-only";
 import { and, or, inArray, eq, desc, gte, sql } from "drizzle-orm";
@@ -95,60 +97,105 @@ export async function studioData(
       more: roots.length > 12,
     };
   }
-  const [saved, log, history, leaders, feed, personal, chats] = await Promise.all([
-    findProfile(id),
-    db
-      .select({
-        kind: work.kind,
-        slug: work.slug,
-        points: work.points,
-        createdAt: work.createdAt,
-      })
-      .from(work)
-      .where(
-        and(
-          eq(work.userId, id),
-          view === "community"
-            ? undefined
-            : sql`${work.kind} not in ('vote','report','follow','note','savePost')`,
-        ),
-      )
-      .orderBy(desc(work.createdAt)),
-    problem
-      ? db
-          .select({
-            source: attempts.source,
-            verdict: attempts.verdict,
-            language: attempts.language,
-            passed: attempts.passed,
-            total: attempts.total,
-            ms: attempts.ms,
-            createdAt: attempts.createdAt,
-          })
-          .from(attempts)
-          .where(and(eq(attempts.userId, id), eq(attempts.problem, problem.slug)))
-          .orderBy(desc(attempts.createdAt))
-          .limit(15)
-      : [],
-    view === "contests"
-      ? db
-          .select({ name: profiles.displayName, player: work.userId, score })
-          .from(work)
-          .innerJoin(profiles, eq(profiles.userId, work.userId))
-          .where(and(gte(work.createdAt, monday), eq(work.kind, "solve")))
-          .groupBy(profiles.displayName, work.userId)
-          .orderBy(desc(score), profiles.displayName)
-          .limit(50)
-      : [],
-    view === "community" ? discussions() : { rows: [], more: false },
-    view === "interview"
-      ? db
-          .select({ slug: work.slug, data: work.data })
-          .from(work)
-          .where(and(eq(work.userId, id), eq(work.kind, "note")))
-      : [],
-    view === "mentor" ? chatList(id) : [],
-  ]);
+  const [saved, log, history, leaders, feed, personal, chats, coding, quiz, seasonBoard] =
+    await Promise.all([
+      findProfile(id),
+      db
+        .select({
+          kind: work.kind,
+          slug: work.slug,
+          points: work.points,
+          createdAt: work.createdAt,
+        })
+        .from(work)
+        .where(
+          and(
+            eq(work.userId, id),
+            view === "community"
+              ? undefined
+              : sql`${work.kind} not in ('vote','report','follow','note','savePost')`,
+          ),
+        )
+        .orderBy(desc(work.createdAt)),
+      problem
+        ? db
+            .select({
+              source: attempts.source,
+              verdict: attempts.verdict,
+              language: attempts.language,
+              passed: attempts.passed,
+              total: attempts.total,
+              ms: attempts.ms,
+              createdAt: attempts.createdAt,
+            })
+            .from(attempts)
+            .where(and(eq(attempts.userId, id), eq(attempts.problem, problem.slug)))
+            .orderBy(desc(attempts.createdAt))
+            .limit(15)
+        : [],
+      view === "contests"
+        ? db
+            .select({ name: profiles.displayName, player: work.userId, score })
+            .from(work)
+            .innerJoin(profiles, eq(profiles.userId, work.userId))
+            .where(and(gte(work.createdAt, monday), eq(work.kind, "solve")))
+            .groupBy(profiles.displayName, work.userId)
+            .orderBy(desc(score), profiles.displayName)
+            .limit(50)
+        : [],
+      view === "community" ? discussions() : { rows: [], more: false },
+      view === "interview"
+        ? db
+            .select({ slug: work.slug, data: work.data })
+            .from(work)
+            .where(and(eq(work.userId, id), eq(work.kind, "note")))
+        : [],
+      view === "mentor" ? chatList(id) : [],
+      view === "analytics"
+        ? db
+            .select({
+              problem: attempts.problem,
+              language: attempts.language,
+              total: sql<number>`count(*)::int`,
+              correct: sql<number>`count(*) filter(where ${attempts.verdict}='Accepted')::int`,
+            })
+            .from(attempts)
+            .where(eq(attempts.userId, id))
+            .groupBy(attempts.problem, attempts.language)
+        : [],
+      view === "analytics"
+        ? db
+            .select({
+              category: questions.category,
+              total: sql<number>`count(*)::int`,
+              correct: sql<number>`count(*) filter(where ${sprintItems.isCorrect})::int`,
+              ms: sql<number>`coalesce(sum(${sprintItems.timeTakenMs}),0)::float8`,
+            })
+            .from(sprintItems)
+            .innerJoin(sprints, eq(sprints.id, sprintItems.sprintId))
+            .innerJoin(questions, eq(questions.id, sprintItems.questionId))
+            .where(and(eq(sprints.userId, id), sql`${sprintItems.answeredAt} is not null`))
+            .groupBy(questions.category)
+        : [],
+      view === "rewards"
+        ? db
+            .select({ name: profiles.displayName, score })
+            .from(work)
+            .innerJoin(profiles, eq(profiles.userId, work.userId))
+            .where(
+              and(
+                gte(
+                  work.createdAt,
+                  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
+                ),
+                sql`${work.points}>0`,
+              ),
+            )
+            .groupBy(work.userId, profiles.displayName)
+            .orderBy(desc(score), profiles.displayName)
+            .limit(20)
+        : [],
+    ]);
   let profile = saved;
   if (!profile) {
     await syncProfile(user, undefined);
@@ -156,11 +203,25 @@ export async function studioData(
   }
   const earned = log.filter((l) => l.points > 0);
   const slugs = (kind: string) => log.filter((l) => l.kind === kind).map((l) => l.slug);
+  const savedSet = new Set(slugs("bookmark"));
   return {
     id,
     admin,
     name: profile.displayName,
     classic: profile.totalPoints,
+    wallet: wallet(log, now),
+    seasonBoard,
+    analytics:
+      view === "analytics"
+        ? {
+            coding: coding.map((r) => ({
+              ...r,
+              topic: problems.find((p) => p.slug === r.problem)?.topic ?? "Other",
+            })),
+            quiz,
+            earnings: earned.map((l) => ({ date: day(l.createdAt), xp: l.points })),
+          }
+        : null,
     view,
     slug,
     stats: progression(
@@ -184,13 +245,15 @@ export async function studioData(
       .reduce((s, l) => s + l.points, 0),
     catalog:
       (view === "code" && !problem) || view === "saved" || view === "campaign"
-        ? problems.map(({ name, slug, level, topic, variant }) => ({
-            name,
-            slug,
-            level,
-            topic,
-            variant,
-          }))
+        ? problems
+            .filter((p) => view !== "saved" || savedSet.has(p.slug))
+            .map(({ name, slug, level, topic, variant }) => ({
+              name,
+              slug,
+              level,
+              topic,
+              variant,
+            }))
         : [],
     problem: problem ? publicTask(problem) : null,
     history,
