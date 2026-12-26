@@ -9,7 +9,7 @@
 }
 .access-panel,
 .player-card {
-  border-color: #263039;
+  border-color: var(--border);
   overflow: hidden;
   box-shadow: 0 28px 90px #0006;
 }
@@ -28,8 +28,8 @@
   padding: 30px 32px 38px;
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--accent) 12%, #080b0f),
-    #090d11 78%
+    color-mix(in srgb, var(--accent) 12%, var(--bg)),
+    var(--surface) 78%
   );
 }
 .access-scene .art {
@@ -48,11 +48,11 @@
 .access-scene .art::after {
   background: linear-gradient(
     180deg,
-    #040a10bf,
+    #050a20bf,
     transparent 35%,
     transparent 48%,
-    #060b10aa 70%,
-    #070b0f 95%
+    #050a20aa 70%,
+    var(--bg) 95%
   );
 }
 .access-back,
@@ -70,7 +70,7 @@
   min-height: 44px;
   gap: 8px;
   padding: 0 16px;
-  background: #05090dac;
+  background: #050a20ac;
   border: 1px solid #ffffff36;
 }
 .access-back:hover {
@@ -126,14 +126,14 @@
 }
 .access-social .button,
 .logout {
-  background: #151c22;
+  background: var(--surface-2);
   border: 1px solid #303a43;
   flex: 1;
   min-width: 0;
 }
 .access-social .button:hover,
 .logout:hover {
-  background: #1f2830;
+  background: var(--border);
 }
 .google-mark {
   font:
@@ -155,13 +155,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #95a1ad;
+  color: var(--text-muted);
   margin: 21px 0;
 }
 .form-divider::after,
 .form-divider::before {
   content: "";
-  background: #232c34;
+  background: var(--border);
   flex: 1;
   height: 1px;
 }
@@ -183,7 +183,7 @@
 .input-shell > svg {
   position: absolute;
   left: 14px;
-  color: #91a0af;
+  color: var(--text-muted);
   pointer-events: none;
 }
 .input-shell input {
@@ -193,13 +193,13 @@
   padding: 0 14px 0 42px;
   border: 1px solid #303a43;
   border-radius: 9px;
-  background: #090d10;
+  background: var(--surface);
   color: var(--text);
   font-size: 16px;
 }
 .input-shell input::placeholder {
   font-size: 14px;
-  color: #8593a0;
+  color: var(--text-muted);
 }
 .input-shell input[aria-invalid="true"] {
   border-color: var(--danger);
@@ -298,7 +298,7 @@
     top: 50%;
   }
   .access-scene .art::after {
-    background: linear-gradient(0deg, #0d1115 0%, #060a1044 54%, #0001);
+    background: linear-gradient(0deg, var(--surface) 0%, #050a2044 54%, #0001);
   }
   .access-back {
     font-size: 13px;

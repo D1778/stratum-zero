@@ -1,4 +1,5 @@
 "use client";
+import { MentorChat } from "./mentor-chat";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -203,9 +204,6 @@ export function Interview({ d }: { d: StudioData }) {
   );
 }
 export function Mentor({ d }: { d: StudioData }) {
-  const [q, type] = useState(""),
-    [answer, show] = useState("");
-  const { error, run, busy } = useCommand();
   const next = tracks
     .map(([title], i) => ({
       title,
@@ -219,6 +217,7 @@ export function Mentor({ d }: { d: StudioData }) {
     ) ?? d.daily.slug;
   return (
     <>
+      <MentorChat initial={d.chats} online={d.ai} />
       <section className="sz-box">
         <small>Practice recommendations · Based on completed work</small>
         <h2>Next up · {next.title}</h2>
@@ -242,42 +241,6 @@ export function Mentor({ d }: { d: StudioData }) {
             Rehearse an answer
           </Link>
         </div>
-      </section>
-      <section className="sz-box">
-        <h2>AI tutor</h2>
-        {!d.ai ? (
-          <p>
-            Gemini coaching is offline. You can still use the recommendations above and reveal
-            hints in Code Arena.
-          </p>
-        ) : (
-          <>
-            <p>
-              This question goes to Google Gemini. Free-tier prompts and replies may be used to
-              improve Google products. Leave out personal data, credentials and confidential
-              code.
-            </p>
-            <textarea
-              value={q}
-              maxLength={2000}
-              aria-label="Ask Gemini about programming"
-              placeholder="Ask for help with a concept"
-              onChange={(e) => type(e.target.value)}
-            />
-            <button
-              disabled={busy || !q.trim()}
-              onClick={() =>
-                run(async () =>
-                  show((await send<{ answer: string }>({ action: "coach", body: q })).answer),
-                )
-              }
-            >
-              {busy ? "Thinking…" : "Ask AI tutor"}
-            </button>
-            {answer && <pre>{answer}</pre>}
-            {error && <p role="alert">{error}</p>}
-          </>
-        )}
       </section>
     </>
   );

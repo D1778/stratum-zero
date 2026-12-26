@@ -264,3 +264,16 @@ export const posts = pgTable(
   },
   (t) => [index("topic_feed").on(t.topic, t.createdAt)],
 );
+
+export const mentorChats = pgTable(
+  "mentor_chats",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: userId(),
+    title: text("title").notNull(),
+    turns: jsonb("turns").$type<import("../studio/coach").CoachTurn[]>().notNull(),
+    revision: integer("revision").notNull().default(1),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("mentor_chats_owner_updated").on(table.userId, table.updatedAt)],
+);

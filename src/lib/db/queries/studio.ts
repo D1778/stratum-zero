@@ -1,3 +1,4 @@
+import { chatList } from "./mentor";
 import "server-only";
 import { and, eq, desc, gte, sql } from "drizzle-orm";
 import { database } from "../client";
@@ -21,7 +22,7 @@ export async function studioData(
   const problem = view === "code" ? problems.find((p) => p.slug === slug) : undefined;
   const today = daily(now);
   const admin = isAdmin(user, process.env.ADMIN_EMAILS);
-  const [saved, log, history, leaders, feed, personal] = await Promise.all([
+  const [saved, log, history, leaders, feed, personal, chats] = await Promise.all([
     findProfile(id),
     db
       .select({
@@ -92,6 +93,7 @@ export async function studioData(
           .from(work)
           .where(and(eq(work.userId, id), eq(work.kind, "note")))
       : [],
+    view === "mentor" ? chatList(id) : [],
   ]);
   let profile = saved;
   if (!profile) {
@@ -144,6 +146,7 @@ export async function studioData(
     votes: slugs("vote"),
     following: slugs("follow"),
     reports: slugs("report"),
+    chats,
     ai: !!process.env.GEMINI_API_KEY?.trim(),
     remote: remoteEnabled(),
   };
