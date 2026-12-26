@@ -11,7 +11,7 @@ import { Campaign, CampaignLink } from "./campaign";
 const Catalog = dynamic(() => import("./code").then((m) => m.Catalog));
 const Workspace = dynamic(() => import("./code").then((m) => m.Workspace));
 const Training = dynamic(() => import("./training").then((m) => m.Training));
-const Duel = dynamic(() => import("./training").then((m) => m.Duel));
+const Duel = dynamic(() => import("./duel").then((m) => m.Duel));
 const Interview = dynamic(() => import("./social").then((m) => m.Interview));
 const Mentor = dynamic(() => import("./social").then((m) => m.Mentor));
 const Community = dynamic(() => import("./social").then((m) => m.Community));
@@ -97,7 +97,7 @@ function Home({ d }: { d: StudioData }) {
       <CampaignLink d={d} />
       <h2>Choose a mission</h2>
       <div className="sz-grid">
-        {nav.slice(1, 7).map(([id, title, Icon], i) => (
+        {nav.slice(1, 8).map(([id, title, Icon], i) => (
           <Link className="sz-box sz-mission" href={path(id)} {...warmOnIntent(id)} key={id}>
             <Icon size={25} />
             <div>
@@ -107,7 +107,8 @@ function Home({ d }: { d: StudioData }) {
                   [
                     "Write, run and submit code",
                     "Build skills in 12 tracks",
-                    "Invite a friend or match up",
+                    "Quiz with 2–8 players",
+                    "Football penalties and cricket",
                     "Play without risking lives",
                     "Run SQL and trace algorithms",
                     "Rehearse your next round",
@@ -212,8 +213,9 @@ function Screen({ d }: { d: StudioData }) {
       return d.problem ? <Workspace d={d} p={d.problem} /> : <Catalog d={d} />;
     case "learn":
       return <Training d={d} />;
+    case "sports":
     case "battle":
-      return <Duel d={d} />;
+      return <Duel key={d.view} d={d} />;
     case "arcade":
       return <Arcade />;
     case "labs":

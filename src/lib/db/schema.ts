@@ -241,7 +241,7 @@ export const rooms = pgTable(
     opponent: text("opponent").references(() => user.id, { onDelete: "cascade" }),
     mode: text("mode").notNull(),
     level: smallint("level").notNull(),
-    tasks: jsonb("tasks").$type<string[]>().notNull(),
+    tasks: jsonb("tasks").$type<string[] | import("../studio/match").Match>().notNull(),
     hostAnswers: jsonb("host_answers").$type<number[]>().notNull().default([]),
     guestAnswers: jsonb("guest_answers").$type<number[]>().notNull().default([]),
     hostScore: integer("host_score").default(0).notNull(),

@@ -617,3 +617,119 @@ a.sz-item:hover {
 .studio-loading > div:last-child {
   width: 62%;
 }
+
+.match-board {
+  background: #071526;
+  border: 1px solid #24435a;
+  border-radius: 14px;
+  overflow: hidden;
+  color: #eefaff;
+  font-variant-numeric: tabular-nums;
+}
+.match-board > div,
+.match-top,
+.match-top strong,
+.match-board b,
+.match-replay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.match-top,
+.match-board > div:first-child {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.match-board > div {
+  padding: 6px 12px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 0.9rem;
+}
+.match-board > div:first-child {
+  background: #142b46;
+  padding-block: 10px;
+}
+.match-board > div[data-me="true"] {
+  background: #1deed51c;
+  box-shadow: inset 3px 0 #51ffe2;
+}
+.match-board span,
+.match-board strong {
+  min-width: 2ch;
+  color: #51ffe2;
+}
+.match-board b {
+  overflow-wrap: anywhere;
+  margin-right: auto;
+  min-width: 0;
+}
+.match-board small {
+  white-space: nowrap;
+}
+.match-top strong {
+  font-size: 1.3rem;
+  color: #51ffe2;
+}
+.match-top .rush {
+  color: #ff906a;
+}
+.match-play {
+  display: grid;
+  gap: 8px;
+  max-width: 580px;
+  margin-inline: auto;
+}
+.match-play > div {
+  display: grid;
+  grid-template-columns: 3em repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+}
+.studio .match-play button {
+  padding-inline: 3px;
+  font-size: 0.9rem;
+}
+.studio .sz-duel button[aria-pressed="true"] {
+  background: #62ffdf;
+  color: #041724;
+  border-color: #62ffdf;
+}
+.match-field {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+.match-replay {
+  justify-content: center;
+  gap: 16px;
+  font-size: 0.9rem;
+}
+.match-replay svg {
+  width: 45%;
+  max-width: 230px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match-flight {
+    animation: match-kick 0.7s ease-out;
+  }
+  @keyframes match-kick {
+    from {
+      transform: translate(var(--dx), 70px) scale(1.45);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media (max-width: 600px) {
+  .match-board > div {
+    padding: 3px 8px;
+    font-size: 0.8rem;
+  }
+  .studio .sz-duel .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio .sz-duel h2 {
+    font-size: 1.15rem;
+  }
+}
