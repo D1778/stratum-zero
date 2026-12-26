@@ -33,7 +33,7 @@ body:has(.studio[data-quiet="true"]) .backdrop {
   --b: #a7b7c5;
   --line: var(--border);
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
+  grid-template-columns: 224px minmax(0, 1fr);
   gap: clamp(22px, 3vw, 56px);
   max-width: 1460px;
   margin: auto;
@@ -41,33 +41,97 @@ body:has(.studio[data-quiet="true"]) .backdrop {
   overflow-wrap: anywhere;
   font-size: 15px;
 }
+
 .studio nav {
-  background: linear-gradient(170deg, rgba(23, 30, 66, 0.91), rgba(10, 15, 40, 0.8));
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 8px;
-  display: grid;
-  gap: 4px;
   position: sticky;
-  top: 18px;
-  max-height: 96svh;
-  overflow: auto;
+  top: 16px;
+  padding: 10px;
+  border: 1px solid #304064;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #131f41, #0b122d 42%, #0c1229);
+  box-shadow:
+    inset 0 1px 0 #ffffff0a,
+    0 14px 36px #02051544;
 }
 .studio nav small {
-  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: clamp(29px, 4.5svh, 42px);
+  padding: 3px 10px 0;
+  font:
+    600 10px/1 var(--font-jetbrains),
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9aaed6;
+}
+.studio nav small:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #293755;
 }
 .studio nav a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 9px 12px;
-  color: var(--b);
-  border-radius: 9px;
-  font-weight: 500;
+  gap: 11px;
+  min-height: clamp(33px, 4.9svh, 44px);
+  padding: 5px 11px;
+  border-radius: 10px;
+  font:
+    500 14px/1.3 var(--font-space),
+    sans-serif;
+  color: #c7d4f1;
+  overflow-wrap: normal;
 }
-.studio nav a[aria-current],
+.studio nav a svg {
+  color: #88bafa;
+  flex: none;
+}
+.studio .sz-nav-group:nth-child(3) svg {
+  color: #c392ff;
+}
+.studio .sz-nav-group:nth-child(4) svg {
+  color: #8ae6db;
+}
 .studio nav a:hover,
+.studio nav a:focus-visible {
+  background: #202d51;
+  color: white;
+}
+.studio nav a:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+.studio nav a[aria-current] {
+  background: linear-gradient(100deg, #124341, #11303b);
+  box-shadow: inset 0 0 0 1px #52ffcf40;
+  font-weight: 700;
+  color: var(--a);
+}
+.studio nav a[aria-current] svg {
+  color: inherit;
+}
+.studio nav a[aria-current]:after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #52ffcf88;
+}
+@media (max-height: 660px), (pointer: coarse) {
+  .studio nav {
+    position: static;
+  }
+}
+@media (pointer: coarse) {
+  .studio nav a {
+    min-height: 44px;
+  }
+}
 .studio button[aria-pressed="true"] {
   background: #0b302d;
   color: var(--a);
