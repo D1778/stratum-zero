@@ -594,3 +594,13 @@
     padding-inline: 2px;
   }
 }
+
+.player-placeholder {
+  height: 120px;
+  margin-top: 20px;
+  background:
+    linear-gradient(var(--border) 0 0) left top / 42% 16px,
+    linear-gradient(var(--border) 0 0) left 44px / 88% 12px,
+    linear-gradient(var(--border) 0 0) left 78px / 67% 12px;
+  background-repeat: no-repeat;
+}

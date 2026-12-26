@@ -1,26 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import {
-  Orbit,
-  Map as MapIcon,
-  CodeXml,
-  Swords,
-  Gamepad2,
-  FlaskConical,
-  GraduationCap,
-  MessagesSquare,
-  ChevronRight,
-  Medal,
-  Trophy,
-  Mic,
-  Compass,
-  Flame,
-  ArrowUpRight,
-  BookOpen,
-} from "lucide-react";
+
+import { ChevronRight, Flame, ArrowUpRight } from "lucide-react";
+import { nav, path, StudioShell, warmOnIntent } from "./shell";
 import type { StudioData } from "@/lib/db/queries/studio";
 import { tiers, tracks, perTrack, xp } from "@/lib/studio/common";
 import { Campaign, CampaignLink } from "./campaign";
@@ -33,21 +17,6 @@ const Mentor = dynamic(() => import("./social").then((m) => m.Mentor));
 const Community = dynamic(() => import("./social").then((m) => m.Community));
 const Arcade = dynamic(() => import("./arcade"));
 const Labs = dynamic(() => import("./labs"));
-const nav = [
-  ["home", "Command deck", Orbit],
-  ["code", "Code Arena", CodeXml],
-  ["learn", "Learning paths", GraduationCap],
-  ["battle", "1v1 Battle", Swords],
-  ["arcade", "Arcade", Gamepad2],
-  ["labs", "Labs", FlaskConical],
-  ["interview", "Interview prep", Mic],
-  ["campaign", "Campaign", MapIcon],
-  ["mentor", "Mentor", Compass],
-  ["contests", "Weekly league", Trophy],
-  ["achievements", "Achievements", Medal],
-  ["community", "Community", MessagesSquare],
-] as const;
-const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
 function Home({ d }: { d: StudioData }) {
   const [copied, set] = useState(false);
   const daily = d.daily,
@@ -129,7 +98,7 @@ function Home({ d }: { d: StudioData }) {
       <h2>Choose a mission</h2>
       <div className="sz-grid">
         {nav.slice(1, 7).map(([id, title, Icon], i) => (
-          <Link className="sz-box sz-mission" href={path(id)} prefetch={false} key={id}>
+          <Link className="sz-box sz-mission" href={path(id)} {...warmOnIntent(id)} key={id}>
             <Icon size={25} />
             <div>
               <h3>{title}</h3>
@@ -264,77 +233,9 @@ function Screen({ d }: { d: StudioData }) {
   }
 }
 export function Studio({ data: d }: { data: StudioData }) {
-  const router = useRouter();
-  const [quiet, toggle] = useState(false);
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("sz-lightweight") === "1") queueMicrotask(() => toggle(true));
-    } catch {}
-  }, []);
   return (
-    <main className="studio" data-quiet={quiet}>
-      <aside>
-        <nav aria-label="Studio">
-          <small>Studio navigation</small>
-          {nav.map(([id, title, Icon]) => (
-            <Link
-              key={id}
-              href={path(id)}
-              prefetch={false}
-              aria-current={id === d.view ? "page" : undefined}
-            >
-              <Icon size={18} />
-              {title}
-            </Link>
-          ))}
-          <Link href="/play">
-            <BookOpen size={18} />
-            Classic Descent
-          </Link>
-        </nav>
-      </aside>
-      <div className="sz-main">
-        <header>
-          <div>
-            <small>
-              Studio / {String(nav.findIndex((n) => n[0] === d.view) + 1).padStart(2, "0")}
-            </small>
-            <h1>{nav.find((n) => n[0] === d.view)?.[1]}</h1>
-          </div>
-          <Link className="sz-link" href="/profile">
-            {d.stats.points} XP · Profile
-          </Link>
-        </header>
-        <select
-          aria-label="Studio navigation"
-          value={d.view}
-          onChange={(e) =>
-            router.push(e.target.value === "classic" ? "/play" : path(e.target.value))
-          }
-        >
-          {nav.map(([id, title]) => (
-            <option value={id} key={id}>
-              {title}
-            </option>
-          ))}
-          <option value="classic">Classic Descent</option>
-        </select>
-        <Screen d={d} />
-        <footer className="sz-row">
-          <button
-            aria-pressed={quiet}
-            onClick={() => {
-              toggle(!quiet);
-              try {
-                localStorage.setItem("sz-lightweight", quiet ? "0" : "1");
-              } catch {}
-            }}
-          >
-            Low motion · {quiet ? "On" : "Off"}
-          </button>
-          <small>Pause Studio background effects on this device</small>
-        </footer>
-      </div>
-    </main>
+    <StudioShell view={d.view} points={d.stats.points}>
+      <Screen d={d} />
+    </StudioShell>
   );
 }

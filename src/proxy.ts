@@ -9,9 +9,17 @@ export async function proxy(request: NextRequest) {
 
   const api = path === "/api" || path.startsWith("/api/");
   const authPage = path === "/sign-in" || path === "/sign-up";
-  const session = getSessionCookie(request)
-    ? await getAuth().api.getSession({ headers: request.headers })
-    : null;
+  const cookie = getSessionCookie(request);
+  // These pages validate the session in requireUser before any private data is read.
+  // Avoid a second database trip in the proxy. Keep auth, API and admin checks here.
+  if (
+    cookie &&
+    !api &&
+    !authPage &&
+    /^\/(play|studio|profile|leaderboard|sprint)(\/|$)/.test(path)
+  )
+    return NextResponse.next();
+  const session = cookie ? await getAuth().api.getSession({ headers: request.headers }) : null;
   if (authPage)
     return session ? NextResponse.redirect(new URL("/play", request.url)) : NextResponse.next();
   if (!session) {

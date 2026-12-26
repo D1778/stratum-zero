@@ -15,7 +15,7 @@ export function PlayerNav({ current }: { current: "profile" | "leaderboard" | "p
           <Link
             key={id}
             href={"/" + id}
-            prefetch={false}
+
             aria-current={current === id ? "page" : undefined}
           >
             <Icon size={16} aria-hidden />
