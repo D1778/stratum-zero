@@ -1,4 +1,5 @@
 "use client";
+import { CodeLayout } from "./code-layout";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -201,142 +202,143 @@ export function Workspace({ d, p }: { d: StudioData; p: Problem }) {
           View saved
         </Link>
       </div>
-      <div className="sz-split">
-        <section className="sz-box">
-          <small>
-            {p.topic} · {p.variant ? "Remix" : "Original"}
-          </small>
-          <h2>{p.name}</h2>
-          <p>{p.prompt}</p>
-          <p>
-            Input <code>a</code> has 1–80 integers from −100 to 100. Indices start at 0. Return
-            one integer.
-          </p>
-          {p.examples.map((e, i) => (
-            <pre key={i}>
-              {JSON.stringify(e.input)} → {e.expected}
-            </pre>
-          ))}
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(async () =>
-                show((await send<{ hint: string }>({ action: "hint", slug: p.slug })).hint),
-              )
-            }
-          >
-            Reveal hint
-          </button>
-          {hint && <p>{hint}</p>}
-          <h3>Recent submissions</h3>
-          {!d.history.length && <p>Submit to save your first solution.</p>}
-          {d.history.map((h, i) => (
-            <details key={i}>
-              <summary>
-                {h.verdict} · {h.passed}/{h.total} · {h.language}
-              </summary>
-              <p>
-                {h.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {h.ms} ms
-              </p>
-              <pre>{h.source}</pre>
-              <button
-                onClick={() => {
-                  const l = h.language as Language;
-                  pick(l);
-                  save(h.source, l);
-                  set(undefined);
-                }}
-              >
-                Restore code
-              </button>
-            </details>
-          ))}
-        </section>
-        <section className="sz-box">
-          <div className="sz-row">
-            <select
-              aria-label="Programming language"
-              disabled={busy}
-              value={lang}
-              onChange={(e) => choose(e.target.value as Language)}
-            >
-              {languages.map((l) => (
-                <option key={l} value={l} disabled={!d.remote && l !== "javascript"}>
-                  {l}
-                  {!d.remote && l !== "javascript" ? " · offline" : ""}
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={() => {
-                if (confirm("Replace this draft with the starter code?")) save(starters[lang]);
-              }}
-            >
-              Reset
-            </button>
-          </div>
-          {lang !== "javascript" && (
+      <CodeLayout
+        question={
+          <>
+            <small>
+              {p.topic} · {p.variant ? "Remix" : "Original"}
+            </small>
+            <h2>{p.name}</h2>
+            <p>{p.prompt}</p>
             <p>
-              Run and Submit send your code to the configured Judge0 server. Keep the input
-              driver.
+              Input <code>a</code> has 1–80 integers from −100 to 100. Indices start at 0.
+              Return one integer.
             </p>
-          )}
-          <Editor
-            lang={lang}
-            value={code}
-            change={(s) => {
-              save(s);
-              set(undefined);
-            }}
-          />
-          <input
-            aria-label="Custom input"
-            placeholder="Optional input for Run · [2,3,4]"
-            value={custom}
-            onChange={(e) => change(e.target.value)}
-          />
-          <div className="sz-row">
-            <button disabled={busy} onClick={() => test("run")}>
-              <Play size={15} />
-              Run
+            {p.examples.map((e, i) => (
+              <pre key={i}>
+                {JSON.stringify(e.input)} → {e.expected}
+              </pre>
+            ))}
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () =>
+                  show((await send<{ hint: string }>({ action: "hint", slug: p.slug })).hint),
+                )
+              }
+            >
+              Reveal hint
             </button>
-            <button disabled={busy} className="sz-primary" onClick={() => test("submit")}>
-              <Send size={15} />
-              Submit
-            </button>
-          </div>
-          <div aria-live="polite">
-            {busy && "Working…"}
-            {error && <p role="alert">{error}</p>}
-            {result && (
-              <>
-                <h3>
-                  {result.verdict} · {result.passed}/{result.total}
-                </h3>
-                {result.verdict === "Accepted" && (
-                  <Link href="/studio/campaign" className="sz-link">
-                    View campaign progress →
-                  </Link>
-                )}
+            {hint && <p>{hint}</p>}
+            <h3>Recent submissions</h3>
+            {!d.history.length && <p>Submit to save your first solution.</p>}
+            {d.history.map((h, i) => (
+              <details key={i}>
+                <summary>
+                  {h.verdict} · {h.passed}/{h.total} · {h.language}
+                </summary>
                 <p>
-                  {result.ms} ms elapsed · +{result.points} XP{" "}
-                  {result.memory ? `· ${result.memory} KiB` : ""}
+                  {h.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {h.ms} ms
                 </p>
-                {result.detail && <pre>{result.detail}</pre>}
-                {result.cases.map((v, i) => (
-                  <pre key={i}>
-                    {JSON.stringify(v.input)} → {v.actual ?? "—"} · expected {v.expected}
-                  </pre>
-                ))}
-              </>
-            )}
-          </div>
-          <small>
-            Run checks examples or your input. Submit also runs hidden tests. First solves earn
-            XP.
-          </small>
-        </section>
-      </div>
+                <pre>{h.source}</pre>
+                <button
+                  onClick={() => {
+                    const l = h.language as Language;
+                    pick(l);
+                    save(h.source, l);
+                    set(undefined);
+                  }}
+                >
+                  Restore code
+                </button>
+              </details>
+            ))}
+          </>
+        }
+      >
+        <div className="sz-row">
+          <select
+            aria-label="Programming language"
+            disabled={busy}
+            value={lang}
+            onChange={(e) => choose(e.target.value as Language)}
+          >
+            {languages.map((l) => (
+              <option key={l} value={l} disabled={!d.remote && l !== "javascript"}>
+                {l}
+                {!d.remote && l !== "javascript" ? " · offline" : ""}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => {
+              if (confirm("Replace this draft with the starter code?")) save(starters[lang]);
+            }}
+          >
+            Reset
+          </button>
+        </div>
+        {lang !== "javascript" && (
+          <p>
+            Run and Submit send your code to the configured Judge0 server. Keep the input
+            driver.
+          </p>
+        )}
+        <Editor
+          lang={lang}
+          value={code}
+          change={(s) => {
+            save(s);
+            set(undefined);
+          }}
+        />
+        <input
+          aria-label="Custom input"
+          placeholder="Optional input for Run · [2,3,4]"
+          value={custom}
+          onChange={(e) => change(e.target.value)}
+        />
+        <div className="sz-row">
+          <button disabled={busy} onClick={() => test("run")}>
+            <Play size={15} />
+            Run
+          </button>
+          <button disabled={busy} className="sz-primary" onClick={() => test("submit")}>
+            <Send size={15} />
+            Submit
+          </button>
+        </div>
+        <div aria-live="polite">
+          {busy && "Working…"}
+          {error && <p role="alert">{error}</p>}
+          {result && (
+            <>
+              <h3>
+                {result.verdict} · {result.passed}/{result.total}
+              </h3>
+              {result.verdict === "Accepted" && (
+                <Link href="/studio/campaign" className="sz-link">
+                  View campaign progress →
+                </Link>
+              )}
+              <p>
+                {result.ms} ms elapsed · +{result.points} XP{" "}
+                {result.memory ? `· ${result.memory} KiB` : ""}
+              </p>
+              {result.detail && <pre>{result.detail}</pre>}
+              {result.cases.map((v, i) => (
+                <pre key={i}>
+                  {JSON.stringify(v.input)} → {v.actual ?? "—"} · expected {v.expected}
+                </pre>
+              ))}
+            </>
+          )}
+        </div>
+        <small>
+          Run checks examples or your input. Submit also runs hidden tests. First solves earn
+          XP.
+        </small>
+      </CodeLayout>
     </>
   );
 }
