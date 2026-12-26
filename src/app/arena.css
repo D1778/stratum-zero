@@ -592,3 +592,18 @@
     font-size: 17px;
   }
 }
+
+.life-options {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.life-options .skip-life {
+  border: 1px solid currentColor;
+  color: var(--danger);
+  background: var(--surface);
+  min-height: 48px;
+}
+.life-options .skip-life:hover {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}

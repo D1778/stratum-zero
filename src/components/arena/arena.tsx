@@ -51,6 +51,22 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return data;
 }
 
+async function resolveRun(
+  runId: string,
+  result: GameResult | { skip: true },
+): Promise<Feedback> {
+  const response = await fetch("/api/minigames/" + runId + "/result", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(result),
+  });
+  const reply = await response.json();
+  if (!response.ok) throw Error(reply.error || "Could not save result.");
+  try {
+    sessionStorage.removeItem("sz:" + runId + ":board");
+  } catch {}
+  return reply;
+}
 function chime(ctx: AudioContext | null, correct: boolean) {
   if (!ctx || ctx.state !== "running") return;
   const notes = correct ? [523, 659, 784] : [330];
@@ -255,9 +271,16 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
     }
   }, []);
   const load = useCallback(
-    (id: string | null, advance = false, dealAfter = 0) =>
+    (id: string | null, advance = false, dealAfter = 0, skipRunId?: string) =>
       run(async () => {
         const sprint = id ?? (await request<Stats>("", { level: level.id })).sprintId;
+        if (skipRunId) {
+          const reply = await resolveRun(skipRunId, { skip: true });
+          if (reply.sprintEnded) {
+            router.push("/sprint/" + sprint + "/summary");
+            return;
+          }
+        }
         restoreId.current = sprint;
         const test =
           process.env.NODE_ENV !== "production" &&
@@ -289,7 +312,7 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         setGame(state);
         if (!dealAfter) window.scrollTo({ top: 0 });
       }),
-    [level.id, run],
+    [level.id, run, router],
   );
   function launch() {
     if (entry !== "ready" || inFlight.current) return;
@@ -386,8 +409,8 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
         if (e.target instanceof Element && e.target.closest("a,button:not(.answer-key)"))
           return;
         e.preventDefault();
-        if (feedback) proceed();
-        else if (selected) submit(selected);
+        if (feedback && !pending) proceed();
+        else if (!feedback && selected) submit(selected);
         return;
       }
       if (!waiting) return;
@@ -499,17 +522,9 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       void load(game.sprintId);
     };
     function saveResult(result: GameResult) {
+      if (!current || !mini) return;
       void run(async () => {
-        const response = await fetch("/api/minigames/" + mini!.runId + "/result", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(result),
-        });
-        const reply = await response.json();
-        if (!response.ok) throw Error(reply.error || "Could not save result.");
-        try {
-          sessionStorage.removeItem("sz:" + mini!.runId + ":board");
-        } catch {}
+        const reply = await resolveRun(mini.runId, result);
         setPlaying(false);
         setGame({ ...reply, current, feedback: reply });
         if (!mute) chime(soundCtx.current, !!reply.minigame?.won);
@@ -718,14 +733,30 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
               <Expiry key={mini.runId} run={mini} onExpire={() => void load(game.sprintId)} />
             )}
             {mini?.won === false && <small>Life lost · {game.livesLeft} remaining</small>}
-            <button className="button primary" disabled={busy} onClick={proceed}>
-              {pending
-                ? "Redeem your life"
-                : feedback.sprintEnded
-                  ? "View summary"
-                  : "Next question"}
-              <ArrowRight size={17} />
-            </button>
+            <div className="life-options">
+              <button className="button primary" disabled={busy} onClick={proceed}>
+                {pending
+                  ? "Redeem your life"
+                  : feedback.sprintEnded
+                    ? "View summary"
+                    : "Next question"}
+                <ArrowRight size={17} />
+              </button>
+              {pending && mini && (
+                <button
+                  type="button"
+                  className="button skip-life"
+                  disabled={busy}
+                  onClick={() => void load(game.sprintId, true, 0, mini.runId)}
+                >
+                  {game.livesLeft === 1
+                    ? "Lose last life and end sprint"
+                    : current.position === SPRINT_LENGTH
+                      ? "Lose 1 life and finish sprint"
+                      : "Lose 1 life and continue"}
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="answer-actions">

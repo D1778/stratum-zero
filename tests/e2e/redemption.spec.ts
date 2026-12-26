@@ -137,6 +137,47 @@ test("wrong answer, win, refresh, three losses and collapsed summary", async ({
   await capture(page, "collapsed");
 });
 
+test("skip redemption immediately, charge once and advance or end", async ({
+  page,
+  baseURL,
+}) => {
+  const headers = { Origin: baseURL! };
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/play");
+  for (let lives = 3; lives > 0; lives--) {
+    const ready = page.waitForResponse((r) => r.url().endsWith("/next"));
+    if (lives === 3) await page.getByRole("button", { name: "Begin Descent" }).click();
+    else await page.getByRole("button", { name: "Lose 1 life and continue" }).click();
+    const item: Round = await (await ready).json();
+    const original = questions.find((q) => q.id === item.question.id)!;
+    const answer = original.answer;
+    const right =
+      "line" in answer
+        ? answer.line - 1
+        : item.question.options!.indexOf(original.options![answer.optionIndex]);
+    const answers = page.locator(".answer-key");
+    let wrong = 0;
+    while (wrong === right || (await answers.nth(wrong).isDisabled())) wrong++;
+    await answers.nth(wrong).click();
+    const submitted = page.waitForResponse((r) => r.url().endsWith("/answer"));
+    await page.getByRole("button", { name: "Submit answer" }).click();
+    const reply: Feedback = await (await submitted).json();
+    expect(reply.livesLeft).toBe(lives);
+    await expect(page.getByRole("button", { name: "Redeem your life" })).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".redemption")).toHaveCount(0);
+    if (lives === 1) {
+      await page.getByRole("button", { name: "Lose last life and end sprint" }).click();
+      await expect(page.getByRole("heading", { name: "Out of lives" })).toBeVisible();
+      const replay = await page.request.post(
+        "/api/minigames/" + reply.minigame!.runId + "/result",
+        { headers, data: { skip: true } },
+      );
+      expect(replay.status()).toBe(409);
+    }
+  }
+});
+
 test("changing level abandons a pending run once", async ({ page, baseURL }) => {
   const headers = { Origin: baseURL! };
   const post = (path: string, data: object) =>
