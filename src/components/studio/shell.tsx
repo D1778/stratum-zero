@@ -3,6 +3,8 @@ import { type ReactNode, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  PanelLeftClose,
+  PanelLeftOpen,
   Bookmark,
   Orbit,
   Map as MapIcon,
@@ -74,16 +76,38 @@ export function StudioShell({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
+  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem("sz-sidebar-collapsed", collapsed ? "0" : "1");
+    } catch {}
+  }
   const [quiet, toggle] = useState(false);
   useEffect(() => {
     try {
+      if (localStorage.getItem("sz-sidebar-collapsed") === "1")
+        queueMicrotask(() => setCollapsed(true));
       if (localStorage.getItem("sz-lightweight") === "1") queueMicrotask(() => toggle(true));
     } catch {}
   }, []);
   return (
-    <main className="studio" data-quiet={quiet}>
+    <main className="studio" data-quiet={quiet} data-collapsed={collapsed}>
       <aside>
         <nav aria-label="Studio">
+          <button
+            type="button"
+            className="sz-sidebar-toggle"
+            aria-label={toggleLabel}
+            aria-expanded={!collapsed}
+            title={toggleLabel}
+            onClick={toggleSidebar}
+          >
+            <ToggleIcon size={18} aria-hidden="true" />
+            {!collapsed && "Collapse sidebar"}
+          </button>
           {sections.map(([label, ids]) => (
             <div className="sz-nav-group" key={label}>
               {label && <small>{label}</small>}
@@ -97,7 +121,7 @@ export function StudioShell({
                     aria-current={id === view ? "page" : undefined}
                   >
                     <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-                    {title}
+                    <span>{title}</span>
                   </Link>
                 );
               })}

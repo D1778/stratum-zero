@@ -855,3 +855,69 @@ a.sz-item:hover {
   color: white;
   padding: 12px;
 }
+
+@media (min-width: 1051px) {
+  .studio nav {
+    z-index: 3;
+  }
+  .studio nav button.sz-sidebar-toggle {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #bcd2fa;
+    background: #ffffff06;
+    border-color: #ffffff18;
+    border-radius: 9px;
+  }
+  .studio nav button.sz-sidebar-toggle:is(:hover, :focus-visible) {
+    color: var(--a);
+    border-color: var(--a);
+  }
+  .studio[data-collapsed="true"] {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .studio[data-collapsed="true"] nav {
+    padding: 8px;
+  }
+  .studio[data-collapsed="true"] nav small {
+    height: 1px;
+    padding: 0;
+    margin: 8px 5px;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  .studio[data-collapsed="true"] nav a {
+    position: relative;
+    justify-content: center;
+    padding: 5px;
+  }
+  .studio[data-collapsed="true"] nav a[aria-current]::after {
+    position: absolute;
+    left: 1px;
+    width: 3px;
+    height: 16px;
+  }
+  .studio[data-collapsed="true"] nav a span {
+    position: absolute;
+    left: calc(100% + 12px);
+    padding: 7px 12px;
+    background: #101b39;
+    color: white;
+    border: 1px solid #39527b;
+    border-radius: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .studio[data-collapsed="true"] nav a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+}
+@media (max-height: 695px) {
+  .studio nav {
+    position: static;
+  }
+}
