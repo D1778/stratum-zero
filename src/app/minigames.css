@@ -10,7 +10,7 @@
   --glint: #ffb360;
 }
 .redemption[data-game="type-sprint"] {
-  --glint: #86bdff;
+  --glint: var(--portal-blue);
 }
 .mini-heading,
 .mini-heading span,
@@ -55,7 +55,7 @@
       color-mix(in srgb, var(--glint) 8%, transparent),
       transparent 55%
     ),
-    linear-gradient(150deg, #111a21, #090e14 75%);
+    linear-gradient(150deg, var(--surface-2), var(--surface) 75%);
   box-shadow: 0 28px 90px #0009;
 }
 .mini-panel::before {
@@ -128,7 +128,7 @@
 }
 .reel {
   height: 96px;
-  background: #050b10;
+  background: var(--bg);
   overflow: hidden;
   border-radius: 10px;
   margin: 28px auto 18px;
@@ -194,7 +194,7 @@
   margin-top: 10px;
   height: 4px;
   border-radius: 4px;
-  background: #27353d;
+  background: var(--border);
   overflow: hidden;
 }
 .mini-track span {
@@ -217,7 +217,7 @@
   color: #b4c8d0;
 }
 .binary-readout > div + div {
-  border-left: 1px solid #26353d;
+  border-left: 1px solid var(--border);
 }
 .binary-readout strong {
   font-size: clamp(40px, 7vw, 60px);
@@ -243,7 +243,7 @@
   min-width: 44px;
   min-height: 80px;
   padding: 10px 0;
-  background: #141e27;
+  background: var(--surface-2);
   border: 1px solid #324353;
   border-radius: 9px;
   font: 500 15px var(--mono);
@@ -280,7 +280,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 10px;
-  background: #05090e;
+  background: var(--bg);
   box-shadow: 0 -2px #fca055;
 }
 .bug-feed button {
@@ -290,9 +290,9 @@
   min-height: 60px;
   width: 100%;
   padding: 0 14px;
-  border: 1px solid #293844;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #121c25;
+  background: var(--surface-2);
   text-align: left;
   transition: transform 40ms linear;
 }
@@ -328,14 +328,14 @@
   .bug-feed button:enabled:hover,
   .bit-grid button:hover {
     border-color: var(--glint);
-    background-color: color-mix(in srgb, var(--glint) 12%, #0e171f);
+    background-color: color-mix(in srgb, var(--glint) 12%, var(--surface-2));
   }
 }
 .type-field {
   display: block;
   position: relative;
   padding: 18px 20px;
-  background: #060b11;
+  background: var(--bg);
   border: 1px solid #304356;
   border-radius: 10px;
   cursor: text;
@@ -348,7 +348,7 @@
   font: 500 11px var(--mono);
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #9aafc5;
+  color: var(--text-muted);
 }
 .type-field code,
 .typed-line {
@@ -366,7 +366,7 @@
   box-shadow: -2px 0 var(--glint);
 }
 .type-field .matched {
-  color: #59e3a3;
+  color: var(--success);
 }
 .type-field .typo {
   color: #ffc2c9;
@@ -374,7 +374,7 @@
   text-decoration: underline;
 }
 .typed-line {
-  border-top: 1px solid #283544;
+  border-top: 1px solid var(--border);
   padding-top: 14px;
   color: #9bc5fb;
   max-height: 8em;

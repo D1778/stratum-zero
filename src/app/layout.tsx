@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Backdrop } from "@/components/backdrop";
 import { HowToPlay } from "@/components/how-to-play";
+import { ArcadeTrail } from "@/components/portal/arcade-trail";
 import { GameLoader } from "@/components/portal/game-loader";
 import "./globals.css";
 import "./access.css";
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     "Choose your difficulty and test your coding and tech knowledge in 10-question sprints.",
 };
 
-export const viewport: Viewport = { themeColor: "#050607", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#030714", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               />
               Stratum Zero
             </Link>
+            <ArcadeTrail />
             <HowToPlay />
           </div>
         </header>

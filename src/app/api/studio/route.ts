@@ -1,3 +1,4 @@
+import { readChat, deleteChat, saveTurn } from "@/lib/db/queries/mentor";
 import { coach } from "@/lib/studio/coach";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
@@ -58,7 +59,13 @@ const schema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("remove"), slug: z.uuid() }),
   z.object({ action: z.literal("note"), slug: z.string().regex(/^q[0-9]{1,3}$/), body }),
-  z.object({ action: z.literal("coach"), body }),
+  z.object({
+    action: z.literal("coach"),
+    body,
+    thread: z.object({ id: z.uuid(), revision: z.int().positive() }).optional(),
+  }),
+  z.object({ action: z.literal("openChat"), id: z.uuid() }),
+  z.object({ action: z.literal("deleteChat"), id: z.uuid(), revision: z.int().positive() }),
 ]);
 const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -133,12 +140,33 @@ export async function POST(request: Request) {
         return (await mark(id, a.action, a.slug, a.on))
           ? reply({ ok: true })
           : fail("Item unavailable.");
+      case "openChat": {
+        const chat = await readChat(id, a.id);
+        return chat ? reply(chat) : fail("Chat unavailable. Refresh your history.", 404);
+      }
+      case "deleteChat":
+        return (await deleteChat(id, a.id, a.revision))
+          ? reply({ ok: true })
+          : fail("Chat changed or unavailable. Refresh your history.", 409);
       case "coach": {
         const key = process.env.GEMINI_API_KEY?.trim();
         if (!key) return fail("Live coaching is disabled.", 503);
-        const result = await coach(a.body, key);
+        const saved = a.thread ? await readChat(id, a.thread.id) : undefined;
+        if (a.thread && (!saved || saved.revision !== a.thread.revision))
+          return fail("Chat changed or unavailable. Reopen it to continue.", 409);
+        const history = saved?.turns
+          .slice(-3)
+          .map((t) => ({ ...t, answer: t.answer.slice(0, 4000) }));
+        const result = await coach(a.body, key, history);
         if (result.error !== undefined) return fail(result.error, result.status);
-        return reply(result);
+        const chat = await saveTurn(
+          id,
+          { question: a.body, answer: result.answer },
+          saved && a.thread ? { ...saved, id: a.thread.id } : undefined,
+        );
+        return chat
+          ? reply({ answer: result.answer, chat })
+          : fail("Chat changed while answering. Reopen it to continue.", 409);
       }
     }
   } catch {

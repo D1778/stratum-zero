@@ -7,8 +7,8 @@
 .flight,
 .console-panel,
 .pause-menu {
-  background: linear-gradient(135deg, #11191dec, #0a0f14fa 60%);
-  border: 1px solid #263039;
+  background: linear-gradient(135deg, #101838ec, #101838fa 60%);
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 24px 70px #0005;
 }
@@ -63,7 +63,7 @@
 }
 .life-row {
   gap: 4px;
-  color: #37eac1;
+  color: var(--life);
 }
 .spent {
   position: relative;
@@ -103,7 +103,7 @@
 }
 .metrics small,
 .metrics strong span {
-  color: #99abb9;
+  color: var(--text-muted);
 }
 .metrics strong {
   font-size: 24px;
@@ -129,7 +129,7 @@
   inset: 0;
   fill: none;
   stroke-width: 3;
-  stroke: #203039;
+  stroke: var(--border);
   transform: rotate(-90deg);
 }
 .time-ring circle + circle {
@@ -147,7 +147,7 @@
 .progress-strip span {
   flex: 1;
   height: 4px;
-  background: #26323b;
+  background: var(--border);
   border-radius: 4px;
 }
 .progress-strip .done {
@@ -155,7 +155,7 @@
 }
 .progress-strip .now {
   background: var(--portal-cyan);
-  box-shadow: 0 0 10px #00e0b86b;
+  box-shadow: 0 0 10px #52ffcf6b;
 }
 .console-panel {
   padding: clamp(20px, 3vw, 36px);
@@ -192,8 +192,8 @@
   gap: 12px;
 }
 .answer-key {
-  border: 1px solid #28343e;
-  background: #131b22;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
   color: #dfebf2;
   transition:
     background 0.18s,
@@ -226,15 +226,15 @@
   place-items: center;
 }
 .answer-key:not(:disabled):hover {
-  border-color: #719197;
-  background: #18262c;
+  border-color: var(--text-muted);
+  background: var(--surface-2);
 }
 .answer-key.selected,
 .answer-key.selected:hover,
 .answer-key.selected b {
   border-color: var(--portal-cyan);
   color: #81ffe7;
-  background: #00e0b812;
+  background: #52ffcf12;
 }
 .answer-key svg {
   margin-left: auto;
@@ -242,7 +242,7 @@
 }
 .answer-key.correct,
 .win {
-  color: #64f19d;
+  color: var(--success);
 }
 .answer-key.correct {
   border-color: var(--success);
@@ -255,11 +255,11 @@
 }
 .answer-key.incorrect {
   border-color: var(--danger);
-  background: #ff4d5e10;
+  background: #ff527a10;
 }
 .program {
-  background: #060a0e;
-  border: 1px solid #26343f;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: auto;
   padding: 10px 0;
@@ -284,7 +284,7 @@
 .instruction b {
   width: 28px;
   text-align: right;
-  border-right: 1px solid #26343f;
+  border-right: 1px solid var(--border);
   padding-right: 10px;
 }
 .instruction code {
@@ -296,7 +296,7 @@
 }
 .clue {
   color: #b7cbd6;
-  background: #18232a;
+  background: var(--surface-2);
 }
 .answer-actions kbd {
   color: var(--text-muted);
@@ -312,7 +312,7 @@
   opacity: 1;
 }
 .arena .program button.selected {
-  background: #00e0b812;
+  background: #52ffcf12;
   border-color: var(--portal-cyan);
 }
 .hint-text {
@@ -325,7 +325,7 @@
 }
 .verdict {
   margin-top: 24px;
-  border-top: 1px solid #25313a;
+  border-top: 1px solid var(--border);
   padding-top: 20px;
   outline: none;
   animation: panel-in 0.24s ease;
@@ -362,7 +362,7 @@
   background: var(--surface);
 }
 .pause-menu::backdrop {
-  background: #030509cd;
+  background: #050a20cd;
 }
 .pause-menu h2,
 .unlocks h2 {
@@ -386,7 +386,7 @@
   font-size: clamp(30px, 4vw, 42px);
 }
 .report .metrics {
-  border-block: 1px solid #293640;
+  border-block: 1px solid var(--border);
   padding: 18px 0;
 }
 .report .metrics strong {

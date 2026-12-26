@@ -11,10 +11,10 @@
   align-items: center;
   min-height: 44px;
   color: var(--portal-cyan);
-  border: 1px solid #225249;
+  border: 1px solid #263157;
   border-radius: 9px;
   padding: 8px 14px;
-  background: #071f1d;
+  background: #121d3c;
   font-weight: 600;
   font-size: 14px;
 }
@@ -70,21 +70,21 @@
 .player-nav a:hover,
 .edit-player:hover {
   color: var(--portal-cyan);
-  background: #00e0b80d;
-  border-color: #00e0b845;
+  background: #52ffcf0d;
+  border-color: #52ffcf45;
 }
 .launch .player-nav {
   margin-top: 20px;
 }
 .launch .player-nav a {
-  background: #090f14cc;
-  border-color: #283740;
+  background: #101838cc;
+  border-color: var(--border);
 }
 .player-panel,
 .status-screen,
 .edit-dialog {
-  background: linear-gradient(115deg, #111a21fa, #0a1016fa 65%);
-  border: 1px solid #27343e;
+  background: linear-gradient(115deg, #101838fa, #101838fa 65%);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: clamp(16px, 3vw, 32px);
   box-shadow: 0 15px 45px #0003;
@@ -95,7 +95,7 @@
 .identity {
   background:
     radial-gradient(ellipse at -5% -35%, #02594888, transparent 60%),
-    linear-gradient(120deg, #101b21fa, #0b1016fa);
+    linear-gradient(120deg, #101838fa, #101838fa);
 }
 .player-line,
 .resume-player,
@@ -142,7 +142,7 @@
   place-items: center;
   clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
   background: linear-gradient(135deg, #94fff2, var(--portal-cyan), var(--portal-blue));
-  color: #062028;
+  color: #121d3c;
 }
 .monogram {
   width: 76px;
@@ -177,7 +177,7 @@
 }
 .player-stats {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid #243039;
+  border-top: 1px solid var(--border);
   padding-top: 20px;
 }
 .player-stats dd {
@@ -192,8 +192,8 @@
 }
 .resume-player {
   padding: 14px 22px;
-  border: 1px solid #00e0b840;
-  background: #09221f;
+  border: 1px solid #52ffcf40;
+  background: #121d3c;
   border-radius: 12px;
   margin-bottom: 18px;
 }
@@ -222,8 +222,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #0b1118;
-  border: 1px solid #24303a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
 }
@@ -231,16 +231,16 @@
   width: 44px;
   height: 48px;
   flex: none;
-  background: linear-gradient(155deg, #384753, #18232d);
+  background: linear-gradient(155deg, #384753, var(--surface-2));
   color: #b2bfca;
 }
 .badge-list .earned {
-  border-color: #00e0b845;
-  background: linear-gradient(125deg, #09373188, #0c171b);
+  border-color: #52ffcf45;
+  background: linear-gradient(125deg, #09373188, var(--surface));
 }
 .earned .badge-emblem {
-  background: linear-gradient(155deg, #aaffee, #00dbb4, #0089dd);
-  color: #082025;
+  background: linear-gradient(155deg, #aaffee, var(--portal-cyan), #0089dd);
+  color: #121d3c;
 }
 .badge-list h3 {
   font-size: 16px;
@@ -267,7 +267,7 @@
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr auto;
   min-height: 68px;
-  border-top: 1px solid #25323d;
+  border-top: 1px solid var(--border);
 }
 .run-list a:hover,
 .rank-table tbody tr:hover {
@@ -285,14 +285,14 @@
   font-weight: 500;
 }
 .edit-dialog {
-  background: #0e171e;
+  background: var(--surface);
   color: var(--text);
   margin: auto;
   width: min(420px, 94%);
   max-height: 92dvh;
 }
 .edit-dialog::backdrop {
-  background: #030608dd;
+  background: #050a20dd;
 }
 .edit-dialog label {
   display: block;
@@ -342,8 +342,8 @@
 }
 .rank-filters nav {
   border-radius: 12px;
-  background: #060b11;
-  border: 1px solid #25323c;
+  background: var(--bg);
+  border: 1px solid var(--border);
   padding: 4px;
   gap: 4px;
 }
@@ -358,7 +358,7 @@
   color: #c7d4dd;
 }
 .rank-filters a:hover {
-  background: #18262d;
+  background: var(--surface-2);
 }
 .rank-filters a[aria-current] {
   color: var(--portal-cyan);
@@ -379,7 +379,7 @@
 .rank-table th,
 .rank-table td {
   padding: 10px 14px;
-  border-bottom: 1px solid #24313c;
+  border-bottom: 1px solid var(--border);
 }
 .rank-table tbody tr,
 .rank-table tfoot tr {
@@ -409,14 +409,14 @@
 }
 .rank-table .my-row,
 .rank-table .my-row:hover {
-  background: #00e0b812;
+  background: #52ffcf12;
   color: var(--portal-cyan);
   box-shadow: inset 3px 0 var(--portal-cyan);
 }
 .you {
   display: inline-block;
   margin-left: 8px;
-  border: 1px solid #00e0b84a;
+  border: 1px solid #52ffcf4a;
   padding: 2px 7px;
   border-radius: 100px;
   font: 500 12px var(--font-space);

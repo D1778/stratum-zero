@@ -1,4 +1,5 @@
-export async function coach(question: string, key: string) {
+export type CoachTurn = { question: string; answer: string };
+export async function coach(question: string, key: string, history: CoachTurn[] = []) {
   const response = await fetch(
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
     {
@@ -13,7 +14,13 @@ export async function coach(question: string, key: string) {
             },
           ],
         },
-        contents: [{ role: "user", parts: [{ text: question }] }],
+        contents: [
+          ...history.slice(-3).flatMap(({ question, answer }) => [
+            { role: "user", parts: [{ text: question }] },
+            { role: "model", parts: [{ text: answer }] },
+          ]),
+          { role: "user", parts: [{ text: question }] },
+        ],
         generationConfig: { maxOutputTokens: 800 },
       }),
     },
