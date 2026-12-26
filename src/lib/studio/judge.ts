@@ -119,9 +119,9 @@ export async function judge(
   code: string,
   lang: Language,
   submit: boolean,
-  custom?: number[],
+  custom?: number[][],
 ): Promise<Verdict> {
-  const visible = custom && !submit ? [custom] : examples;
+  const visible = custom && !submit ? custom : examples;
   const tests = submit
     ? [
         ...examples,

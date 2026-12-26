@@ -5,11 +5,15 @@ import { ChevronDown, ChevronUp, GripHorizontal } from "lucide-react";
 const key = "sz-test-panel";
 const clamp = (n: number) => Math.max(20, Math.min(56, Math.round(n)));
 export function TestPanel({
+  results,
+  showResults,
   editor,
   actions,
   verdict,
   children,
 }: {
+  results: boolean;
+  showResults: (results: boolean) => void;
   editor: ReactNode;
   actions: ReactNode;
   verdict?: string;
@@ -95,13 +99,42 @@ export function TestPanel({
         </div>
       )}
       <div className="sz-console-bar">
+        <div className="sz-tabs" role="tablist" aria-label="Test console">
+          {["Test Cases", "Test Results"].map((label, i) => (
+            <button
+              type="button"
+              key={label}
+              role="tab"
+              id={"sz-tab-" + i}
+              aria-selected={Number(results) === i}
+              tabIndex={Number(results) === i ? 0 : -1}
+              aria-controls="sz-test-output"
+              onClick={() => {
+                showResults(Boolean(i));
+                setOpen(true);
+                if (body.current) body.current.scrollTop = 0;
+              }}
+              onKeyDown={(e) => {
+                if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+                  e.preventDefault();
+                  const other = document.getElementById("sz-tab-" + (1 - i));
+                  other?.click();
+                  other?.focus();
+                }
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <button
+          aria-label={open ? "Collapse test panel" : "Expand test panel"}
           type="button"
           aria-controls="sz-test-output"
           aria-expanded={open}
           onClick={toggle}
         >
-          {open ? <ChevronDown size={16} /> : <ChevronUp size={16} />}Tests &amp; output
+          {open ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </button>
         {!open && verdict && <small role="status">{verdict}</small>}
         <div
@@ -114,6 +147,8 @@ export function TestPanel({
         </div>
       </div>
       <div
+        role="tabpanel"
+        aria-labelledby={"sz-tab-" + Number(results)}
         id="sz-test-output"
         className="sz-console-body"
         hidden={!open}

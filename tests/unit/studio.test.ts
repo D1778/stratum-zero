@@ -45,6 +45,18 @@ describe("Studio", () => {
       ).streak,
     ).toBe(2);
   });
+  it("runs an ordered batch and keeps submissions independent", async () => {
+    const cases = [[2, 3], [0], [-2, 2], [100]];
+    const code = "function solve(a){return 0}";
+    const result = await judge(problems[0], code, "javascript", false, cases);
+    expect(result.total).toBe(4);
+    expect(result.passed).toBe(2);
+    expect(result.cases.map((c) => c.input)).toEqual(cases);
+    expect(result.cases.map((c) => c.expected)).toEqual([5, 0, 0, 100]);
+    const submitted = await judge(problems[0], code, "javascript", true, cases);
+    expect(submitted.cases.map((c) => c.input)).toEqual(examples);
+    expect(submitted.total).toBeGreaterThan(cases.length);
+  });
   it("runs in a bounded guest without host APIs", async () => {
     const solve = (code: string) => judge(problems[0], code, "javascript", true);
     const good = await solve("function solve(a){return a.reduce((x,y)=>x+y,0)}");
