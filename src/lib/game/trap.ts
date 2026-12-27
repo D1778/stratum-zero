@@ -1,114 +1,82 @@
-import { z } from "zod";
-export const duration = 480000;
-export const trapState = z.object({
-  id: z.uuid(),
-  seed: z.number().int().min(0).max(999),
-  step: z.number().int().min(0).max(4),
-  until: z.number(),
-  revision: z.number().int(),
-  hints: z.array(z.number()),
-  mistakes: z.number(),
-  finished: z.number().nullable(),
-  message: z.string(),
-});
-export type Trap = z.infer<typeof trapState>;
-export const command = z.strictObject({
-  id: z.uuid().nullable(),
-  revision: z.number().int(),
-  kind: z.enum(["start", "answer", "hint", "sync"]),
-  value: z.string().max(12).default(""),
-});
-export type Move = z.infer<typeof command>;
-export function createTrap(id: string, seed: number, now: number): Trap {
-  return {
-    id,
-    seed,
-    step: 0,
-    until: now + duration,
-    revision: 0,
-    hints: [],
-    mistakes: 0,
-    finished: null,
-    message: "The blast door just sealed. Restore the console.",
-  };
+// Board coordinates are in tiles. Odd rows run right to left.
+export const boards=[
+ {name:"Switchback",keys:[11,27],ladders:[3,20],spikes:[5,22,36],snakes:[13,30],fragile:[19,38],pistons:[7,15,34]},
+ {name:"False summit",keys:[14,21],ladders:[6,12,20],spikes:[3,10,28,38],snakes:[19,35],fragile:[5,26,31],pistons:[15,22,30,37]},
+ {name:"Last laugh",keys:[7,29],ladders:[4,9,17,26],spikes:[6,14,20,31,36],snakes:[12,22,34],fragile:[3,15,27,38],pistons:[11,19,23,30]}
+]
+export const row=(n:number)=>Math.floor((n-1)/8)
+export function column(n:number){const i=(n-1)%8;return row(n)%2?7-i:i}
+export function tile(r:number,x:number){return 8*r+1+(r%2?7-Math.round(x):Math.round(x))}
+export const up=(n:number)=>tile(row(n)+1,column(n))
+export const down=(n:number)=>tile(row(n)-1,column(n))
+export const ladders=(stage:number)=>[8,16,24,32,...boards[stage].ladders]
+export const raised=(n:number,time:number)=>(time+n*.17)%2.4<1
+export type Ride={from:number,to:number,kind:"ladder"|"snake"|"drop"|"hit",elapsed:number}
+export type Save={flag:number,keys:number[],deaths:number,seen:number[],won:boolean}
+export function fresh():Save{return {flag:1,keys:[],deaths:0,seen:[],won:false}}
+export function spawn(stage:number,save=fresh()){
+ const n=save.won?40:save.flag
+ return {...save,stage,r:row(n),x:column(n),height:0,velocity:0,face:row(n)%2?-1:1,age:0,
+ ride:null as Ride|null,warning:0,message:save.won?"Exit reached!":"Find both keys and reach door 40.",moving:false}
 }
-export function clues(seed: number) {
-  const digits = [
-    (seed % 7) + 2,
-    (Math.floor(seed / 7) % 7) + 2,
-    (Math.floor(seed / 49) % 7) + 2,
-  ];
-  const key = digits[0] * 2 + digits[1] * 3 + digits[2] * 4;
-  const switches = key % 2 ? "0101" : "1010";
-  const cells = key % 2 ? [2, 4] : [1, 3];
-  const pin = [cells[1], key % 10, cells[0], Math.floor(key / 10)].join("");
-  return { digits, key, switches, cells, pin };
+export type Game=ReturnType<typeof spawn>
+export type Input={dir:number,jump:boolean,climb:number}
+export function progress(g:Game):Save{
+ return {flag:g.flag,keys:g.keys,deaths:g.deaths,seen:g.seen,won:g.won}
 }
-const hints = [
-  "Multiply the three values by 2, 3 and 4 respectively, then add.",
-  "Start with D. If D is on, only one other relay can be on. A and C must match.",
-  "pop() takes the last item first. Write down each popped digit in order, including zero.",
-  "The yellow paint near the door is a warning. Look for the air grille.",
-];
-export function advance(t: Trap, m: Move, now: number): Trap {
-  if (
-    t.id !== m.id ||
-    t.revision !== m.revision ||
-    t.finished !== null ||
-    now >= t.until ||
-    m.kind === "sync" ||
-    m.kind === "start"
-  )
-    return t;
-  const next = { ...t, revision: t.revision + 1 };
-  if (m.kind === "hint")
-    return t.hints.includes(t.step)
-      ? t
-      : {
-          ...next,
-          hints: [...t.hints, t.step],
-          until: t.until - 15000,
-          message: "Hint unlocked · −15s",
-        };
-  const c = clues(t.seed);
-  if (m.value !== [String(c.key), c.switches, c.pin, "vent"][t.step]) {
-    const decoy = t.step === 3;
-    return {
-      ...next,
-      until: t.until - (decoy ? 60000 : 30000),
-      mistakes: t.mistakes + 1,
-      message: decoy
-        ? "Decoy! The door loops back here. −60s"
-        : "Alarm tripped · −30s. Check the clues and retry.",
-    };
-  }
-  return {
-    ...next,
-    step: t.step + 1,
-    finished: t.step === 3 ? now : null,
-    message: [
-      "Power restored. The relay board is online.",
-      "Circuit stable. The lock now accepts input.",
-      "Lock released. Only one route leads outside.",
-      "You escaped through the service shaft.",
-    ][t.step],
-  };
+export function travel(g:Game,to:number,kind:Ride["kind"],message:string){
+ const from=tile(g.r,g.x)
+ g.ride={from,to,kind,elapsed:0};g.message=message;g.moving=false
+ g.height=0;g.velocity=0;g.warning=0
+ if(kind!=="ladder")g.deaths++
 }
-export function view(t: Trap, now: number) {
-  const c = clues(t.seed);
-  return {
-    id: t.id,
-    revision: t.revision,
-    step: t.step,
-    digits: c.digits,
-    key: t.step > 0 ? c.key : null,
-    cells: t.step > 1 ? c.cells : null,
-    remaining: Math.max(0, t.until - (t.finished ?? now)),
-    won: t.finished !== null,
-    hint: t.hints.includes(t.step) ? hints[t.step] : null,
-    hintCount: t.hints.length,
-    mistakes: t.mistakes,
-    message: t.message,
-  };
+// Fixed 1/120 second steps keep collisions identical across refresh rates.
+export const dt=1/120
+export function step(g:Game,input:Input){
+ if(g.won)return
+ g.age+=dt
+ const b=boards[g.stage]
+ if(g.ride){
+ const ride=g.ride
+ ride.elapsed+=dt
+ if(ride.elapsed>=.52){
+ g.x=column(ride.to);g.r=row(ride.to);g.ride=null
+ if(ride.kind==="ladder"&&ride.to>ride.from&&ride.to>g.flag){
+ g.flag=ride.to;g.message="Checkpoint saved · "+g.flag
+ }
+ }
+ return
+ }
+ const here=tile(g.r,g.x)
+ if(input.climb&&g.height===0){
+ const ladder=ladders(g.stage).find(n=>input.climb>0?n===here:up(n)===here)
+ if(ladder!==undefined){travel(g,input.climb>0?up(ladder):ladder,"ladder",input.climb>0?"Climbing…":"Going down…");return}
+ g.message="Stand on a ladder to climb."
+ }
+ if(input.jump&&g.height===0)g.velocity=3.6
+ g.height=Math.max(0,g.height+g.velocity*dt)
+ g.velocity=g.height>0?g.velocity-12*dt:0
+ g.moving=input.dir!==0
+ if(input.dir)g.face=input.dir
+ g.x=Math.max(0,Math.min(7,g.x+input.dir*dt*3.65))
+ const n=tile(g.r,g.x)
+ const distance=Math.abs(g.x-column(n))
+ if(g.height>0||!b.fragile.includes(n))g.warning=0
+ if(b.fragile.includes(n)&&g.height===0){
+ g.warning+=dt
+ if(!g.seen.includes(n))g.seen=[...g.seen,n]
+ if(g.warning>.19){travel(g,g.r?down(n):g.flag,g.r?"drop":"hit","Floor collapsed! Jump over the cracks.");return}
+ }
+ if(distance>.32)return
+ if(b.keys.includes(n)&&!g.keys.includes(n)){
+ g.keys=[...g.keys,n];g.message=g.keys.length===2?"Both keys found. Head for door 40.":"Key collected! One more to go."
+ }
+ if(n===40&&g.height===0){
+ g.won=g.keys.length===2
+ g.message=g.won?"You escaped!":"Locked. Climb down to collect the missing keys."
+ }
+ if(b.snakes.includes(n)&&g.height===0){travel(g,down(n),"snake","Caught! The serpent dragged you down.");return}
+ if(g.height<.22&&(b.spikes.includes(n)||(b.pistons.includes(n)&&raised(n,g.age)))){
+ travel(g,g.flag,"hit","Spiked! Back to your checkpoint.")
+ }
 }
-export type RoomView = ReturnType<typeof view>;

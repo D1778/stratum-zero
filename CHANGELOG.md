@@ -1,5 +1,9 @@
 # Changelog
 
+## The Trap · Switchback
+
+- Replaced the console puzzle with three playable trap boards. Jump over hazards, climb ladders and find both keys. Unranked checkpoints stay in the current browser per player and board.
+
 ## The Trap
 
 - Added a timed escape room in Studio with linked puzzles, an inspectable decoy, server saves and unranked retries.
