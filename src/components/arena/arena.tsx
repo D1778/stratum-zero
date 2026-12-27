@@ -27,7 +27,7 @@ type Props = {
   admin: boolean;
   sound: boolean;
   initialId: string | null;
-  active: Stats | null;
+  active: (Stats & { attempted: number }) | null;
 };
 const names = {
   mcq: "Multiple choice",
@@ -271,9 +271,15 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
     }
   }, []);
   const load = useCallback(
-    (id: string | null, advance = false, dealAfter = 0, skipRunId?: string) =>
+    (
+      id: string | null,
+      advance = false,
+      dealAfter = 0,
+      skipRunId?: string,
+      restart?: import("@/lib/game/restart").Restart,
+    ) =>
       run(async () => {
-        const sprint = id ?? (await request<Stats>("", { level: level.id })).sprintId;
+        const sprint = id ?? (await request<Stats>("", { level: level.id, restart })).sprintId;
         if (skipRunId) {
           const reply = await resolveRun(skipRunId, { skip: true });
           if (reply.sprintEnded) {
@@ -314,13 +320,21 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       }),
     [level.id, run, router],
   );
-  function launch() {
+  function launch(fresh = false) {
     if (entry !== "ready" || inFlight.current) return;
     unlock();
     setEntry("press");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const resume = active?.level === level.id ? active.sprintId : null;
-    void load(resume, false, performance.now() + (reduced ? 0 : 1500));
+    if (active && !fresh) setLevel(levels[active.level - 1]);
+    const restart =
+      active && fresh ? { sprintId: active.sprintId, attempted: active.attempted } : undefined;
+    void load(
+      active && !fresh ? active.sprintId : null,
+      false,
+      performance.now() + (reduced ? 0 : 1500),
+      undefined,
+      restart,
+    );
   }
   useEffect(() => {
     if (entry !== "press") return;
@@ -430,7 +444,12 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
   const warning = error ? (
     <div role="alert" className="game-error">
       {error}{" "}
-      <button disabled={busy || portal} onClick={() => void load(restoreId.current)}>
+      <button
+        disabled={busy || portal}
+        onClick={() =>
+          restoreId.current ? void load(restoreId.current) : window.location.reload()
+        }
+      >
         Reconnect
       </button>{" "}
       · <Link href="/">Levels</Link>
@@ -790,7 +809,10 @@ export function Arena({ level: initialLevel, name, admin, sound, initialId, acti
       )}
       <dialog ref={dialog} className="pause-menu" aria-labelledby="menu-heading">
         <h2 id="menu-heading">Sprint menu</h2>
-        <p>The clock keeps running. Your progress is saved automatically.</p>
+        <p>
+          The clock keeps running. Leaving saves your progress for free. Replacing this sprint
+          later costs 1 leaderboard point per answered question.
+        </p>
         <button className="button primary" onClick={() => dialog.current?.close()}>
           Resume
         </button>

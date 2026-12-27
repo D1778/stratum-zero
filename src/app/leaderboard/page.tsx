@@ -47,7 +47,8 @@ export default async function Leaderboard({
         <p className="eyebrow">Top 50 players</p>
         <h1>Leaderboard</h1>
         <p>
-          Points from completed sprints.{" "}
+          Completed sprint scores minus 1 point per answered question on sprints you chose to
+          replace. Resuming is free.{" "}
           {range === "week" && "The week starts on Monday at 00:00 UTC."}
         </p>
         <div className="rank-filters">
@@ -85,7 +86,7 @@ export default async function Leaderboard({
                 <tr>
                   <th scope="col">Rank</th>
                   <th scope="col">Player</th>
-                  <th scope="col">Sprints</th>
+                  <th scope="col">Completed</th>
                   <th scope="col">Points</th>
                 </tr>
               </thead>
