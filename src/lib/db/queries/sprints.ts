@@ -1,3 +1,4 @@
+import { canStart, restartCost, type Restart } from "../../game/restart";
 import "server-only";
 import { and, eq, desc, sql, isNull, exists } from "drizzle-orm";
 import {
@@ -96,31 +97,62 @@ export async function activeSprint(userId: string) {
     .innerJoin(minigameRuns, eq(minigameRuns.sprintItemId, sprintItems.id))
     .where(and(eq(sprintItems.sprintId, sprints.id), isNull(minigameRuns.finishedAt)));
   const [row] = await db
-    .select({ sprint: sprints, pending: exists(pendingRun) })
+    .select({
+      sprint: sprints,
+      pending: exists(pendingRun),
+      attempted: db.$count(
+        sprintItems,
+        and(eq(sprintItems.sprintId, sprints.id), sql`${sprintItems.answeredAt} is not null`),
+      ),
+    })
     .from(sprints)
     .where(and(eq(sprints.userId, userId), eq(sprints.status, "active")))
     .limit(1);
   if (!row) return null;
-  if (!row.pending) return stats(row.sprint);
+  if (!row.pending) return { ...stats(row.sprint), attempted: Number(row.attempted) };
   return locked(userId, async (tx) => {
     const current = await active(tx, userId);
     if (!current) return null;
-    const { s } = await reconcile(tx, current);
-    return s.status === "active" ? stats(s) : null;
+    const { s, item } = await reconcile(tx, current);
+    return s.status === "active" ? { ...stats(s), attempted: answered(item) } : null;
   });
 }
 
-export function start(userId: string, level: Question["level"]) {
+// Only the latest item may still be unanswered.
+function answered(item?: Item) {
+  return item ? item.position - (item.answeredAt ? 0 : 1) : 0;
+}
+
+export function start(userId: string, level: Question["level"], restart?: Restart) {
   return locked(userId, async (tx) => {
     const current = await active(tx, userId);
-    const resolved = current ? (await reconcile(tx, current, current.level !== level)).s : null;
-    const s = resolved?.status === "active" ? resolved : null;
-    if (s?.level === level) return stats(s);
-    if (s)
+    const item = current ? await latest(tx, current.id) : undefined;
+    const attempted = answered(item);
+    if (!canStart(current ? { sprintId: current.id, attempted } : null, restart))
+      throw new GameError("Sprint changed. Return to Levels to review your options.");
+    if (current) {
+      const now = new Date();
+      // Close unfinished redemption without awarding completion on question ten.
+      const closed =
+        item?.isCorrect === false
+          ? await tx
+              .update(minigameRuns)
+              .set({ won: false, finishedAt: now, data: { reason: "abandoned", score: 0 } })
+              .where(
+                and(eq(minigameRuns.sprintItemId, item.id), isNull(minigameRuns.finishedAt)),
+              )
+              .returning({ id: minigameRuns.id })
+          : [];
       await tx
         .update(sprints)
-        .set({ status: "abandoned", endedAt: new Date() })
-        .where(eq(sprints.id, s.id));
+        .set({
+          status: "abandoned",
+          endedAt: now,
+          score: -restartCost(attempted),
+          lives: current.lives - Number(closed.length > 0),
+        })
+        .where(eq(sprints.id, current.id));
+    }
     await tx.update(profiles).set({ selectedLevel: level }).where(eq(profiles.userId, userId));
     const [created] = await tx
       .insert(sprints)
@@ -516,7 +548,7 @@ async function settle(
 }
 
 // Lazy expiry needs no cron process. Commit the loss before reporting a conflict to a late client.
-async function reconcile(tx: Tx, s: Sprint, abandon = false, now = Date.now()) {
+async function reconcile(tx: Tx, s: Sprint, now = Date.now()) {
   const item = await latest(tx, s.id);
   const [run] =
     item?.isCorrect === false
@@ -524,7 +556,7 @@ async function reconcile(tx: Tx, s: Sprint, abandon = false, now = Date.now()) {
       : [];
   if (s.status === "active" && run && !run.finishedAt) {
     const elapsed = now - run.startedAt.getTime();
-    if (abandon || elapsed >= RUN_WINDOW)
+    if (elapsed >= RUN_WINDOW)
       return settle(
         tx,
         s,
@@ -532,7 +564,7 @@ async function reconcile(tx: Tx, s: Sprint, abandon = false, now = Date.now()) {
         run,
         { won: false, score: 0, durationMs: Math.min(RUN_WINDOW, Math.max(0, elapsed)) },
         Math.min(now, run.startedAt.getTime() + RUN_WINDOW),
-        elapsed >= RUN_WINDOW ? "expired" : "abandoned",
+        "expired",
       );
   }
   return { s, item, run };
@@ -552,7 +584,7 @@ export async function finishGame(
       .innerJoin(sprints, eq(sprints.id, sprintItems.sprintId))
       .where(and(eq(minigameRuns.id, id), eq(sprints.userId, userId)));
     if (!row) throw new GameError("Run not found.", 404);
-    const { s, item, run } = await reconcile(tx, row.s, false, received);
+    const { s, item, run } = await reconcile(tx, row.s, received);
     if (s.status !== "active" || !run || run.id !== id || run.finishedAt) return null;
     const elapsed = received - run.startedAt.getTime();
     if ("skip" in result) {

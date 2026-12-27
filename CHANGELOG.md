@@ -1,5 +1,9 @@
 # Changelog
 
+## Unfinished sprints
+
+- Resume free or confirm a fresh sprint. Only confirmed replacements deduct one leaderboard point per answered question from the original level. Historical runs are unchanged.
+
 ## Developer portfolios
 
 - Build a private draft at /studio/portfolio, import public GitHub projects, and publish or withdraw a profile at /u/{handle}. Optional coding activity updates live.

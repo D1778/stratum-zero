@@ -1,4 +1,5 @@
 "use client";
+import { restartCost } from "@/lib/game/restart";
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
@@ -95,13 +96,13 @@ type Props = {
   name: string;
   admin: boolean;
   level: Level;
-  active: Stats | null;
+  active: (Stats & { attempted: number }) | null;
   select: (value: Level) => void;
   muted: boolean;
   toggleSound: () => void;
   pressed: boolean;
   portal: boolean;
-  start: () => void;
+  start: (fresh?: boolean) => void;
   warning: ReactNode;
 };
 
@@ -118,6 +119,13 @@ export function Launch({
   start,
   warning,
 }: Props) {
+  const confirm = useRef<HTMLDialogElement>(null);
+  const cost = restartCost(active?.attempted ?? 0);
+  const old = active ? levels[active.level - 1].name : "";
+  const deduction =
+    cost === 0
+      ? "No leaderboard deduction."
+      : `Lose ${cost} ${cost === 1 ? "point" : "points"} on the ${old} weekly and all-time leaderboards.`;
   return (
     <main className="launch" data-level={level.id} inert={pressed}>
       <div className="launch-account">
@@ -154,47 +162,95 @@ export function Launch({
           </button>
         ))}
       </div>
-      <section className="briefing" aria-live="polite" aria-atomic="true">
-        <div className="art">
-          <span key={level.id} aria-hidden="true" />
-          <div>
-            <p className="stratum-label">
-              Level {level.id} · {level.difficulty}
-            </p>
-            <h1>{level.name}</h1>
+      {active ? (
+        <section className="restart-choice" aria-labelledby="unfinished">
+          <p className="stratum-label">Unfinished sprint · {old}</p>
+          <h1 id="unfinished">Continue where you left off?</h1>
+          <p>
+            {active.attempted} of {SPRINT_LENGTH} answered · {active.livesLeft}{" "}
+            {active.livesLeft === 1 ? "life" : "lives"} left
+          </p>
+          <progress
+            aria-label="Questions answered"
+            max={SPRINT_LENGTH}
+            value={active.attempted}
+          />
+          <p>Resume for free. The question timer keeps running while you’re away.</p>
+          <button className="button primary" onClick={() => start()}>
+            Resume {old}
+          </button>
+          <hr />
+          <p>Starting fresh replaces this sprint and costs 1 point per answered question.</p>
+          <strong aria-live="polite">{deduction}</strong>
+          <button className="button" onClick={() => confirm.current?.showModal()}>
+            Start fresh · {level.name}
+          </button>
+          <dialog className="pause-menu" ref={confirm} aria-labelledby="replace">
+            <h2 id="replace">Replace your {old} sprint?</h2>
+            <p>You can’t resume it after this. {deduction}</p>
+            <button className="button" onClick={() => confirm.current?.close()}>
+              Cancel
+            </button>
+            <button
+              className="button primary"
+              onClick={() => {
+                confirm.current?.close();
+                start(true);
+              }}
+            >
+              Start {level.name} · {cost ? "−" + cost + " pts" : "No penalty"}
+            </button>
+          </dialog>
+        </section>
+      ) : (
+        <section className="briefing" aria-live="polite" aria-atomic="true">
+          <div className="art">
+            <span key={level.id} aria-hidden="true" />
+            <div>
+              <p className="stratum-label">
+                Level {level.id} · {level.difficulty}
+              </p>
+              <h1>{level.name}</h1>
+            </div>
           </div>
-        </div>
-        <div className="briefing-data">
-          <h2>
-            {SPRINT_LENGTH} questions <i>·</i> {INITIAL_LIVES} lives
-          </h2>
-          <dl>
-            {timings.map(([type, title]) => (
-              <div key={type}>
-                <dt>{title}</dt>
-                <dd>{timeLimit(level.id, type) / 1000}s</dd>
-              </div>
-            ))}
-          </dl>
-          <p>Badges by correct answers</p>
-          <div className="badge-key">
-            {["Bronze 5+", "Silver 7+", "Gold 9+"].map((label) => (
-              <span key={label}>
-                <Hexagon size={15} />
-                {label}
-              </span>
-            ))}
+          <div className="briefing-data">
+            <h2>
+              {SPRINT_LENGTH} questions <i>·</i> {INITIAL_LIVES} lives
+            </h2>
+            <dl>
+              {timings.map(([type, title]) => (
+                <div key={type}>
+                  <dt>{title}</dt>
+                  <dd>{timeLimit(level.id, type) / 1000}s</dd>
+                </div>
+              ))}
+            </dl>
+            <p>Badges by correct answers</p>
+            <div className="badge-key">
+              {["Bronze 5+", "Silver 7+", "Gold 9+"].map((label) => (
+                <span key={label}>
+                  <Hexagon size={15} />
+                  {label}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-      {active && active.level !== level.id && (
-        <p>Starting here ends your active sprint on {levels[active.level - 1].name}.</p>
+        </section>
       )}
       {warning}
-      <p className="launch-tag">
-        <span>Descend. Decode. Demonstrate.</span>
-      </p>
-      <Descent start={start} pressed={pressed} portal={portal} />
+      {!active && (
+        <>
+          {" "}
+          <p>
+            Resume for free. Replacing an unfinished sprint costs 1 leaderboard point per
+            answered question.
+          </p>
+          <p className="launch-tag">
+            <span>Descend. Decode. Demonstrate.</span>
+          </p>
+          <Descent start={start} pressed={pressed} portal={portal} />
+        </>
+      )}
       <PlayerNav current="play" />
       {admin && (
         <Link className="manage-launch" href="/admin/questions">

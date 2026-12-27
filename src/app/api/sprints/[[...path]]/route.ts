@@ -1,3 +1,4 @@
+import { restartInput } from "@/lib/game/restart";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { allowRequest } from "@/lib/game/rate-limit";
@@ -19,7 +20,10 @@ const pathSchema = z.union([
 ]);
 const item = z.strictObject({ itemId: z.uuid() });
 const attempt = item.extend({ submission: submissionSchema.nullable() });
-const launch = z.strictObject({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
+const launch = z.strictObject({
+  restart: restartInput.optional(),
+  level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+});
 type Context = { params: Promise<{ path?: string[] }> };
 
 function fail(error: string, status: number) {
@@ -44,8 +48,8 @@ async function handle(req: Request, context: Context) {
     if (Number(req.headers.get("content-length")) > 4096)
       return fail("Request too large.", 413);
     if (!id) {
-      const { level } = launch.parse(await req.json());
-      return json(await start(user, level));
+      const { level, restart } = launch.parse(await req.json());
+      return json(await start(user, level, restart));
     }
     if (!action || action === "summary") return fail("Unknown request.", 404);
     if (!allowRequest(user + "/" + action, received))

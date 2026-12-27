@@ -86,13 +86,13 @@ export async function standings(userId: string, { level, range }: z.infer<typeof
       .select({
         player: sprints.userId,
         points: sql<number>`sum(${sprints.score})`.mapWith(Number).as("points"),
-        runs: count().as("runs"),
+        runs: sql<number>`count(*) filter(where ${sprints.status}='completed')::int`.as("runs"),
       })
       .from(sprints)
       .where(
         and(
           eq(sprints.level, level),
-          eq(sprints.status, "completed"),
+          sql`(${sprints.status}='completed' or (${sprints.status}='abandoned' and ${sprints.score}<0))`,
           range === "week" ? gte(sprints.endedAt, weekStart(new Date())) : undefined,
         ),
       )

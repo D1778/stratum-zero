@@ -198,10 +198,17 @@ test("changing level abandons a pending run once", async ({ page, baseURL }) => 
     await post(path + "/answer", { itemId: item.itemId, submission })
   ).json();
   expect(reply.minigame?.won).toBeNull();
-  expect((await post("", { level: 2 })).ok()).toBe(true);
+  expect((await post("", { level: 2 })).status()).toBe(409);
+  const restart = { sprintId: first.sprintId, attempted: 1 };
+  expect((await post("", { level: 1, restart: { ...restart, attempted: 0 } })).status()).toBe(
+    409,
+  );
+  expect((await post("", { level: 2, restart })).ok()).toBe(true);
+  expect((await post("", { level: 2, restart })).status()).toBe(409);
   const old = await (await page.request.get("/api/sprints" + path)).json();
   expect(old).toMatchObject({
     status: "abandoned",
+    score: -1,
     livesLeft: 2,
     feedback: { minigame: { won: false } },
   });

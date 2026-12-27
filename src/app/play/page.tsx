@@ -29,7 +29,7 @@ export default async function Play({
       admin={isAdmin(user, process.env.ADMIN_EMAILS)}
       sound={profile.soundEnabled}
       active={active}
-      initialId={run.success ? run.data : active?.level === level.id ? active.sprintId : null}
+      initialId={run.success ? run.data : null}
     />
   );
 }
