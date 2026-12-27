@@ -1,5 +1,9 @@
 # Changelog
 
+## Portfolio removal
+
+- Removed the editor, public developer pages and QR dependency. Existing portfolio records are retained privately.
+
 ## Unfinished sprints
 
 - Resume free or confirm a fresh sprint. Only confirmed replacements deduct one leaderboard point per answered question from the original level. Historical runs are unchanged.

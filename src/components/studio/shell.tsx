@@ -4,7 +4,6 @@ import { Controls } from "./controls";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ContactRound,
   PanelLeftClose,
   PanelLeftOpen,
   Bookmark,
@@ -41,7 +40,6 @@ export const nav = [
   ["achievements", "Achievements", Medal],
   ["saved", "Saved challenges", Bookmark],
   ["courts", "Multiplayer courts", Joystick],
-  ["portfolio", "Developer portfolio", ContactRound],
   ["analytics", "My analytics", ChartNoAxesCombined],
   ["rewards", "Rewards", Gift],
   ["community", "Community", MessagesSquare],
@@ -52,7 +50,7 @@ const sections = [
   ["", ["home"]],
   ["Practice", ["code", "learn", "labs", "interview", "mentor", "saved"]],
   ["Play", ["campaign", "battle", "sports", "courts", "arcade", "classic"]],
-  ["Hub", ["analytics", "portfolio", "rewards", "contests", "achievements", "community"]],
+  ["Hub", ["analytics", "rewards", "contests", "achievements", "community"]],
 ] as const;
 const destinations = [...nav, ["classic", "Classic Descent", ChevronsDown] as const];
 

@@ -32,7 +32,6 @@
     "server-only": "^0.0.1",
     "shiki": "^4.7.0",
     "zod": "^4.6.7",
-    "qrcode.react": "4.2.0",
     "quickjs-emscripten-core": "0.32.0",
     "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
     "@uiw/react-codemirror": "4.25.15",
