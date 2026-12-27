@@ -4,6 +4,7 @@ import { Controls } from "./controls";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  DoorClosed,
   PanelLeftClose,
   PanelLeftOpen,
   Bookmark,
@@ -34,6 +35,7 @@ export const nav = [
   ["arcade", "Arcade", Gamepad2],
   ["labs", "Labs", FlaskConical],
   ["interview", "Interview prep", Mic],
+  ["trap", "The Trap", DoorClosed],
   ["campaign", "Campaign", MapIcon],
   ["mentor", "Mentor", Compass],
   ["contests", "Weekly league", Trophy],
@@ -49,7 +51,7 @@ export const path = (id: string) => "/studio" + (id === "home" ? "" : "/" + id);
 const sections = [
   ["", ["home"]],
   ["Practice", ["code", "learn", "labs", "interview", "mentor", "saved"]],
-  ["Play", ["campaign", "battle", "sports", "courts", "arcade", "classic"]],
+  ["Play", ["campaign", "battle", "sports", "courts", "arcade", "trap", "classic"]],
   ["Hub", ["analytics", "rewards", "contests", "achievements", "community"]],
 ] as const;
 const destinations = [...nav, ["classic", "Classic Descent", ChevronsDown] as const];
