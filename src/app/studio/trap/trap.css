@@ -1,211 +1,27 @@
-.trap {
-  --signal: #69f6d8;
-  color: #e9f4ff;
-  overflow: hidden;
-  background: #09131e;
-  border: 1px solid #33465a;
-  border-radius: 18px;
-  line-height: 1.55;
-}
-.trap[data-alarm="true"] {
-  --signal: #ff907c;
-}
-.trap-head,
-.trap-head strong,
-.trap-stages,
-.trap-log {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.trap-head {
-  padding: 14px 22px;
-  border-bottom: 1px solid #344557;
-  background: #111e2b;
-}
-.trap-head b,
-.trap small,
-.trap-stages,
-.trap-log,
-.trap-head strong {
-  font: 600 12px/1.5 monospace;
-  letter-spacing: 0.08em;
-  color: #a8bbcb;
-}
-.trap-head strong {
-  font-size: 22px;
-  color: var(--signal);
-}
-.trap-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(315px, 1fr);
-}
-.trap-scene {
-  min-width: 0;
-  background: linear-gradient(#101d2c, #070d18);
-  text-align: center;
-  padding-bottom: 18px;
-}
-.vault-art {
-  width: 100%;
-  display: block;
-}
-.trap-stages {
-  padding: 15px 12px;
-  justify-content: space-evenly;
-  gap: 6px;
-  letter-spacing: 0;
-}
-.trap-stages span[aria-current],
-.trap small,
-.trap-log b {
-  color: var(--signal);
-}
-.trap-log {
-  justify-content: center;
-  margin: 16px 12px 0;
-  letter-spacing: 0;
-}
-.trap-panel {
-  min-width: 0;
-  padding: clamp(16px, 2.6vw, 36px);
-  align-self: center;
-}
-.trap-panel h2 {
-  font-size: clamp(24px, 2.3vw, 36px);
-  line-height: 1.12;
-  margin: 10px 0 16px;
-  letter-spacing: -0.035em;
-}
-.trap-panel p,
-.trap-panel li {
-  font-size: 15px;
-  color: #bfd0df;
-  margin: 10px 0;
-}
-.trap-panel ol,
-.trap-panel ul {
-  list-style: decimal;
-  padding-left: 20px;
-  margin-bottom: 16px;
-}
-.trap-panel ul {
-  list-style: disc;
-}
-.trap-panel fieldset {
-  min-width: 0;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.trap-panel pre {
-  font: 14px/1.7 monospace;
-  color: #93f6df;
-  padding: 16px 12px;
-  background: #030a10;
-  border-left: 2px solid var(--signal);
-  overflow: auto;
-  margin: 14px 0;
-}
-.trap button,
-.trap input {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid #415267;
-  background: #132132;
-  color: #edf5ff;
-  min-height: 46px;
-  margin-top: 10px;
-  padding: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.trap button:hover {
-  border-color: var(--signal);
-}
-.trap button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.trap button.trap-go,
-.trap .trap-switch button[aria-pressed="true"] {
-  background: #68f5d5;
-  color: #09251f;
-  border-color: transparent;
-}
-.trap .trap-scan {
-  max-width: 90%;
-  width: fit-content;
-  margin: 6px auto;
-}
-.trap input {
-  cursor: text;
-  letter-spacing: 0.25em;
-  font: 22px monospace;
-  background: #050c15;
-}
-.trap-switch {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-}
-.trap-switch button {
-  padding: 6px 1px;
-}
-.trap .trap-note,
-.trap .trap-status {
-  font-size: 14px;
-  color: #ffcc80;
-}
-.trap-scene .trap-note {
-  padding: 0 16px;
-}
-@media (max-width: 1080px) {
-  .trap-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .vault-art {
-    max-height: 300px;
-  }
-  .trap-scene {
-    padding-bottom: 0;
-  }
-  .trap-head {
-    padding: 10px 12px;
-  }
-  .trap-head b {
-    font-size: 10px;
-  }
-  .trap-stages {
-    padding: 9px 4px;
-  }
-  .trap-log {
-    margin: 8px;
-  }
-  .trap-panel pre {
-    font-size: 12px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .vault-light {
-    animation: trap-glow 3s ease-in-out infinite alternate;
-  }
-}
-.studio[data-quiet="true"] .vault-light {
-  animation: none;
-}
-@keyframes trap-glow {
-  from {
-    opacity: 0.42;
-  }
-  to {
-    opacity: 1;
-  }
-}
+.switchback{max-width:960px;margin:auto;--ice:#69ffe1;--edge:#354165;color:#edf4ff}
+.switchback button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);border-radius:10px;min-height:44px;background:#141f3c;padding:8px 13px;font-weight:600;font-size:14px;color:#edf4ff;cursor:pointer}
+.switchback button:hover,.switchback button:focus-visible{border-color:var(--ice)}
+.switchback button:active,.switchback .sb-tabs button[aria-pressed=true],.switchback .sb-play,.switchback .sb-overlay button,.switchback .sb-pad button:last-child{background:var(--ice);color:#07172d}
+.sb-tabs,.sb-pad,.sb-hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sb-tabs button{flex:1;font-size:14px}
+.sb-hud{padding:10px 0;gap:clamp(6px,2vw,20px);font:600 clamp(12px,1.4vw,15px) monospace;color:#c5d7ff}
+.sb-hud b{color:var(--ice)}
+.sb-hud span:nth-child(3){color:#ffce63}
+.sb-hud button{padding:8px;min-width:44px}
+.sb-hud button:first-of-type{margin-left:auto}
+.sb-hud svg{width:18px;height:18px}
+.sb-field{position:relative;border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:#080e22}
+.trap-map{display:block;width:100%;max-height:59vh;user-select:none}
+.sb-overlay,.switchback .sb-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 8px 32px #010723a8}
+.switchback .sb-play{white-space:nowrap;padding:14px 26px;font-weight:bold}
+.sb-overlay{display:grid;gap:10px;text-align:center;padding:24px;min-width:min(92%,300px);background:#090f29f5;border:1px solid var(--ice);border-radius:14px}
+.sb-overlay strong{font-size:24px}
+.sb-status{font-weight:600;color:var(--ice);text-align:center;padding:10px 0;font-size:14px}
+.sb-pad{touch-action:none;user-select:none;-webkit-user-select:none}
+.sb-pad button{flex:1;min-height:54px;touch-action:none;-webkit-touch-callout:none}
+.switchback p{font-size:14px;color:#bac9eb;margin:10px 0;line-height:1.5}
+.switchback dialog{margin:auto;max-width:min(390px,94vw);background:#111b34;color:white;border:1px solid var(--edge);border-radius:14px;padding:20px}
+.switchback dialog button{margin-right:8px}
+.switchback dialog::backdrop{background:#050c20cf}
+@media(max-width:640px){.sb-pad,.sb-tabs{gap:4px}.sb-pad button,.sb-tabs button{font-size:12px;flex-direction:column;padding:7px 2px}.sb-hud{gap:5px;font-size:11px}.sb-hud button{padding:4px}.sb-tabs button{min-height:48px}.sb-status{min-height:56px}}
+@media(max-height:520px) and (orientation:landscape){.trap-map{max-height:64vh}.sb-pad button{min-height:44px}}
