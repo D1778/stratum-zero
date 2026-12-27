@@ -1,5 +1,9 @@
 # Changelog
 
+## The Trap
+
+- Added a timed escape room in Studio with linked puzzles, an inspectable decoy, server saves and unranked retries.
+
 ## Portfolio removal
 
 - Removed the editor, public developer pages and QR dependency. Existing portfolio records are retained privately.
